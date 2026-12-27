@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stylo RPN</string>
+    <string name="copied">Copied %1$s</string>
+    <string name="on_stack">%1$d on stack</string>
+    <string name="empty_stack">Stack empty</string>
+    <string name="spoken_level">Level %1$d: %2$s</string>
+    <string name="spoken_line">Typing %1$s</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three stack levels, the lowest being written with a pen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="@color/lcd_ink" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M34,38H74M34,52H62M34,68H46" />
+    <path android:fillColor="@color/lcd_ink" android:pathData="M52,71L54.5,62.5L71,46L77,52L60.500,68.500Z" />
+</vector>
