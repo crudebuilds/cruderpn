@@ -40,6 +40,10 @@ data class Num(val r: Rational, val decimal: Boolean = false) : Value {
         return Num(Rational.of(BigDecimal(floorSqrt(d.unscaledValue()), places / 2).round(MathContext(28))), true)
     }
 
+    fun whole() = Num(Rational.of(r.num / r.den), decimal)
+    fun mod(o: Num): Num = (this / o).r.let { q -> this - o * Num(Rational.of(q.num.subtract(q.num.mod(q.den)) / q.den)) }
+    operator fun compareTo(o: Num) = (r - o.r).sign
+
     fun round(places: Int) = Num(Rational.of(r.toDecimal(60).setScale(places, RoundingMode.HALF_UP)), true)
 
     companion object {
@@ -53,6 +57,7 @@ data class Num(val r: Rational, val decimal: Boolean = false) : Value {
         }
         val HALF = Num(Rational.of(1) / Rational.of(2))
         val HUNDRED = Num(Rational.of(100))
+        val PI = Num(Rational.of(BigDecimal("3.14159265358979323846264338328")), true)
 
         /** Keeps the exact value until it becomes unreasonably long, then 30 digits of it. */
         private fun of(r: Rational, decimal: Boolean) =
@@ -76,7 +81,7 @@ data class Num(val r: Rational, val decimal: Boolean = false) : Value {
 /** A sum kept as it was written, such as 1/3+1/4, until EVAL works it out. */
 data class Formula(val text: String) : Value
 
-/** Reads a formula: + - * / ^ √ ( ), numbers, and the memories A, B and C. 2(3+4) and 2A multiply. */
+/** Reads a formula: + - * / ^ √ ( ), π, numbers, and memories such as A. 2(3+4) and 2A multiply. */
 class Evaluator(private val s: String, private val memory: Map<Char, Num>, private val dryRun: Boolean = false) {
     private var i = 0
     private var depth = 0
@@ -98,7 +103,7 @@ class Evaluator(private val s: String, private val memory: Map<Char, Num>, priva
         while (true) a = when {
             eat('*') -> signed().let { b -> calc { a * b } }
             eat('/') -> signed().let { b -> calc { a / b } }
-            peek().let { it != null && (it in "(√" || it in MEMORIES) } -> power().let { b -> calc { a * b } }
+            peek().let { it != null && (it in "(√π" || it in MEMORIES) } -> power().let { b -> calc { a * b } }
             else -> return a
         }
     }
@@ -119,6 +124,7 @@ class Evaluator(private val s: String, private val memory: Map<Char, Num>, priva
         val v = when {
             eat('(') -> sum().also { if (!eat(')')) bad() }
             eat('√') -> atom().let { a -> calc { a.sqrt() } }
+            eat('π') -> Num.PI
             c in MEMORIES -> { i++; memory[c] ?: if (dryRun) ONE else throw CalcError("$c is empty") }
             else -> {
                 val m = NUMBER.find(s, i)?.takeIf { it.range.first == i } ?: bad()
@@ -131,7 +137,8 @@ class Evaluator(private val s: String, private val memory: Map<Char, Num>, priva
     }
 
     companion object {
-        const val MEMORIES = "ABC"
+        /** One per key under the display. E is left out: it means "times ten to the power". */
+        const val MEMORIES = "ABCXYZ"
         private val ONE = Num(Rational.ONE)
         private val NUMBER = Regex("(\\d+\\.?\\d*|\\.\\d+)(E-?\\d+)?")
     }
@@ -148,6 +155,15 @@ object Format {
     }
 
     fun fitsAsFraction(v: Num) = v.r.bits < 200 && "${v.r}".length <= MAX_FRACTION
+
+    /** The value as it could have been typed. */
+    fun edit(v: Value): String = when {
+        v is Formula -> "'" + v.text
+        v !is Num -> ""
+        v.r.isInteger && v.r.bits < 200 -> "${v.r.num}"
+        !v.decimal && fitsAsFraction(v) -> "'${v.r}"
+        else -> v.r.toDecimal(25).let { d -> if (Rational.of(d) == v.r && d.toPlainString().length <= 26) d.toPlainString() else number(d) }
+    }
 
     fun formula(t: String) = t.replace('*', '×').replace("-", "−")
 

@@ -6,4 +6,12 @@
     <string name="empty_stack">Stack empty</string>
     <string name="spoken_level">Level %1$d: %2$s</string>
     <string name="spoken_line">Typing %1$s</string>
+    <string name="removed">Removed level %1$d</string>
+    <string name="pen_area">Writing area</string>
+    <string name="pen_hint">Write 12.5, or a sum of fractions with = at the end</string>
+    <string name="pen_unread">Couldn’t read that. Try it a little larger.</string>
+    <string name="pen_erased">Erased</string>
+    <string name="pen_cleared">Cleared</string>
+    <string name="pen_read">Read %1$s</string>
+    <string name="pen_read_enter">Read %1$s. Double-tap to enter it.</string>
 </resources>

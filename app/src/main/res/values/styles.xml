@@ -3,6 +3,8 @@
     <color name="body">#2E3135</color>
     <color name="lcd">#AEBB96</color>
     <color name="lcd_ink">#161C10</color>
+    <color name="lcd_faint">#454C39</color>
+    <color name="pen">#57309A</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/body</item>
         <item name="android:statusBarColor">@color/body</item>
