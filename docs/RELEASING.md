@@ -11,7 +11,11 @@ The Release workflow runs every check, builds the signed app and publishes it wi
 Make a key, and keep a copy in a safe place. **Android only accepts an update signed with the same key. If it is lost, everyone has to remove the app, and loses their stack.**
 
     keytool -genkeypair -keystore release.jks -alias stackmath -keyalg RSA -keysize 4096 -validity 20000
-    base64 -w0 release.jks
+    openssl base64 -A -in release.jks
+
+On Windows, `keytool` is in the `jbr\bin` folder of Android Studio, and this does the same as the second command in PowerShell:
+
+    [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\release.jks"))
 
 In the repository on GitHub, make an environment called `release` (Settings, Environments) and give it four secrets:
 
@@ -20,8 +24,17 @@ In the repository on GitHub, make an environment called `release` (Settings, Env
 | `STACKMATH_KEYSTORE_BASE64` | What the second command printed |
 | `STACKMATH_KEYSTORE_PASSWORD` | The password of the file |
 | `STACKMATH_KEY_ALIAS` | `stackmath` |
-| `STACKMATH_KEY_PASSWORD` | The password of the key |
+| `STACKMATH_KEY_PASSWORD` | The same password again, because `keytool` gives the key the one of the file |
 
 Never put `release.jks` into the repository. `.gitignore` keeps it out.
 
 To build a signed release on your own computer, set `STACKMATH_KEYSTORE` to the path of the file and the other three as above, then run `./gradlew :app:assembleRelease`.
+
+## Google Play
+
+Google takes a bundle (`.aab`) instead of an app file. Every run of the Release workflow keeps one, called `google-play`, at the bottom of its page under Actions.
+
+Before the first upload, give Google the key from above under Play App Signing, instead of letting it make one. Then the app from Google Play and the one from GitHub are signed alike,
+and each can update the other.
+
+The privacy policy that Google asks for is `PRIVACY.md`. In the Data safety form, the app collects and shares nothing.
