@@ -76,6 +76,8 @@ class CalcModel(private val prefs: SharedPreferences) : ViewModel() {
         items = match(items, s.now.stack)
         session = s
         notice = s.error?.notice() ?: done
+        // Not only when the app is left: it may never get to say goodbye.
+        save()
     }
 
     private fun match(old: List<StackItem>, stack: List<Value>): List<StackItem> {

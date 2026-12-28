@@ -12,7 +12,7 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 - **GEN-2** The pen is a full way to use the calculator, not an extra. Writing, moving, combining and deleting all work with the pen alone.
 - **GEN-3** Everything stays on the phone. The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why.
-- **GEN-5** The stack, the line, the memories and the settings are still there after the app was closed or updated. Saved data that can't be read never stops the app.
+- **GEN-5** The stack, the line, the memories and the settings are still there after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 
 ## 2. Calculating
 

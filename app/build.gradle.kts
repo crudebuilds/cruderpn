@@ -10,8 +10,8 @@ android {
         applicationId = "org.stylorpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.3.1"
     }
     buildTypes {
         debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }
@@ -34,7 +34,8 @@ android {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11; targetCompatibility = JavaVersion.VERSION_11
     }
-    packaging.resources.excludes += setOf("META-INF/**", "**/*.xsd", "**/*.proto", "log4j2*", "**/*.java", "**/*.html", "doc/**", "**/*.txt", "**/*.aut")
+    // The first two are a table for random numbers and a style checker's settings. Neither is ever read here.
+    packaging.resources.excludes += setOf("assets/org/hipparchus/random/**", "google_cheks.xml", "META-INF/**", "**/*.xsd", "**/*.proto", "log4j2*", "**/*.java", "**/*.html", "doc/**", "**/*.txt", "**/*.aut")
     // An encrypted list of libraries for Google Play. F-Droid does not accept it.
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     lint { warningsAsErrors = true; disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "OldTargetApi", "NewerVersionAvailable", "TrustAllX509TrustManager") }

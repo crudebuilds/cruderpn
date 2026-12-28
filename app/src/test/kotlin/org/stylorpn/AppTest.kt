@@ -317,6 +317,12 @@ class AppTest {
 
     @Spec("GEN-1") @Test fun stackAboveKeys() { fill(); for (k in m.settings.layout[m.board]) assertTrue(box("stack").bottom <= box("key $k").top) }
 
+    @Spec("GEN-5") @Test fun nothingIsLostWithoutWarning() {
+        fun check() = assertEquals(m.session.encode(), ui.activity.getSharedPreferences("calculator", 0).getString("session", null))
+        fill(); type(Key.D7, Key.D5); check()
+        ui.runOnUiThread { m.act { store(it, 'A') } }; type(Key.X, Key.ENTER, Key.D2, Key.POW, Key.D9, Key.SUB, Key.SOLVE); check()
+    }
+
     @Spec("GEN-3") @Test fun noInternet() {
         val wanted = ui.activity.packageManager.getPackageInfo(ui.activity.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
         // The only one is a permission of its own that the support library adds.
