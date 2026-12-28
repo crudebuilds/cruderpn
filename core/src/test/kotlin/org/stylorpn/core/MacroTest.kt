@@ -18,6 +18,10 @@ class MacroTest {
     fun `a macro presses its keys`() {
         assertEquals("15", quick.run(quick.type("5"), triple).shown())
         assertEquals("15", quick.run(quick.type("5 ENTER"), triple).shown())
+        // Enter on an empty line copies, as ever.
+        val double = Macro(keys = listOf(Key.ENTER, Key.ENTER, Key.ADD))
+        assertEquals("10", quick.run(quick.type("5"), double).shown())
+        assertEquals("7 | 10", quick.run(quick.type("7 ENTER 5"), double).shown())
         // The sum takes everything, also what was there before.
         assertEquals("16", quick.run(quick.type("1 ENTER 5"), triple).shown())
     }

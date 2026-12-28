@@ -29,7 +29,7 @@ class Look(
 )
 
 val FUNCTIONS_LOOK = Look(Face.Maths("f(x)"), R.string.key_functions)
-val FUNCTIONS_OPEN_LOOK = Look(Face.Maths("f(x)"), R.string.key_functions, Tone.ENTER)
+val FUNCTIONS_OPEN_LOOK = Look(Face.Sign("123"), R.string.key_numbers, Tone.ENTER)
 
 private val LOOKS = Key.entries.associateWith(::lookOf)
 

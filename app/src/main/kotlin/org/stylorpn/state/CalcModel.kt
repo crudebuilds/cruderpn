@@ -75,7 +75,7 @@ class CalcModel(
             is Action.NewMacro -> newMacro()
             is Action.EditMacro -> editMacro(action.index)
             is Action.Record -> record(action.key)
-            is Action.MoveMacroCursor -> change { copy(macroEdit = macroEdit?.copy(cursor = action.to)) }
+            is Action.MoveMacroCursor -> moveMacroCursor(action.to)
             is Action.NameMacro -> changeMacro { macro, _ -> macro.copy(name = action.name) }
             is Action.DeleteMacro -> deleteMacro()
             is Action.RestoreMacro -> restoreMacro()
@@ -168,8 +168,17 @@ class CalcModel(
 
     private fun open(page: Page) {
         stopPreview()
-        // Empty macros go away by themselves.
-        change { copy(page = page, picked = null, macroEdit = null, macros = macros.filter { it.keys.isNotEmpty() }) }
+        change {
+            copy(
+                page = page,
+                // From the editor back to the row of macros.
+                functions = functions || macroEdit != null,
+                picked = null,
+                macroEdit = null,
+                // Empty ones go away by themselves.
+                macros = macros.filter { it.keys.isNotEmpty() },
+            )
+        }
     }
 
     private fun runMacro(index: Int) {
@@ -185,7 +194,7 @@ class CalcModel(
 
     private fun editMacro(index: Int) {
         val macro = state.value.macros.getOrNull(index) ?: return
-        change { copy(page = Page.EDIT_MACRO, macroEdit = MacroEdit(index, macro.keys.size), deletedMacro = null) }
+        change { copy(page = Page.EDIT_MACRO, macroEdit = MacroEdit(index, macro.keys.size), deletedMacro = null, functions = false) }
         preview { run(it, macro) }
     }
 
@@ -196,6 +205,11 @@ class CalcModel(
             in Macro.KEYS -> macro.copy(keys = before + key + after)
             else -> macro
         }
+    }
+
+    private fun moveMacroCursor(to: Int) = change {
+        val edit = macroEdit ?: return@change this
+        copy(macroEdit = edit.copy(cursor = to.coerceIn(0, macros[edit.index].keys.size)))
     }
 
     /** The cursor moves along with what is before it. */
@@ -213,7 +227,7 @@ class CalcModel(
         val macro = state.value.macros.getOrNull(index) ?: return
         open(Page.CALCULATOR)
         if (macro.keys.isEmpty()) return
-        change { copy(macros = macros.filterIndexed { i, _ -> i != index }, deletedMacro = DeletedMacro(index, macro), functions = true) }
+        change { copy(macros = macros.filterIndexed { i, _ -> i != index }, deletedMacro = DeletedMacro(index, macro)) }
     }
 
     private fun restoreMacro() = change {

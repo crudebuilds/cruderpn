@@ -67,8 +67,8 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi") // Lint takes this public Android method for an internal one.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val key = keyFor(event)
-        if (key == null || model.state.value.page != Page.CALCULATOR) return super.dispatchKeyEvent(event)
-        if (event.action == KeyEvent.ACTION_DOWN) model.on(Action.Press(key))
+        val action = key?.let { actionFor(it, model.state.value) } ?: return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN) model.on(action)
         return true
     }
 }

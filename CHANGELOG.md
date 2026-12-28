@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+- The macro editor begins with the digits and signs, so that Enter, Enter, + is right at hand
+- The key f(x) says 123 while the functions are in front, because that is where it leads
+- A hardware keyboard works in the macro editor
+- A smaller download
+
 ## 0.5
 
 - Hold + to add up the whole stack, or × to multiply it: the result shows while you hold, letting go takes it, moving away doesn't. Σ and Π are also keys of their own

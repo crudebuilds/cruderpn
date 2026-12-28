@@ -1,5 +1,6 @@
 package org.stylorpn.ui
 
+import android.view.KeyEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
@@ -110,6 +111,7 @@ class MacroTest : UiTest() {
         tapText("New macro")
         assertEquals(Page.EDIT_MACRO, state.page)
         draw("macroempty")
+        tapTag("functions")
         tap(Key.DUP, Key.DUP)
         tapTag("more SUM")
         ui.mainClock.advanceTimeBy(1000)
@@ -132,18 +134,63 @@ class MacroTest : UiTest() {
         key(Key.D7).assertIsDisplayed()
     }
 
+    @Spec("KEY-3", "MAC-1", "MAC-4")
+    @Test
+    fun switchesBetweenTheBoardsInTheEditor() {
+        type(Key.D5)
+        tapTag("functions")
+        tapText("New macro")
+        // Enter and + are right there.
+        tap(Key.ENTER, Key.ENTER, Key.ADD)
+        tapTag("functions")
+        tap(Key.SQUARE)
+        tapNamed("Digits and signs")
+        tap(Key.D1, Key.SUB)
+        tapTag("functions")
+        tapNamed("Digits and signs")
+        assertEquals(listOf(Key.ENTER, Key.ENTER, Key.ADD, Key.SQUARE, Key.D1, Key.SUB), state.macros.single().keys)
+        assertShown("after", "99")
+        tapText("Done")
+        assertEquals("5", line())
+        tapTag("macro 0")
+        assertEquals("99", stack())
+    }
+
+    @Spec("KEY-4", "MAC-4")
+    @Test
+    fun hardwareKeyboardInTheEditor() {
+        on(Action.NewMacro)
+        for (k in listOf(
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_PLUS,
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_7,
+            KeyEvent.KEYCODE_DEL,
+            KeyEvent.KEYCODE_U,
+        )) {
+            for (a in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) ui.runOnUiThread { ui.activity.dispatchKeyEvent(KeyEvent(a, k)) }
+            settle()
+        }
+        assertEquals(listOf(Key.ENTER, Key.ENTER, Key.ADD), state.macros.single().keys)
+        assertEquals("", line())
+        // The cursor stays within.
+        on(Action.MoveMacroCursor(-1))
+        assertEquals(0, state.macroEdit?.cursor)
+        on(Action.MoveMacroCursor(9))
+        assertEquals(3, state.macroEdit?.cursor)
+    }
+
     @Spec("MAC-3", "MAC-4", "MAC-5")
     @Test
     fun changeAndDeleteAMacro() {
         on(Action.NewMacro, Action.Record(Key.D1), Action.Record(Key.D9), Action.Record(Key.PCT_ADD), Action.Open(Page.CALCULATOR))
-        on(Action.SwitchFunctions)
         ui.onNodeWithTag("macro 0").performTouchInput { longClick() }
         settle()
         assertEquals(Page.EDIT_MACRO, state.page)
         // Behind the 9, then before it.
         tapTag("step 1")
         tapTag("more BACK")
-        on(Action.SwitchFunctions)
         tap(Key.D6)
         assertEquals(listOf(Key.D1, Key.D6, Key.PCT_ADD), state.macros.single().keys)
         tapTag("step 0")
@@ -185,7 +232,7 @@ class MacroTest : UiTest() {
         on(Action.EditMacro(2))
         draw("macroeditor$name")
         ui.onNodeWithTag("macro cursor", useUnmergedTree = true).assertIsDisplayed()
-        on(Action.Open(Page.CALCULATOR), Action.SwitchFunctions)
+        on(Action.Open(Page.CALCULATOR))
         shoot("macros$name")
     }
 }

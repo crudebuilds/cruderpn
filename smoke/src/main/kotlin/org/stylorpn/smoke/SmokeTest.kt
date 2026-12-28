@@ -90,7 +90,7 @@ class SmokeTest {
         assertNotNull(new)
         new.click()
         // Each only once, because a key that is in the macro has the same name as the one to tap.
-        tap("Square", "One over x", "Sum of the stack")
+        tap("Functions", "Square", "Digits and signs", "Functions", "One over x", "Sum of the stack")
         see("1/16")
         kill()
         start()

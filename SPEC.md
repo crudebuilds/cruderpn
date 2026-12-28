@@ -233,17 +233,17 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 - **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space and Clear. The row below the paper has Clear as well.
 - **KEY-2** Every key on both layouts and on the function page can be moved or replaced, by dragging or by tapping. Each of the three can be set back on its own.
-- **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away.
-- **KEY-4** A hardware keyboard works too.
+- **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away. While the functions are in front it says 123, and leads back.
+- **KEY-4** A hardware keyboard works too, also in the macro editor.
 - **KEY-5** An update may change a layout that was never arranged, but not one that was.
 - **KEY-6** Holding + adds up the whole stack, holding × multiplies it. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
 
 ## 8. Macros
 
-- **MAC-1** A macro is a list of keys that work as if they were pressed one after the other: Dup, Dup, Σ makes 15 out of 5. What is being typed is a value of its own, so a macro that begins with 19 doesn't turn 5 into 519. Undo, redo and the cursor keys can't be in one.
+- **MAC-1** A macro is a list of keys that work as if they were pressed one after the other: Dup, Dup, Σ makes 15 out of 5, and Enter, Enter, + makes 10, because Enter without anything typed copies level 1. What is being typed is a value of its own, so a macro that begins with 19 doesn't turn 5 into 519. Undo, redo and the cursor keys can't be in one.
 - **MAC-2** A macro is one step for undo. If one of its keys can't work, nothing changes at all, and the reason is given.
 - **MAC-3** Macros are in a row above the function keys. A tap runs one, holding opens it for editing. A name is optional; without one the keys themselves are shown.
-- **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is.
+- **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is. It begins with the digits and signs in front; f(x) and 123 switch between the boards as often as needed. Done leads back to the row of macros.
 - **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after.
 
 ## 9. Settings

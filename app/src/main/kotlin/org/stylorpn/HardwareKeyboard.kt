@@ -2,6 +2,9 @@ package org.stylorpn
 
 import android.view.KeyEvent
 import org.stylorpn.core.Key
+import org.stylorpn.state.Action
+import org.stylorpn.state.AppState
+import org.stylorpn.state.Page
 
 /** The key that a press on a real keyboard stands for, or null if it means nothing to the calculator. */
 fun keyFor(event: KeyEvent): Key? {
@@ -16,6 +19,21 @@ fun keyFor(event: KeyEvent): Key? {
         KeyEvent.KEYCODE_DPAD_RIGHT -> Key.RIGHT
         else -> CHARACTERS[event.unicodeChar.toChar()]
     }
+}
+
+/** What a key on a hardware keyboard does on this page, or null if the page has its own use for it. */
+internal fun actionFor(key: Key, state: AppState): Action? = when (state.page) {
+    Page.CALCULATOR -> Action.Press(key)
+    Page.EDIT_MACRO -> {
+        val cursor = state.macroEdit?.cursor ?: 0
+        when (key) {
+            Key.LEFT -> Action.MoveMacroCursor(cursor - 1)
+            Key.RIGHT -> Action.MoveMacroCursor(cursor + 1)
+            Key.CANCEL -> Action.Open(Page.CALCULATOR)
+            else -> Action.Record(key)
+        }
+    }
+    else -> null
 }
 
 private val CHARACTERS = (0..9).associate { '0' + it to Key.digit(it) } + mapOf(

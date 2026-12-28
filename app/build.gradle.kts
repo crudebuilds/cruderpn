@@ -14,8 +14,8 @@ android {
         // Android 10. Before raising it, see "Which phones" in docs/ARCHITECTURE.md.
         minSdk = 29
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.5"
+        versionCode = 8
+        versionName = "0.5.1"
     }
     // The key of a real release only exists where releases are made, see docs/RELEASING.md. Without it the release stays unsigned.
     val keystore = providers.environmentVariable("STYLO_KEYSTORE").orNull
@@ -48,6 +48,8 @@ android {
         }
     }
     buildFeatures.compose = true
+    // The languages the app itself speaks. The libraries bring some eighty more. Add one here along with its strings.
+    androidResources.localeFilters += "en"
     compileOptions {
         // Symja needs Java 11 classes that older Android versions lack.
         isCoreLibraryDesugaringEnabled = true
@@ -60,17 +62,25 @@ android {
         setOf(
             // A table for random numbers and a style checker's settings. Neither is ever read here.
             "assets/org/hipparchus/random/**",
+            // Its error messages in French. It has them in English without a file, as for every other language.
+            "assets/org/hipparchus/**/*_fr.utf8",
             "google_cheks.xml",
             // What libraries carry along for developers.
+            "DebugProbesKt.bin",
             "META-INF/**",
+            "**/README",
+            "jp.ac.kobe_u.cs.cream/FUNCTIONS",
             "**/*.aut",
             "**/*.html",
             "**/*.java",
+            "**/*.kotlin_builtins",
             "**/*.proto",
+            "**/*.template",
             "**/*.txt",
             "**/*.xsd",
             "doc/**",
             "log4j2*",
+            "org/kohsuke/args4j/**",
         )
     // An encrypted list of libraries for Google Play. F-Droid does not accept it.
     dependenciesInfo {

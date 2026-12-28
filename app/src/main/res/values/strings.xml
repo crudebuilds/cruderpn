@@ -71,6 +71,7 @@
 
     <!-- What a screen reader says for the other keys -->
     <string name="key_functions">Functions</string>
+    <string name="key_numbers">Digits and signs</string>
     <string name="key_x">x</string>
     <string name="key_y">y</string>
     <string name="key_pi">Pi</string>
@@ -117,7 +118,7 @@
     <!-- Macros -->
     <string name="macro_new">New macro</string>
     <string name="macro_name">Name of the macro</string>
-    <string name="macro_text">Tap keys below. They will all run with one tap, such as Dup, Dup, Σ. Hold a macro to change it later.</string>
+    <string name="macro_text">Tap keys below, such as Enter, Enter, +. f(x) and 123 switch between them. Later one tap runs them all; hold a macro to change it.</string>
     <string name="macro_untitled">Macro</string>
     <string name="macro_edit">Edit</string>
     <string name="macro_rename">Rename</string>
