@@ -25,6 +25,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.stylorpn.core.Calculator
 import org.stylorpn.core.Key
+import org.stylorpn.core.Macro
 import org.stylorpn.core.Session
 import org.stylorpn.core.Spec
 import org.stylorpn.core.maths.Format
@@ -57,8 +58,9 @@ class StorageTest {
 
     private val example = Saved(
         Session().press(Key.D1, Key.ENTER, Key.D3, Key.DIV, Key.D2, Key.SQRT, Key.D4, Key.D2, Key.LEFT),
-        Settings(Theme.DARK, vibrate = false, layout = KeyLayout(Board.MODERN).put(Board.CLASSIC, Key.SQUARE, 0)),
+        Settings(Theme.DARK, redNegatives = false, vibrate = false, layout = KeyLayout(Board.MODERN).put(Board.CLASSIC, Key.SQUARE, 0)),
         paper = true,
+        macros = listOf(Macro("Triple", listOf(Key.DUP, Key.DUP, Key.SUM)), Macro(keys = listOf(Key.MAX, Key.NEG))),
     )
 
     @Spec("GEN-5")
@@ -108,6 +110,11 @@ class StorageTest {
         assertNotEquals(bytes.toString(), zeros)
         assertEquals(example.copy(session = Session()), SavedSerializer.decode(zeros))
         assertEquals(example.copy(settings = Settings()), with("settings", "?"))
+        // A macro with a key that this version doesn't know.
+        assertEquals(
+            example.copy(macros = example.macros.take(1)),
+            SavedSerializer.decode(bytes.toString().replace("\"MAX\"", "\"LATER\"")),
+        )
         assertEquals(example.copy(paper = false), with("paper", "?"))
     }
 

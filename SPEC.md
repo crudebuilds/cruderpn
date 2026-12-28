@@ -64,7 +64,7 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 | `0.75 ½.5` | `3/4` |
 | `π ½.5` | `3.14159265359` |
 
-- **CALC-3** Expressions can be typed with brackets, and = works them out.
+- **CALC-3** Expressions can be typed with brackets, and Eval works them out. The tables here call that key `=`.
 
 | Keys | Stack |
 |---|---|
@@ -142,6 +142,19 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 | `1 ENTER 3 CLEAR UNDO ENTER` | `1 ; 3` |
 | `5 STO:A CLEAR RCL:A` | `5` |
 
+- **CALC-9** Sum and Product work on the whole stack, with the line if something is typed. One undo takes the whole step back.
+
+| Keys | Stack |
+|---|---|
+| `1 ENTER 2 ENTER 3 ENTER 4 SUM` | `10` |
+| `1 SPACE 2 SPACE 3 SPACE 4 PRODUCT` | `24` |
+| `1 ENTER 3 ÷ 1 ENTER 4 ÷ SUM` | `7/12` |
+| `19.99 ENTER 5 ENTER 3 +/− SUM` | `21.99` |
+| `5 DUP DUP SUM` | `15` |
+| `5 SUM` | `5` |
+| `SUM` | `! EMPTY_STACK` |
+| `1 SPACE 2 SPACE 3 SUM UNDO DROP` | `1 ; 2` |
+
 ## 3. Algebra
 
 - **ALG-1** Symja does what plain arithmetic can't: roots together, letters, equations, factors, derivatives and integrals.
@@ -184,6 +197,8 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 - **SHOW-2** Light and dark, chosen in the settings or by the phone, with the phone's own colours where it has them.
 - **SHOW-3** Every key is on the screen and at least 44 × 36 dp, on small phones, tablets and in landscape.
 
+- **SHOW-4** Negative values on the stack are slightly red. That goes by the value, not the sign: 1 − √5 is, 5 − 1 is not, and what has a letter or is an equation never is. The minus sign always stays, so nothing depends on seeing the colour. It can be switched off.
+
 ## 5. Pen
 
 ### On the stack
@@ -221,7 +236,16 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away.
 - **KEY-4** A hardware keyboard works too.
 - **KEY-5** An update may change a layout that was never arranged, but not one that was.
+- **KEY-6** Holding + adds up the whole stack, holding × multiplies it. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
 
-## 8. Settings
+## 8. Macros
 
-- **SET-1** Theme, layout, writing with a finger, and vibration can be set, take effect at once and are kept.
+- **MAC-1** A macro is a list of keys that work as if they were pressed one after the other: Dup, Dup, Σ makes 15 out of 5. What is being typed is a value of its own, so a macro that begins with 19 doesn't turn 5 into 519. Undo, redo and the cursor keys can't be in one.
+- **MAC-2** A macro is one step for undo. If one of its keys can't work, nothing changes at all, and the reason is given.
+- **MAC-3** Macros are in a row above the function keys. A tap runs one, holding opens it for editing. A name is optional; without one the keys themselves are shown.
+- **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is.
+- **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after.
+
+## 9. Settings
+
+- **SET-1** Theme, red for negative values, layout, writing with a finger, and vibration can be set, take effect at once and are kept.

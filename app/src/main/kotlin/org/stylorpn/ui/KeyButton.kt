@@ -9,6 +9,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,15 +28,20 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** How a key looks. What it does is up to [behaviour], which gets its name and has to report touches to `press`. */
+/**
+ * How a key looks, with a small [hint] of what holding it does. What it does is up to [behaviour], which gets its name and has to report
+ * touches to `press`.
+ */
 @Composable
 fun KeyButton(
     look: Look,
     modifier: Modifier,
     marked: Boolean = false,
+    hint: String? = null,
     behaviour: @Composable Modifier.(press: MutableInteractionSource, name: String) -> Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -60,11 +67,17 @@ fun KeyButton(
             .semantics { contentDescription = name }
             .behaviour(press, name),
         Alignment.Center,
-    ) { Box(Modifier.clearAndSetSemantics { }) { FaceOf(look.face, front) } }
+    ) {
+        Box(Modifier.clearAndSetSemantics { }) { FaceOf(look.face, front) }
+        if (hint != null) {
+            val place = Modifier.align(Alignment.TopEnd).padding(end = 9.dp, top = 4.dp).clearAndSetSemantics { }
+            Text(hint, place, front.copy(alpha = .65f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        }
+    }
 }
 
 @Composable
-private fun nameOf(look: Look): String {
+fun nameOf(look: Look): String {
     if (look.name != null) return stringResource(look.name)
     return when (look.face) {
         is Face.Sign -> look.face.text
@@ -80,6 +93,19 @@ private fun FaceOf(face: Face, color: Color) = when (face) {
     is Face.Sign -> Label(face.text, color)
     is Face.Word -> Label(stringResource(face.text), color)
 }
+
+/** A key's face in a line of text. */
+@Composable
+fun SmallFace(face: Face, color: Color, size: TextUnit = 15.sp) = when (face) {
+    is Face.Icon -> Icon(painterResource(face.id), null, Modifier.size(18.dp), color)
+    is Face.Maths -> MathText(face.tex, "", if ("frac" in face.tex) size * .75f else size, color, align = Alignment.Center)
+    is Face.Sign -> SmallText(face.text, color, size)
+    is Face.Word -> SmallText(stringResource(face.text), color, size)
+}
+
+@Composable
+private fun SmallText(text: String, color: Color, size: TextUnit) =
+    Text(text, color = color, fontSize = size, fontWeight = FontWeight.Medium, maxLines = 1)
 
 @Composable
 private fun Label(text: String, color: Color) {

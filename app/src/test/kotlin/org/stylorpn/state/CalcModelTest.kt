@@ -17,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.stylorpn.core.Key
+import org.stylorpn.core.Macro
 import org.stylorpn.core.Spec
 import org.stylorpn.core.maths.Algebra
 import org.stylorpn.core.maths.Format
@@ -211,5 +212,61 @@ class CalcModelTest {
         assertEquals(null, model.state.value.picked)
         model.on(Action.ResetBoard)
         assertEquals(KeyLayout(), storage.saved.settings.layout)
+    }
+
+    @Spec("KEY-6")
+    @Test
+    fun `holding only shows, and letting go carries it out`() {
+        val model = start()
+        model.press(Key.D2, Key.ENTER, Key.D3)
+        val saves = storage.saves
+        model.on(Action.Hold(Key.PRODUCT))
+        test.runCurrent()
+        assertEquals("6", model.state.value.preview?.now?.stack?.joinToString(transform = Format::show))
+        model.on(Action.LetGo(carryOut = false))
+        assertEquals(null, model.state.value.preview)
+        assertEquals(listOf("2"), model.stack)
+        assertEquals(saves, storage.saves)
+        // Faster than the preview.
+        model.on(Action.Hold(Key.PRODUCT))
+        model.on(Action.LetGo(carryOut = true))
+        test.runCurrent()
+        assertEquals(listOf("6"), model.stack)
+        assertEquals(null, model.state.value.preview)
+    }
+
+    @Spec("MAC-2")
+    @Test
+    fun `a macro with algebra is one step`() {
+        val model = start()
+        for (key in listOf(Key.X, Key.ENTER, Key.D2, Key.POW, Key.DIFF)) {
+            if (key == Key.X) model.on(Action.NewMacro)
+            model.on(Action.Record(key))
+        }
+        model.on(Action.Open(Page.CALCULATOR))
+        model.on(Action.RunMacro(0))
+        test.runCurrent()
+        assertEquals(listOf("2x"), model.stack)
+        model.press(Key.UNDO)
+        assertEquals(emptyList<String>(), model.stack)
+    }
+
+    @Spec("MAC-5")
+    @Test
+    fun `an empty macro goes away, and the editor comes back after a restart`() {
+        val handle = SavedStateHandle()
+        val model = start(handle)
+        model.on(Action.NewMacro)
+        model.on(Action.Open(Page.CALCULATOR))
+        assertEquals(emptyList<Macro>(), storage.saved.macros)
+        model.on(Action.NewMacro)
+        model.on(Action.Record(Key.DUP))
+        // Not in a macro: undo would undo what came before it.
+        model.on(Action.Record(Key.UNDO))
+        assertEquals(listOf(Macro(keys = listOf(Key.DUP))), storage.saved.macros)
+        val again = start(handle).state.value
+        assertEquals(Page.EDIT_MACRO to MacroEdit(0, 1), again.page to again.macroEdit)
+        // Without what the system keeps, it starts with the calculator.
+        assertEquals(Page.CALCULATOR, start().state.value.page)
     }
 }

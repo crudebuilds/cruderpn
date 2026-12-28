@@ -51,6 +51,16 @@ internal class StepRunner(
         }
     }
 
+    /** What a step would make of the session as it is now. Nothing changes. */
+    suspend fun preview(step: Step): Session {
+        val from = session()
+        return try {
+            quick.carryOut(step, from)
+        } catch (_: NeedsAlgebra) {
+            withContext(background) { full.carryOut(step, from) }
+        }
+    }
+
     private suspend fun workOff() {
         while (queue.isNotEmpty()) {
             val next = queue.removeFirst()

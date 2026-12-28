@@ -4,6 +4,8 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 
 - The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised
 - Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key switches level 1 between exact and decimal
+- Hold + to see the sum of the whole stack, or × for the product. Letting go takes it, moving away doesn't
+- Macros: keys such as Dup, Dup, Σ that run with one tap. They are in a row above the function keys, f(x)
 - Everything can be dragged (see below)
 - Algebra by Symja: simplify, expand, factor, solve, derivative and integral, under **f(x)**
 - Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places
@@ -13,7 +15,8 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - **Clear** empties the line, or the stack if the line is empty. Undo brings it back
 - Several numbers on one line, with Space between them: 1 Space 3 + is 4
 - Two key layouts, Classic RPN (a wide Enter on the left above the digits) and Modern (Enter at the bottom), and both can be changed: drag any key to any place, or swap in others
-- Settings for the theme, the layout, writing with a finger, and vibration
+- Negative numbers are slightly red, if you like
+- Settings for the theme, red for negative numbers, the layout, writing with a finger, and vibration
 - Android 10 or later
 - No permissions, no ads, and no internet access: handwriting is read on the phone and never leaves it
 

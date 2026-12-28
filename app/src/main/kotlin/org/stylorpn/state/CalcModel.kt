@@ -5,11 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.stylorpn.core.Key
+import org.stylorpn.core.Macro
 import org.stylorpn.core.Session
 import org.stylorpn.core.maths.Algebra
 
@@ -40,8 +43,12 @@ class CalcModel(
     init {
         viewModelScope.launch {
             val saved = storage.load()
-            val page = Page.entries.find { it.name == handle.get<String>(PAGE) } ?: Page.CALCULATOR
-            current.value = AppState(saved.session, saved.settings, saved.paper, page, functions = handle[FUNCTIONS] ?: false)
+            val loaded = AppState(saved.session, saved.settings, saved.macros, saved.paper, Page.CALCULATOR, handle[FUNCTIONS] ?: false)
+            val page = Page.entries.find { it.name == handle.get<String>(PAGE) }
+            current.value = loaded
+            val macro = handle.get<Int>(MACRO).takeIf { page == Page.EDIT_MACRO }
+            open(page.takeIf { it != Page.EDIT_MACRO } ?: Page.CALCULATOR)
+            if (macro != null) editMacro(macro)
         }
     }
 
@@ -62,8 +69,18 @@ class CalcModel(
             is Action.Recall -> step { recall(it, action.name) }
             is Action.Remove -> remove(action.what)
             is Action.Drop -> drop(action.what, action.at)
+            is Action.Hold -> hold(action.key)
+            is Action.LetGo -> letGo(action.carryOut)
+            is Action.RunMacro -> runMacro(action.index)
+            is Action.NewMacro -> newMacro()
+            is Action.EditMacro -> editMacro(action.index)
+            is Action.Record -> record(action.key)
+            is Action.MoveMacroCursor -> change { copy(macroEdit = macroEdit?.copy(cursor = action.to)) }
+            is Action.NameMacro -> changeMacro { macro, _ -> macro.copy(name = action.name) }
+            is Action.DeleteMacro -> deleteMacro()
+            is Action.RestoreMacro -> restoreMacro()
             is Action.Say -> change { copy(notice = action.notice) }
-            is Action.Open -> change { copy(page = action.page, picked = null) }
+            is Action.Open -> open(action.page)
             is Action.SwitchFunctions -> change { copy(functions = !functions) }
             is Action.SwitchPaper -> change { copy(paper = !paper) }
             is Action.Change -> change { copy(settings = action.settings) }
@@ -80,7 +97,12 @@ class CalcModel(
         current.value = after
         handle[PAGE] = after.page.name
         handle[FUNCTIONS] = after.functions
-        if (after.session !== before.session || after.settings != before.settings || after.paper != before.paper) storage.save(after.saved)
+        handle[MACRO] = after.macroEdit?.index
+        val worthKeeping = after.session !== before.session ||
+            after.settings != before.settings ||
+            after.paper != before.paper ||
+            after.macros != before.macros
+        if (worthKeeping) storage.save(after.saved)
     }
 
     private fun step(done: Notice? = null, step: Step) = steps.run(done, step)
@@ -110,6 +132,97 @@ class CalcModel(
         is Dragged.Memory -> step { s -> s.now.memory[what.name]?.let { insert(s, it, at.level) } ?: s }
     }
 
+    // --- Seeing what would happen ---
+
+    private var previewing: Job? = null
+
+    private fun preview(step: Step) {
+        previewing?.cancel()
+        change { copy(preview = null) }
+        previewing = viewModelScope.launch {
+            // What is still being worked out comes first.
+            state.first { !it.busy }
+            val result = steps.preview(step)
+            change { copy(preview = result) }
+        }
+    }
+
+    private fun stopPreview() {
+        previewing?.cancel()
+        change { copy(preview = null) }
+    }
+
+    private fun hold(key: Key) {
+        change { copy(held = key) }
+        preview { press(it, key) }
+    }
+
+    private fun letGo(carryOut: Boolean) {
+        val key = state.value.held ?: return
+        stopPreview()
+        change { copy(held = null) }
+        if (carryOut) step { press(it, key) }
+    }
+
+    // --- Macros ---
+
+    private fun open(page: Page) {
+        stopPreview()
+        // Empty macros go away by themselves.
+        change { copy(page = page, picked = null, macroEdit = null, macros = macros.filter { it.keys.isNotEmpty() }) }
+    }
+
+    private fun runMacro(index: Int) {
+        val macro = state.value.macros.getOrNull(index) ?: return
+        step { run(it, macro) }
+        change { copy(functions = false, deletedMacro = null) }
+    }
+
+    private fun newMacro() {
+        change { copy(macros = macros + Macro()) }
+        editMacro(state.value.macros.lastIndex)
+    }
+
+    private fun editMacro(index: Int) {
+        val macro = state.value.macros.getOrNull(index) ?: return
+        change { copy(page = Page.EDIT_MACRO, macroEdit = MacroEdit(index, macro.keys.size), deletedMacro = null) }
+        preview { run(it, macro) }
+    }
+
+    private fun record(key: Key) = changeMacro { macro, cursor ->
+        val (before, after) = macro.keys.take(cursor) to macro.keys.drop(cursor)
+        when (key) {
+            Key.BACK -> macro.copy(keys = before.dropLast(1) + after)
+            in Macro.KEYS -> macro.copy(keys = before + key + after)
+            else -> macro
+        }
+    }
+
+    /** The cursor moves along with what is before it. */
+    private fun changeMacro(new: (Macro, cursor: Int) -> Macro) {
+        val (index, cursor) = state.value.macroEdit ?: return
+        val before = state.value.macros.getOrNull(index) ?: return
+        val after = new(before, cursor)
+        val moved = (cursor + after.keys.size - before.keys.size).coerceAtLeast(0)
+        change { copy(macros = macros.toMutableList().also { it[index] = after }, macroEdit = MacroEdit(index, moved)) }
+        if (after.keys != before.keys) preview { run(it, after) }
+    }
+
+    private fun deleteMacro() {
+        val index = state.value.macroEdit?.index ?: return
+        val macro = state.value.macros.getOrNull(index) ?: return
+        open(Page.CALCULATOR)
+        if (macro.keys.isEmpty()) return
+        change { copy(macros = macros.filterIndexed { i, _ -> i != index }, deletedMacro = DeletedMacro(index, macro), functions = true) }
+    }
+
+    private fun restoreMacro() = change {
+        val (index, macro) = deletedMacro ?: return@change this
+        copy(macros = macros.toMutableList().apply { add(index.coerceAtMost(size), macro) }, deletedMacro = null)
+    }
+
+    // --- Arranging the keys ---
+
     private fun pick(key: Key) = change { copy(picked = key.takeIf { it != picked }) }
 
     private fun place(key: Key, at: Int) = arrange { put(it, key, at) }
@@ -121,6 +234,7 @@ class CalcModel(
     private companion object {
         const val PAGE = "page"
         const val FUNCTIONS = "functions"
+        const val MACRO = "macro"
 
         /** Keys that are used several times in a row. */
         val REPEATED = setOf(Key.BACK, Key.ROT, Key.LEFT, Key.RIGHT, Key.UNDO, Key.REDO)

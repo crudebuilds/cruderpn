@@ -14,8 +14,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
+import org.stylorpn.core.Macro
 import org.stylorpn.core.Session
 import java.io.IOException
 import java.io.InputStream
@@ -75,7 +78,7 @@ class FileStorage(context: Context, private val scope: CoroutineScope) : Storage
     }
 }
 
-/** The state as JSON. The session and the settings are read apart, so that a mistake in one doesn't cost the other. */
+/** The state as JSON. The session, the settings and each macro are read apart, so that a mistake in one doesn't cost the others. */
 internal object SavedSerializer : Serializer<Saved> {
     private val json = Json {
         // From a newer version, after going back to an older one.
@@ -95,11 +98,14 @@ internal object SavedSerializer : Serializer<Saved> {
             session = parts.read("session", Session.serializer()) ?: defaultValue.session,
             settings = parts.read("settings", Settings.serializer()) ?: defaultValue.settings,
             paper = parts["paper"]?.toString() == "true",
+            macros = (parts["macros"] as? JsonArray).orEmpty().mapNotNull { read("a macro", Macro.serializer(), it) },
         )
     }
 
-    private fun <T> JsonObject.read(name: String, type: DeserializationStrategy<T>): T? =
-        tryTo("read the $name") { this[name]?.let { json.decodeFromJsonElement(type, it) } }
+    private fun <T> JsonObject.read(name: String, type: DeserializationStrategy<T>): T? = this[name]?.let { read("the $name", type, it) }
+
+    private fun <T> read(what: String, type: DeserializationStrategy<T>, from: JsonElement): T? =
+        tryTo("read $what") { json.decodeFromJsonElement(type, from) }
 
     /** What is wrong with a damaged file can be anything, and whatever isn't caught here would end the app at every start. */
     @Suppress("TooGenericExceptionCaught")

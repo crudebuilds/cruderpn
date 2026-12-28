@@ -55,6 +55,10 @@ enum class Key(val kind: KeyKind) {
     DROP(KeyKind.STACK),
     SOLVE(KeyKind.STACK),
 
+    /** These two make one value out of the whole stack. */
+    SUM(KeyKind.STACK),
+    PRODUCT(KeyKind.STACK),
+
     ADD(KeyKind.TWO_VALUES),
     SUB(KeyKind.TWO_VALUES),
     MUL(KeyKind.TWO_VALUES),
@@ -93,6 +97,14 @@ enum class Key(val kind: KeyKind) {
 
     /** The digit this key types, or null. */
     val digit: Int? get() = DIGITS.indexOf(this).takeIf { it >= 0 }
+
+    /** What the key does to the whole stack when it is held, or null. Only where the order of the values doesn't matter. */
+    val held: Key?
+        get() = when (this) {
+            ADD -> SUM
+            MUL -> PRODUCT
+            else -> null
+        }
 
     companion object {
         private val DIGITS = listOf(D0, D1, D2, D3, D4, D5, D6, D7, D8, D9)

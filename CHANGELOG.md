@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5
+
+- Hold + to add up the whole stack, or × to multiply it: the result shows while you hold, letting go takes it, moving away doesn't. Σ and Π are also keys of their own
+- Macros: write down keys such as Dup, Dup, Σ and run them with one tap. The editor shows what they would do to the stack
+- The key = is now called Eval, which is what it does
+- Negative numbers on the stack are slightly red. It can be switched off in the settings
+
 ## 0.4
 
 - Clear key on both layouts and on the row below the paper: it empties the line, or the stack if the line is empty. Undo brings everything back

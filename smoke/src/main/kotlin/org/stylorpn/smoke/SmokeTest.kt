@@ -73,8 +73,36 @@ class SmokeTest {
         see("x=−3")
     }
 
+    @Test
+    fun holdingPlusAddsEverythingUp() {
+        tap("1", "Space", "2", "Space", "3", "Enter")
+        see("3")
+        device.findObject(By.pkg(APP).desc("Plus")).longClick()
+        see("6")
+        tap("Undo", "Plus")
+        see("5")
+    }
+
+    @Test
+    fun aMacroIsKept() {
+        tap("4", "Functions")
+        val new = device.wait(Until.findObject(By.pkg(APP).text("New macro")), PATIENCE)
+        assertNotNull(new)
+        new.click()
+        // Each only once, because a key that is in the macro has the same name as the one to tap.
+        tap("Square", "One over x", "Sum of the stack")
+        see("1/16")
+        kill()
+        start()
+        tap("Functions", MACRO)
+        see("1/16")
+    }
+
     private companion object {
         const val APP = "org.stylorpn.test"
+
+        /** Without a name it is called by its keys. */
+        const val MACRO = "Square, One over x, Sum of the stack"
 
         /** Emulators in a data centre are slow, and Symja has to be loaded. */
         const val PATIENCE = 60_000L

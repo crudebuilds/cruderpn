@@ -22,6 +22,18 @@ val Value.expr: Expr
         is Num -> Expr.Lit(this)
     }
 
+/** Whether it is a number below zero, also one such as 1 − √5. False for anything with a letter in it, which could be either. */
+val Value.isNegative: Boolean
+    get() = when (this) {
+        is Num -> r.sign < 0
+        is Form -> try {
+            (Evaluator.decimal(e)?.r?.sign ?: 0) < 0
+        } catch (_: CalcError) {
+            // Such as 1/0, which has no sign.
+            false
+        }
+    }
+
 fun Expr.toValue(): Value = if (this is Expr.Lit) n else Form(this)
 
 /**

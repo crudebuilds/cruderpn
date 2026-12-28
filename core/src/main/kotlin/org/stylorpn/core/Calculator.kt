@@ -22,6 +22,23 @@ class Calculator(private val algebra: Algebra? = null) {
         else -> step(s) { press(key) }
     }
 
+    /** Presses all keys of a macro as one step. If one of them can't work, none has. */
+    fun run(s: Session, macro: Macro): Session {
+        // As if a new line began: 5 and a macro that starts with 19 are two numbers.
+        val start = if (macro.keys.firstOrNull() in Macro.WRITING) step(s) { enter() } else s.copy(error = null)
+        var at = start
+        for (key in macro.keys) {
+            if (at.error != null) break
+            at = press(at, key)
+        }
+        return when {
+            at.error != null -> s.copy(error = at.error)
+            // Something was done, and not only typed.
+            at.past !== s.past -> Session(at.now, (s.past + s.now).takeLast(MAX_UNDO))
+            else -> at
+        }
+    }
+
     private fun undo(s: Session): Session {
         val last = s.past.lastOrNull() ?: return s.copy(error = CalcError(Problem.NOTHING_TO_UNDO))
         return Session(last, s.past.dropLast(1), s.future + s.now)
@@ -169,6 +186,12 @@ class Calculator(private val algebra: Algebra? = null) {
             stack += new
         }
 
+        /** Puts the whole stack together with [sign], from the top down. */
+        private fun replaceAll(sign: Key) {
+            enter()
+            replace(maxOf(1, stack.size)) { all -> listOf(all.reduce { a, b -> arithmetic.combine(sign, a, b) }) }
+        }
+
         fun act(k: Key) {
             when (k) {
                 Key.ENTER -> if (entry.text.isEmpty()) act(Key.DUP) else enter()
@@ -184,6 +207,8 @@ class Calculator(private val algebra: Algebra? = null) {
                 Key.ROT -> replace(3) { (a, b, c) -> listOf(b, c, a) }
                 Key.SWAP -> replace(2) { (a, b) -> listOf(b, a) }
                 Key.DROP, Key.BACK -> replace(1) { emptyList() }
+                Key.SUM -> replaceAll(Key.ADD)
+                Key.PRODUCT -> replaceAll(Key.MUL)
                 Key.SOLVE -> replace(1) { (a) -> arithmetic.solve(a) }
                 else -> when (k.kind) {
                     KeyKind.ONE_VALUE -> replace(1) { (a) -> listOf(arithmetic.change(k, a)) }

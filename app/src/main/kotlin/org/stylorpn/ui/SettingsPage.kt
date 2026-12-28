@@ -51,6 +51,9 @@ fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: ()
                     onChange(settings.copy(phoneColours = it))
                 }
             }
+            Toggle(R.string.red_negatives, R.string.red_negatives_text, settings.redNegatives) {
+                onChange(settings.copy(redNegatives = it))
+            }
 
             Heading(R.string.input)
             Toggle(R.string.finger_writes, R.string.finger_writes_text, settings.fingerWrites) {

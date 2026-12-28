@@ -25,7 +25,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode
 import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.DrawModifierNode
@@ -34,6 +38,8 @@ import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.toSize
 import org.stylorpn.pen.PenOnItem
 import org.stylorpn.pen.follow
@@ -55,8 +61,11 @@ val DragAndDropEvent.text get() = toAndroidDragEvent().clipData?.takeIf { it.ite
 
 // --- Picking up ---
 
+/** What holding something does: [onStart] shows what would happen, and [onEnd] says whether to carry it out. */
+class Hold(val label: String, val onStart: () -> Unit, val onEnd: (carryOut: Boolean) -> Unit)
+
 /**
- * Tap to use, hold to drag. With [pen], a pen picks up without holding, and can delete.
+ * Tap to use, hold to drag. With [hold], holding does that first, and only moving away begins the drag. With [pen], a pen picks up without holding, and can delete.
  * The drag is Android's own, so a value can also be dropped into another app as [text].
  */
 @Composable
@@ -65,6 +74,7 @@ fun Modifier.tapOrDrag(
     text: String,
     press: MutableInteractionSource? = null,
     pen: PenOnItem? = null,
+    hold: Hold? = null,
     onTap: (() -> Unit)?,
 ): Modifier {
     val haptic = LocalHapticFeedback.current
@@ -72,21 +82,36 @@ fun Modifier.tapOrDrag(
     val draggable = if (what == null) {
         this
     } else {
-        this then DragElement(what, text, pen) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            drag.dragged = it
-        }
+        this then DragElement(what, text, pen, hold, haptic) { drag.dragged = it }
     }
     if (onTap == null) return draggable
-    return draggable.clickable(press, indication = null, role = Role.Button) {
+    val holdable = if (hold == null) {
+        draggable
+    } else {
+        // For a screen reader, which has no use for looking first.
+        draggable.semantics {
+            onLongClick(hold.label) {
+                hold.onStart()
+                hold.onEnd(true)
+                true
+            }
+        }
+    }
+    return holdable.clickable(press, indication = null, role = Role.Button) {
         haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
         onTap()
     }
 }
 
 /** Compose's own dragAndDropSource can't be combined with a tap, and its picture misses what was drawn late. */
-private data class DragElement(val what: Dragged, val text: String, val pen: PenOnItem?, val onStart: (Dragged) -> Unit) :
-    ModifierNodeElement<DragNode>() {
+private class DragElement(
+    val what: Dragged,
+    val text: String,
+    val pen: PenOnItem?,
+    val hold: Hold?,
+    val haptic: HapticFeedback,
+    val onStart: (Dragged) -> Unit,
+) : ModifierNodeElement<DragNode>() {
     override fun create() = DragNode(this)
 
     override fun update(node: DragNode) {
@@ -97,11 +122,14 @@ private data class DragElement(val what: Dragged, val text: String, val pen: Pen
         name = "tapOrDrag"
     }
 
-    // The callback is a new object each time and doesn't change what is drawn.
-    override fun equals(other: Any?) = other is DragElement && what == other.what && text == other.text && pen === other.pen
+    // The callbacks are new objects each time, and the node has to have the latest. That costs next to nothing.
+    override fun equals(other: Any?) = this === other
 
     override fun hashCode() = 31 * what.hashCode() + text.hashCode()
 }
+
+/** A held finger is never quite still. It has left when it moves this many times as far as a scroll takes. */
+private const val LEAVING = 2.5f
 
 private class DragNode(var now: DragElement) :
     DelegatingNode(),
@@ -129,6 +157,9 @@ private class DragNode(var now: DragElement) :
                     val pen = now.pen.takeIf { down.isPen }
                     val held = if (pen != null) follow(pen, down) else awaitLongPressOrCancellation(down.id) != null
                     if (!held) return@awaitEachGesture
+                    now.haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    val hold = now.hold
+                    if (hold != null && !leaves(down, hold)) return@awaitEachGesture
                     // Compose ignores a place outside the item, where a pen may be by now.
                     source.requestDragAndDropTransfer(down.position)
                     // Letting go after this is not a tap.
@@ -136,6 +167,27 @@ private class DragNode(var now: DragElement) :
                 }
             },
         )
+    }
+
+    /** Holds until the finger is lifted, or moves away, which the result says. */
+    private suspend fun AwaitPointerEventScope.leaves(down: PointerInputChange, hold: Hold): Boolean {
+        var carryOut = false
+        hold.onStart()
+        try {
+            while (true) {
+                val changes = awaitPointerEvent(PointerEventPass.Initial).changes
+                changes.forEach { it.consume() }
+                val finger = changes.find { it.id == down.id } ?: return false
+                if ((finger.position - down.position).getDistance() > LEAVING * viewConfiguration.touchSlop) return true
+                if (!finger.pressed) {
+                    now.haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    carryOut = true
+                    return false
+                }
+            }
+        } finally {
+            hold.onEnd(carryOut)
+        }
     }
 
     override fun onAttach() {

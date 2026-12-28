@@ -29,7 +29,7 @@ fun App(state: AppState, onAction: (Action) -> Unit, drag: DragState) {
                         onArrange = { onAction(Action.Open(Page.ARRANGE_KEYS)) },
                         onClose = { onAction(Action.Open(Page.CALCULATOR)) },
                     )
-                    Page.CALCULATOR, Page.ARRANGE_KEYS -> CalculatorPage(state, onAction)
+                    Page.CALCULATOR, Page.ARRANGE_KEYS, Page.EDIT_MACRO -> CalculatorPage(state, onAction)
                 }
             }
         }

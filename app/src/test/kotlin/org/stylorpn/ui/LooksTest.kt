@@ -1,5 +1,8 @@
 package org.stylorpn.ui
 
+import android.graphics.Bitmap
+import android.graphics.Color
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -94,4 +97,35 @@ class LooksTest : UiTest() {
     }
 
     private fun modern() = on(Action.Change(state.settings.copy(layout = KeyLayout(Board.MODERN))))
+
+    @Spec("SHOW-4")
+    @Test
+    fun negativesAreSlightlyRed() = checkNegatives("negatives")
+
+    @Spec("SHOW-4")
+    @Test
+    @Config(qualifiers = PHONE_AT_NIGHT, sdk = [NEWEST])
+    fun negativesAreSlightlyRedAtNight() = checkNegatives("negativesnight")
+
+    @Spec("SHOW-4")
+    @Test
+    @Config(qualifiers = PHONE_AT_NIGHT, sdk = [OLDEST])
+    fun negativesAreSlightlyRedInOwnColours() = checkNegatives("negativesown")
+
+    private fun checkNegatives(name: String) {
+        for (text in listOf("-1/3", "42", "1-√5", "x=-3", "-19.99")) on(Action.Paste(text))
+        settle()
+        draw(name)
+        assertEquals(listOf(true, false, true, false, true), (5 downTo 1).map(::isTinted))
+        on(Action.Change(state.settings.copy(redNegatives = false)))
+        assertEquals(List(5) { false }, (5 downTo 1).map(::isTinted))
+    }
+
+    /** Whether any point of a level's value is clearly more red than green and blue. */
+    private fun isTinted(level: Int): Boolean {
+        val r = box("level$level")
+        val part = Bitmap.createBitmap(picture(), r.left.toInt(), r.top.toInt(), r.width.toInt(), r.height.toInt())
+        val points = IntArray(part.width * part.height).also { part.getPixels(it, 0, part.width, 0, 0, part.width, part.height) }
+        return points.any { Color.red(it) - maxOf(Color.green(it), Color.blue(it)) > 30 }
+    }
 }

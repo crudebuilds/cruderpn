@@ -66,18 +66,23 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
             modifier,
         )
     }
+    if (state.page == Page.EDIT_MACRO) return MacroPanel(state, onAction, modifier)
     val now = state.session.now
     val copy = copyToClipboard(now.stack, onAction)
     Column(modifier) {
-        StackPanel(now.stack, onAction, Modifier.weight(1f).fillMaxWidth())
-        EntryLine(
-            now.entry,
-            state.notice,
-            state.busy,
-            onCursor = { onAction(Action.MoveCursor(it)) },
-            onEdit = { onAction(Action.Edit(it)) },
-            onClear = { onAction(Action.ClearLine) },
-        )
+        StackPanel(now.stack, state.settings.redNegatives, takingPart = state.held != null, onAction, Modifier.weight(1f).fillMaxWidth())
+        if (state.held != null) {
+            ResultLine(state.held, now.entry, state.preview)
+        } else {
+            EntryLine(
+                now.entry,
+                state.notice,
+                state.busy,
+                onCursor = { onAction(Action.MoveCursor(it)) },
+                onEdit = { onAction(Action.Edit(it)) },
+                onClear = { onAction(Action.ClearLine) },
+            )
+        }
         ToolBar(state, onAction, copy)
     }
 }
@@ -105,10 +110,14 @@ private fun Input(state: AppState, onAction: (Action) -> Unit, modifier: Modifie
     val currentOnAction by rememberUpdatedState(onAction)
     val ink = remember { InkState(penActions({ typing }, { currentOnAction(it) }), scope) }
     when {
-        state.page == Page.ARRANGE_KEYS -> KeyPad(state, onAction, modifier)
+        state.page != Page.CALCULATOR -> KeyPad(state, onAction, modifier)
         state.paper -> Column(modifier) {
             Paper(ink, state.settings.fingerWrites, Modifier.weight(1f).fillMaxWidth())
             PaperKeys(onAction, Modifier.height(74.dp))
+        }
+        state.functions -> Column(modifier) {
+            MacroRow(state.macros, canRestore = state.deletedMacro != null, onAction)
+            WritableKeys(ink, Modifier.weight(1f)) { KeyPad(state, onAction, it) }
         }
         else -> WritableKeys(ink, modifier) { KeyPad(state, onAction, it) }
     }

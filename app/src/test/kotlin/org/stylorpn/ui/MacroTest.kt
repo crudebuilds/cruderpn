@@ -1,0 +1,191 @@
+package org.stylorpn.ui
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.robolectric.annotation.Config
+import org.stylorpn.PHONE_AT_NIGHT
+import org.stylorpn.UiTest
+import org.stylorpn.core.Key
+import org.stylorpn.core.Macro
+import org.stylorpn.core.Spec
+import org.stylorpn.state.Action
+import org.stylorpn.state.Board
+import org.stylorpn.state.KeyLayout
+import org.stylorpn.state.Page
+
+/** Keys that do more: held ones, and macros. */
+class MacroTest : UiTest() {
+    private fun press(key: Key) {
+        key(key).performTouchInput { down(center) }
+        ui.mainClock.advanceTimeBy(700)
+        settle()
+    }
+
+    /** Whether something with this description is shown inside. */
+    private fun assertShown(tag: String, value: String) =
+        ui.onNode(hasContentDescription(value) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).assertExists()
+
+    @Spec("KEY-6")
+    @Test
+    fun holdingPlusShowsTheSumAndLettingGoTakesIt() {
+        for (text in listOf("1/3", "1/4", "-2", "√2")) on(Action.Paste(text))
+        type(Key.D5)
+        press(Key.ADD)
+        assertShown("result", "√2+43/12")
+        assertEquals("1/3 | 1/4 | -2 | √2", stack())
+        // Nothing of it is cut off.
+        ui.mainClock.advanceTimeBy(1000)
+        draw("sum")
+        key(Key.ADD).performTouchInput { up() }
+        settle()
+        assertEquals("√2+43/12", stack())
+        assertNull(state.held)
+        type(Key.UNDO)
+        assertEquals("1/3 | 1/4 | -2 | √2" to "5", stack() to line())
+    }
+
+    @Spec("KEY-6")
+    @Test
+    fun movingAwayFromAHeldKeyChangesNothing() {
+        fill()
+        press(Key.MUL)
+        assertShown("result", "24")
+        key(Key.MUL).performTouchInput { moveBy(Offset(-60 * density, -60 * density)) }
+        settle()
+        assertNull(state.held)
+        ui.onAllNodesWithTag("result").assertCountEquals(0)
+        key(Key.MUL).performTouchInput { up() }
+        settle()
+        assertEquals("1 | 2 | 3 | 4", stack())
+    }
+
+    @Spec("KEY-6")
+    @Test
+    fun aShortTapStillAddsTwoAndAScreenReaderCanAddAll() {
+        fill()
+        tap(Key.ADD)
+        assertEquals("1 | 2 | 7", stack())
+        key(Key.ADD).performSemanticsAction(SemanticsActions.OnLongClick)
+        settle()
+        assertEquals("10", stack())
+        type(Key.CLEAR)
+        press(Key.ADD)
+        ui.onNodeWithText("The stack is empty").assertIsDisplayed()
+        key(Key.ADD).performTouchInput { up() }
+        settle()
+        assertEquals("", stack())
+    }
+
+    @Spec("KEY-6")
+    @Test
+    fun sumCanBeAKeyOfItsOwn() {
+        on(Action.Change(state.settings.copy(layout = KeyLayout().put(Board.CLASSIC, Key.SUM, 0))))
+        fill()
+        tap(Key.SUM)
+        assertEquals("10", stack())
+    }
+
+    @Spec("MAC-1", "MAC-3", "MAC-4", "MAC-5")
+    @Test
+    fun writeAMacroAndRunIt() {
+        on(Action.Paste("7/2"))
+        type(Key.D5)
+        tapTag("functions")
+        shoot("macrosnone")
+        tapText("New macro")
+        assertEquals(Page.EDIT_MACRO, state.page)
+        draw("macroempty")
+        tap(Key.DUP, Key.DUP)
+        tapTag("more SUM")
+        ui.mainClock.advanceTimeBy(1000)
+        // The sum takes the 7/2 as well.
+        assertShown("after", "37/2")
+        assertEquals("7/2" to "5", stack() to line())
+        draw("macroeditor")
+        tapTag("macro name")
+        ui.onNodeWithTag("name field").performTextInput("Triple ")
+        settle()
+        tapTag("name done")
+        assertEquals(listOf(Macro("Triple", listOf(Key.DUP, Key.DUP, Key.SUM))), state.macros)
+        checkSaved()
+        tapText("Done")
+        assertEquals(Page.CALCULATOR, state.page)
+        shoot("macros")
+        tapNamed("Triple")
+        assertEquals("37/2", stack())
+        // As after any function, the digits are back.
+        key(Key.D7).assertIsDisplayed()
+    }
+
+    @Spec("MAC-3", "MAC-4", "MAC-5")
+    @Test
+    fun changeAndDeleteAMacro() {
+        on(Action.NewMacro, Action.Record(Key.D1), Action.Record(Key.D9), Action.Record(Key.PCT_ADD), Action.Open(Page.CALCULATOR))
+        on(Action.SwitchFunctions)
+        ui.onNodeWithTag("macro 0").performTouchInput { longClick() }
+        settle()
+        assertEquals(Page.EDIT_MACRO, state.page)
+        // Behind the 9, then before it.
+        tapTag("step 1")
+        tapTag("more BACK")
+        on(Action.SwitchFunctions)
+        tap(Key.D6)
+        assertEquals(listOf(Key.D1, Key.D6, Key.PCT_ADD), state.macros.single().keys)
+        tapTag("step 0")
+        tapTag("step 0")
+        tap(Key.D2, Key.DOT)
+        assertEquals(listOf(Key.D2, Key.DOT, Key.D1, Key.D6, Key.PCT_ADD), state.macros.single().keys)
+        tapNamed("Remove")
+        assertEquals(Page.CALCULATOR to 0, state.page to state.macros.size)
+        tapText("Bring back")
+        assertEquals(5, state.macros.single().keys.size)
+        checkSaved()
+    }
+
+    @Spec("SHOW-3")
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-night-xhdpi")
+    fun fitsOnASmallPhone() = manyMacros("small")
+
+    @Spec("SHOW-3")
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land-xhdpi")
+    fun fitsInLandscape() = manyMacros("land")
+
+    @Spec("SHOW-2")
+    @Test
+    @Config(qualifiers = PHONE_AT_NIGHT)
+    fun looksGoodAtNight() = manyMacros("night")
+
+    private fun manyMacros(name: String) {
+        example()
+        for (keys in listOf(
+            listOf(Key.DUP, Key.DUP, Key.SUM),
+            listOf(Key.D1, Key.D9, Key.PCT_ADD, Key.ROUND2),
+            listOf(Key.SQUARE, Key.SWAP, Key.SQUARE, Key.ADD, Key.SQRT, Key.INV, Key.APPROX, Key.NEG, Key.FACTOR, Key.DIFF, Key.D1, Key.D2),
+        )) {
+            on(Action.NewMacro, *Array(keys.size) { Action.Record(keys[it]) })
+        }
+        on(Action.EditMacro(1), Action.NameMacro("VAT"))
+        on(Action.EditMacro(2))
+        draw("macroeditor$name")
+        ui.onNodeWithTag("macro cursor", useUnmergedTree = true).assertIsDisplayed()
+        on(Action.Open(Page.CALCULATOR), Action.SwitchFunctions)
+        shoot("macros$name")
+    }
+}

@@ -2,6 +2,7 @@ package org.stylorpn.state
 
 import kotlinx.serialization.Serializable
 import org.stylorpn.core.Key
+import org.stylorpn.core.Macro
 import org.stylorpn.core.Session
 import org.stylorpn.core.maths.CalcError
 
@@ -10,6 +11,7 @@ enum class Page {
     LOADING,
     CALCULATOR,
     ARRANGE_KEYS,
+    EDIT_MACRO,
     SETTINGS,
 }
 
@@ -26,6 +28,12 @@ sealed interface Notice {
     data class Problem(val error: CalcError) : Notice
 }
 
+/** Which macro is being edited, and after how many of its keys the cursor is. */
+data class MacroEdit(val index: Int, val cursor: Int)
+
+/** A macro that has just been deleted, and where it was. */
+data class DeletedMacro(val index: Int, val macro: Macro)
+
 /**
  * Everything the screen shows, in one place. It never changes: [CalcModel] replaces it as a whole.
  * Only what a finger or a pen is doing at this moment is kept elsewhere, with what it is doing it to.
@@ -33,6 +41,7 @@ sealed interface Notice {
 data class AppState(
     val session: Session = Session(),
     val settings: Settings = Settings(),
+    val macros: List<Macro> = emptyList(),
     /** Whether there is paper in place of the keys. */
     val paper: Boolean = false,
     val page: Page = Page.LOADING,
@@ -40,6 +49,13 @@ data class AppState(
     val functions: Boolean = false,
     /** While the keys are being arranged, the one that was tapped and waits for its new place. */
     val picked: Key? = null,
+    /** On its page, the macro that is being edited. */
+    val macroEdit: MacroEdit? = null,
+    val deletedMacro: DeletedMacro? = null,
+    /** A key that is being held to see what it would do. */
+    val held: Key? = null,
+    /** What the held key or the edited macro would make of [session]. Null while that is being worked out. */
+    val preview: Session? = null,
     val notice: Notice? = null,
     /** Whether something is being worked out in the background. */
     val busy: Boolean = false,
@@ -48,9 +64,14 @@ data class AppState(
 
     /** Whether there is something on the line. */
     val typing get() = session.now.entry.text.isNotEmpty()
-    val saved get() = Saved(session, settings, paper)
+    val saved get() = Saved(session, settings, paper, macros)
 }
 
 /** The part of [AppState] that is still there the next time. New parts need a default, and the names have to stay. */
 @Serializable
-data class Saved(val session: Session = Session(), val settings: Settings = Settings(), val paper: Boolean = false)
+data class Saved(
+    val session: Session = Session(),
+    val settings: Settings = Settings(),
+    val paper: Boolean = false,
+    val macros: List<Macro> = emptyList(),
+)

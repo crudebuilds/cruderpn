@@ -40,15 +40,16 @@ There is one state, and one place where it changes. It follows Android's guide t
 - **`CalcModel`** is the ViewModel. It survives a turn of the phone. `on(action)` has a branch for every action, so a new one that isn't handled doesn't compile.
 - **`Calculator`** turns a `Session` into a new one and changes nothing. A key that can't work gives the same session back with an error, so no value can get lost halfway.
 - **`StepRunner`** carries steps out in order. Most are done at once on the main thread. If one needs Symja, it and all that follow wait their turn in the background.
+  `preview` works a step out without carrying it out, for the sum while + is held and for the macro editor.
 - **`Storage`** writes the whole of `Saved` with Jetpack DataStore, which replaces the file in one go. The state is never half written.
 
 What lives where:
 
 | State | Where | How long |
 |---|---|---|
-| Stack, line, cursor, memories, undo steps, settings, paper | `Saved`, in the file | Until the app is removed |
-| Page, function board | `SavedStateHandle` | Until the person closes the app |
-| Message, picked key, "working" | `AppState` only | While the app runs |
+| Stack, line, cursor, memories, undo steps, settings, paper, macros | `Saved`, in the file | Until the app is removed |
+| Page, function board, which macro is being edited | `SavedStateHandle` | Until the person closes the app |
+| Message, picked key, held key, preview, "working" | `AppState` only | While the app runs |
 | Ink that isn't read yet, what is being dragged, scroll positions | Next to where it is used | While it happens |
 
 ### Changing what is saved

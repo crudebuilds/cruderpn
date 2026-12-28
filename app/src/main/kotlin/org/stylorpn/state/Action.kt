@@ -40,6 +40,31 @@ sealed interface Action {
     /** Something was let go over the stack. */
     data class Drop(val what: Dragged, val at: Landing) : Action
 
+    /** A key is being held to see what it would do. */
+    data class Hold(val key: Key) : Action
+
+    /** The held key was let go, or left. */
+    data class LetGo(val carryOut: Boolean) : Action
+
+    // --- Macros, by their place in the list ---
+
+    data class RunMacro(val index: Int) : Action
+
+    data object NewMacro : Action
+
+    data class EditMacro(val index: Int) : Action
+
+    /** A key was pressed while a macro is being edited. Backspace takes the one before the cursor away. */
+    data class Record(val key: Key) : Action
+
+    data class MoveMacroCursor(val to: Int) : Action
+
+    data class NameMacro(val name: String) : Action
+
+    data object DeleteMacro : Action
+
+    data object RestoreMacro : Action
+
     // --- The screen ---
 
     data class Say(val notice: Notice) : Action

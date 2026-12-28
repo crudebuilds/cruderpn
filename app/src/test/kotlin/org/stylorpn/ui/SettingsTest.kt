@@ -18,9 +18,10 @@ class SettingsTest : UiTest() {
         tapNamed("Settings")
         draw("settings")
         tapTag("choose DARK")
+        tapText("Negative numbers in red")
         tapText("Write with a finger")
         draw("settingsdark")
-        assertEquals(Settings(theme = Theme.DARK, fingerWrites = false), state.settings)
+        assertEquals(Settings(theme = Theme.DARK, redNegatives = false, fingerWrites = false), state.settings)
         checkSaved()
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
         settle()

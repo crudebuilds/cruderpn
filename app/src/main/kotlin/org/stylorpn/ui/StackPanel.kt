@@ -1,5 +1,7 @@
 package org.stylorpn.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
@@ -55,14 +58,16 @@ import org.stylorpn.core.Key
 import org.stylorpn.core.maths.Format
 import org.stylorpn.core.maths.Value
 import org.stylorpn.core.maths.Write
+import org.stylorpn.core.maths.isNegative
 import org.stylorpn.pen.PenOnItem
 import org.stylorpn.pen.inkOf
 import org.stylorpn.state.Action
 import org.stylorpn.state.Dragged
 import org.stylorpn.state.Landing
 
+/** With [takingPart], all levels light up, one after the other from the bottom. */
 @Composable
-fun StackPanel(stack: List<Value>, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
+fun StackPanel(stack: List<Value>, redNegatives: Boolean, takingPart: Boolean, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
     val list = rememberLazyListState()
     val drag = LocalDrag.current
     val stackItems = remember { StackItems() }
@@ -80,6 +85,8 @@ fun StackPanel(stack: List<Value>, onAction: (Action) -> Unit, modifier: Modifie
                     Level(
                         level,
                         item.value,
+                        colorOf(item.value, redNegatives),
+                        back(takingPart, level),
                         onAction,
                         on = (at as? Landing.On)?.takeIf { it.level == level },
                         gapBelow = at == Landing.Gap(level),
@@ -89,6 +96,24 @@ fun StackPanel(stack: List<Value>, onAction: (Action) -> Unit, modifier: Modifie
             }
         }
     }
+}
+
+/** How far negative values go from the colour of the text to a full red. */
+private const val REDNESS = .7f
+
+@Composable
+fun colorOf(value: Value, redNegatives: Boolean): Color {
+    val colors = MaterialTheme.colorScheme
+    val red = redNegatives && remember(value) { value.isNegative }
+    return if (red) lerp(colors.onSurface, colors.error, REDNESS) else colors.onSurface
+}
+
+@Composable
+private fun back(takingPart: Boolean, level: Int): Color {
+    val colors = MaterialTheme.colorScheme
+    val wait = if (takingPart) minOf(level, 8) * 40 else 0
+    val back by animateColorAsState(if (takingPart) colors.primaryContainer else colors.surface, tween(180, wait), label = "takes part")
+    return back
 }
 
 /** Accepts levels, keys, memories and text, and tells [onLanding] where they would go. */
@@ -148,7 +173,16 @@ private fun Removing(direction: SwipeToDismissBoxValue) {
 }
 
 @Composable
-private fun Level(level: Int, value: Value, onAction: (Action) -> Unit, on: Landing.On?, gapBelow: Boolean, gapAbove: Boolean) {
+private fun Level(
+    level: Int,
+    value: Value,
+    color: Color,
+    back: Color,
+    onAction: (Action) -> Unit,
+    on: Landing.On?,
+    gapBelow: Boolean,
+    gapAbove: Boolean,
+) {
     val colors = MaterialTheme.colorScheme
     val dragged = LocalDrag.current.dragged
     val currentLevel by rememberUpdatedState(level)
@@ -158,7 +192,7 @@ private fun Level(level: Int, value: Value, onAction: (Action) -> Unit, on: Land
     Box(
         Modifier
             .fillMaxWidth()
-            .background(colors.surface)
+            .background(back)
             .gaps(colors.primary, below = gapBelow, above = gapAbove)
             .inkOf(pen, colors.error)
             .testTag("row$level")
@@ -173,7 +207,7 @@ private fun Level(level: Int, value: Value, onAction: (Action) -> Unit, on: Land
         ) {
             Text("$level", color = colors.onSurfaceVariant, fontSize = 14.sp)
             val size = if (level == 1) 32.sp else 24.sp
-            MathText(Write.tex(value), Format.show(value), size, colors.onSurface, Modifier.weight(1f).testTag("level$level"))
+            MathText(Write.tex(value), Format.show(value), size, color, Modifier.weight(1f).testTag("level$level"))
         }
         if (meets) {
             Signs(on.sign)

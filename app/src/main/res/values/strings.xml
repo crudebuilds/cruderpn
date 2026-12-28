@@ -53,6 +53,8 @@
 
     <!-- Words on keys -->
     <string name="enter">Enter</string>
+    <string name="dup">Dup</string>
+    <string name="eval">Eval</string>
     <string name="simplify">Simplify</string>
     <string name="expand">Expand</string>
     <string name="factor">Factor</string>
@@ -109,6 +111,23 @@
     <string name="key_right">Cursor right</string>
     <string name="key_larger">Larger</string>
 
+    <string name="key_sum">Sum of the stack</string>
+    <string name="key_product">Product of the stack</string>
+
+    <!-- Macros -->
+    <string name="macro_new">New macro</string>
+    <string name="macro_name">Name of the macro</string>
+    <string name="macro_text">Tap keys below. They will all run with one tap, such as Dup, Dup, Σ. Hold a macro to change it later.</string>
+    <string name="macro_untitled">Macro</string>
+    <string name="macro_edit">Edit</string>
+    <string name="macro_rename">Rename</string>
+    <string name="macro_cursor">Cursor</string>
+    <string name="cancel">Cancel</string>
+    <string name="macro_empty_result">Empty</string>
+    <string name="macro_now">Now</string>
+    <string name="macro_after">After</string>
+    <string name="macro_restore">Bring back</string>
+
     <!-- Settings -->
     <string name="settings">Settings</string>
     <string name="back">Back</string>
@@ -118,6 +137,8 @@
     <string name="theme_dark">Dark</string>
     <string name="phone_colours">The phone’s colours</string>
     <string name="phone_colours_text">Follows your wallpaper</string>
+    <string name="red_negatives">Negative numbers in red</string>
+    <string name="red_negatives_text">A slight tint on the stack</string>
     <string name="input">Input</string>
     <string name="finger_writes">Write with a finger</string>
     <string name="finger_writes_text">On paper. While a pen is in use, fingers and the palm are ignored.</string>
