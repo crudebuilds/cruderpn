@@ -2,8 +2,9 @@
 
 ## 0.8
 
-- The app is called Stackmath now, and has a new icon. Up to here it was Stylo RPN
-- To Android it is another app, which starts empty beside the old one. To take the stack along, share it as text from the old app and pick Stackmath
+- The app is called CrudeRPN now, and has a new icon. Up to here it was Stylo RPN
+- To Android it is another app, which starts empty beside the old one. To take the stack along, share it as text from the old app and pick CrudeRPN
+- The settings lead to the source code and to the licences of everything the app is built from
 
 ## 0.7
 

@@ -1,6 +1,6 @@
 # Specification
 
-What Stackmath does. A change starts here: first the requirement, then its test, then the code.
+What CrudeRPN does. A change starts here: first the requirement, then its test, then the code.
 
 - Each requirement has a number, and at least one test marked `@Spec("…")` with it. `SpecTest` fails if one is missing, or if a test names a requirement that isn't here.
 - The tables are tests themselves. `SpecTest` types the keys on the left into an empty calculator and compares the stack with the right side, from the highest level to level 1, separated by `;`.
@@ -271,3 +271,4 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 ## 10. Settings
 
 - **SET-1** Theme, red for negative values, layout, writing with a finger, and vibration can be set, take effect at once and are kept.
+- **SET-2** The settings lead to the source code, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.

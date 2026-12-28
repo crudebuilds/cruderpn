@@ -1,0 +1,13 @@
+{
+  "uniqueId": "bundled:material-symbols",
+  "name": "Material Symbols",
+  "developers": [
+    {
+      "name": "Google"
+    }
+  ],
+  "website": "https://fonts.google.com/icons",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

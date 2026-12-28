@@ -1,0 +1,13 @@
+{
+  "uniqueId": "bundled:snuggletex",
+  "name": "SnuggleTeX, in Symja",
+  "developers": [
+    {
+      "name": "The University of Edinburgh"
+    }
+  ],
+  "website": "https://www2.ph.ed.ac.uk/snuggletex/",
+  "licenses": [
+    "BSD-3-Clause"
+  ]
+}

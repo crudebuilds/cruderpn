@@ -1,0 +1,13 @@
+{
+  "uniqueId": "bundled:jas",
+  "name": "Java Algebra System (JAS), in Symja",
+  "developers": [
+    {
+      "name": "Heinz Kredel"
+    }
+  ],
+  "website": "https://krum.rz.uni-mannheim.de/jas/",
+  "licenses": [
+    "131de82ab24901e1bc1810987fa374e4"
+  ]
+}

@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "stackmath"
+rootProject.name = "cruderpn"
 include(":core", ":app", ":smoke")

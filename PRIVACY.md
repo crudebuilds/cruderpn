@@ -1,6 +1,6 @@
 # Privacy
 
-Stackmath collects nothing, and sends nothing to anyone.
+CrudeRPN collects nothing, and sends nothing to anyone.
 
 - The app has no permissions. Without the one for the internet, Android doesn't let it connect to anything
 - The stack, macros, memories and settings are kept on the phone, where other apps can't read them. Android's backup leaves them out

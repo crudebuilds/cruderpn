@@ -1,0 +1,13 @@
+{
+  "uniqueId": "bundled:tablesaw",
+  "name": "Tablesaw, in Symja",
+  "developers": [
+    {
+      "name": "The Tablesaw authors"
+    }
+  ],
+  "website": "https://github.com/jtablesaw/tablesaw",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

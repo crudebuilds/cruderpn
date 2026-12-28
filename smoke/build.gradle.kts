@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "org.stackmath.smoke"
+    namespace = "io.github.crudebuilds.cruderpn.smoke"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

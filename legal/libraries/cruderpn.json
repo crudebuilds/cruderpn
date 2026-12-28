@@ -1,0 +1,13 @@
+{
+  "uniqueId": "io.github.crudebuilds.cruderpn",
+  "name": "CrudeRPN",
+  "developers": [
+    {
+      "name": "The CrudeRPN authors"
+    }
+  ],
+  "website": "https://github.com/crudebuilds/cruderpn",
+  "licenses": [
+    "GPL-3.0-or-later"
+  ]
+}

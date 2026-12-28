@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Stackmath</string>
+    <string name="app_name">CrudeRPN</string>
 
     <!-- Toolbar -->
     <string name="undo">Undo</string>
@@ -166,7 +166,12 @@
     <string name="reset">Reset</string>
     <string name="done">Done</string>
     <string name="about">About</string>
-    <string name="version">Stackmath %1$s</string>
+    <string name="version">CrudeRPN %1$s</string>
     <string name="privacy">Everything stays on this phone, handwriting included, unless you share it. The app has no access to the internet.</string>
-    <string name="licences">Free software under the GNU General Public License, version 3 or later. It uses Symja (LGPL and GPL), latex-renderer (MIT), Jetpack Compose, Kotlin and Material Symbols (Apache 2.0), and the KaTeX fonts (SIL Open Font License).</string>
+    <string name="free_software">Free software under the GNU General Public License, version 3 or later.</string>
+    <string name="source">Source code</string>
+    <string name="source_text">On GitHub, in the browser</string>
+    <string name="source_url" translatable="false">https://github.com/crudebuilds/cruderpn</string>
+    <string name="licences">Licences</string>
+    <string name="licences_text">Everything the app is built from</string>
 </resources>

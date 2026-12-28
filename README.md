@@ -1,4 +1,4 @@
-# Stackmath
+# CrudeRPN
 
 A daily RPN calculator for Android with a modern interface, real fractions and roots, and handwriting.
 
@@ -89,11 +89,5 @@ All words of the app are in `app/src/main/res/values/strings.xml`, ready to be t
 
 ## Licences
 
-Stackmath is GPL-3.0-or-later. It is built on:
-
-| | Licence |
-|---|---|
-| Symja (matheclipse) | LGPL-3.0, with some parts under the GPL-3.0 |
-| latex-renderer by huarangmeng | MIT |
-| Jetpack Compose, Material 3, Material Symbols, Kotlin | Apache-2.0 |
-| KaTeX fonts | SIL Open Font License (`licenses/KaTeX-fonts-OFL.txt`) |
+CrudeRPN is GPL-3.0-or-later. It is built on Symja (LGPL-3.0, with some parts under the GPL-3.0), latex-renderer (MIT), Jetpack Compose and Kotlin (Apache-2.0),
+the KaTeX fonts (SIL Open Font License) and what those need themselves. The app lists every part with its licence under Settings → Licences. The texts are in [legal](legal).
