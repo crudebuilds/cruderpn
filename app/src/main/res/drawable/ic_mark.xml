@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Three stack levels, the lowest being written with a pen. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="@color/lcd_ink" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M34,38H74M34,52H62M34,68H46" />
-    <path android:fillColor="@color/lcd_ink" android:pathData="M52,71L54.5,62.5L71,46L77,52L60.500,68.500Z" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M30,58 L36,54 L45,74 L55,34 L79,34" android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M58,57 L76,57" android:strokeColor="#FFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" />
+    <path android:pathData="M64.500,44.500 L67.500,42.500 L67.500,50.500" android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M63.500,65 C65,62 70.500,62.500 70,66 C69.600,68.500 65,70.500 63.500,73 L71,73" android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

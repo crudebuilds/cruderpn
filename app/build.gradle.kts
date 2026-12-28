@@ -1,40 +1,56 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    id("com.android.application")
-    kotlin("android")
+    alias(libs.plugins.android)
+    alias(libs.plugins.compose)
 }
 
 android {
     namespace = "org.stylorpn"
-    compileSdk = 36
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "org.stylorpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
     buildTypes {
-        // Installs beside a released version instead of replacing it.
-        debug { applicationIdSuffix = ".test"; versionNameSuffix = "-test" }
+        debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.pro")
+        }
+        // The release, signed for trying out. It installs beside a released version instead of replacing it.
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".test"; versionNameSuffix = "-test"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
     }
-    compileOptions { sourceCompatibility = JavaVersion.VERSION_1_8; targetCompatibility = JavaVersion.VERSION_1_8 }
+    buildFeatures.compose = true
+    compileOptions {
+        // Symja needs Java 11 classes that older Android versions lack.
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_11; targetCompatibility = JavaVersion.VERSION_11
+    }
+    packaging.resources.excludes += setOf("META-INF/**", "**/*.xsd", "**/*.proto", "log4j2*", "**/*.java", "**/*.html", "doc/**", "**/*.txt", "**/*.aut")
     // An encrypted list of libraries for Google Play. F-Droid does not accept it.
     dependenciesInfo { includeInApk = false; includeInBundle = false }
-    lint { warningsAsErrors = true; disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "OldTargetApi", "NewerVersionAvailable") }
-    testOptions.unitTests { isIncludeAndroidResources = true; all { it.maxParallelForks = 2; it.maxHeapSize = "2g" } }
+    lint { warningsAsErrors = true; disable += setOf("GradleDependency", "AndroidGradlePluginVersion", "OldTargetApi", "NewerVersionAvailable", "TrustAllX509TrustManager") }
+    testOptions.unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "3g" } }
 }
 
-kotlin.compilerOptions.jvmTarget = JvmTarget.JVM_1_8
-
 dependencies {
+    coreLibraryDesugaring(libs.desugar)
     implementation(project(":core"))
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.16.1")
+    implementation(platform(libs.compose.bom))
+    implementation(libs.material3)
+    implementation(libs.activity)
+    implementation(libs.latex)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.test)
+    debugImplementation(libs.compose.test.manifest)
 }

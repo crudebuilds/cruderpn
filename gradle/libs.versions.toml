@@ -1,0 +1,20 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.4.21"
+
+[libraries]
+symja = "org.matheclipse:matheclipse-core:3.2.0"
+latex = "io.github.huarangmeng:latex-renderer:1.9.1"
+compose-bom = "androidx.compose:compose-bom:2026.12.00"
+material3 = { module = "androidx.compose.material3:material3" }
+activity = "androidx.activity:activity-compose:1.13.1"
+desugar = "com.android.tools:desugar_jdk_libs_nio:2.1.5"
+junit = "junit:junit:4.13.2"
+robolectric = "org.robolectric:robolectric:4.16.1"
+compose-test = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+
+[plugins]
+android = { id = "com.android.application", version.ref = "agp" }
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

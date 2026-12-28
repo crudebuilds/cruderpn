@@ -1,0 +1,198 @@
+# Specification
+
+What Stylo RPN does. A change starts here: first the requirement, then its test, then the code.
+
+- Each requirement has a number, and at least one test marked `@Spec("…")` with it. `SpecTest` fails if one is missing, or if a test names a requirement that isn't here.
+- The tables are tests themselves. `SpecTest` types the keys on the left into an empty calculator and compares the stack with the right side, from the highest level to level 1, separated by `;`.
+  `!` stands for a message, followed by the stack if it matters. STO:A and RCL:A are the memories.
+
+## 1. Principles
+
+- **GEN-1** RPN: values go on a stack, and a key works on what is there. The stack is on top of the screen, the keys below.
+- **GEN-2** The pen is a full way to use the calculator, not an extra. Writing, moving, combining and deleting all work with the pen alone.
+- **GEN-3** Everything stays on the phone. The app has no internet permission.
+- **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why.
+- **GEN-5** The stack, the line, the memories and the settings are still there after the app was closed or updated. Saved data that can't be read never stops the app.
+
+## 2. Calculating
+
+- **CALC-1** Whole numbers and fractions are calculated exactly. Numbers typed with a decimal point are shown as decimals. All this happens at once, without the algebra system.
+
+| Keys | Stack |
+|---|---|
+| `12 ENTER 30 +` | `42` |
+| `1 ENTER 3 ÷ 1 ENTER 4 ÷ +` | `7/12` |
+| `0.1 ENTER 0.2 +` | `0.3` |
+| `1. ENTER 3 ÷ 3 ×` | `1` |
+| `2 ENTER 10 xʸ` | `1024` |
+| `9 √` | `3` |
+| `119 ENTER 19 −%` | `96.39` |
+| `100 ENTER 19 +%` | `119` |
+| `80 ENTER 100 Δ%` | `25` |
+| `200 ENTER 50 %of` | `25` |
+| `200 ENTER 15 %` | `30` |
+| `1.035 ENTER 30 xʸ` | `2.8067937047` |
+| `19.995 .00` | `20` |
+| `7 ENTER 5 +/− +` | `2` |
+| `1 ENTER 3 ÷ 1/x` | `3` |
+| `17 ENTER 5 MOD` | `2` |
+| `7.25 FRACTION` | `0.25` |
+| `7.5 WHOLE` | `7` |
+| `3 ENTER 8 MIN` | `3` |
+| `4 +/− ABS` | `4` |
+| `2 ENTER 0.5 xʸ` | `1.41421356237` |
+| `1.5E3 ENTER` | `1500` |
+| `5 x²` | `25` |
+| `1 ENTER 2 ÷ 3 ENTER 4 ÷ ×` | `3/8` |
+| `x ENTER` | `x` |
+
+- **CALC-2** Roots stay roots and are simplified. ½.5 switches level 1 between exact and decimal.
+
+| Keys | Stack |
+|---|---|
+| `8 √` | `2√2` |
+| `2 √` | `√2` |
+| `1 ENTER 2 ÷ √` | `√2/2` |
+| `9 ENTER 4 ÷ √` | `3/2` |
+| `2. √` | `1.41421356237` |
+| `12 ENTER 25 ÷ √` | `2√3/5` |
+| `2 √ ½.5` | `1.41421356237` |
+| `2 √ ½.5 ½.5` | `√2` |
+| `1 ENTER 3 ÷ ½.5` | `0.333333333333` |
+| `1 ENTER 3 ÷ ½.5 ½.5` | `1/3` |
+| `0.75 ½.5` | `3/4` |
+| `π ½.5` | `3.14159265359` |
+
+- **CALC-3** Expressions can be typed with brackets, and = works them out.
+
+| Keys | Stack |
+|---|---|
+| `() 1 ÷ 3 + 1 ÷ 4 ENTER` | `1/3+1/4` |
+| `() 1 ÷ 3 + 1 ÷ 4 =` | `7/12` |
+| `2 () 3 + 4 () =` | `14` |
+| `() √ 2 () × 3 ENTER` | `√2×3` |
+| `() √ 8 ENTER` | `√8` |
+| `() 3 + 4 () ENTER 2 ×` | `14` |
+| `() ⌫ 5 ENTER` | `5` |
+| `() ENTER` |  |
+| `12 +/− +/− +/− ENTER` | `−12` |
+| `1E5 +/− ENTER` | `0.00001` |
+| `() 5 − 3 +/− ENTER` | `5−(−3)` |
+
+- **CALC-4** The usual stack keys, undo, redo and three memories.
+
+| Keys | Stack |
+|---|---|
+| `1 ENTER 2 SWAP` | `2 ; 1` |
+| `1 ENTER 2 ENTER 3 ROT` | `2 ; 3 ; 1` |
+| `1 ENTER 2 OVER` | `1 ; 2 ; 1` |
+| `1 ENTER ENTER` | `1 ; 1` |
+| `1 ENTER 2 ENTER ⌫` | `1` |
+| `1 ENTER 2 + UNDO` | `1` |
+| `1 ENTER 25 CANCEL UNDO ENTER` | `1 ; 25` |
+| `1 ENTER 2 + UNDO REDO` | `3` |
+| `1 ENTER 2 CLEAR UNDO ENTER` | `1 ; 2` |
+| `125 LEFT ⌫ ENTER` | `15` |
+| `5 STO:A CLEAR RCL:A 1 +` | `6` |
+| `() RCL:A` |  |
+
+- **CALC-5** Problems are named in words, and the values stay.
+
+| Keys | Stack |
+|---|---|
+| `5 ENTER 0 ÷` | `! DIVISION_BY_ZERO ; 5` |
+| `+` | `! EMPTY_STACK` |
+| `5 ENTER +` | `! NEEDS_VALUES 2 ; 5` |
+| `x ENTER 0 ÷` | `! DIVISION_BY_ZERO` |
+| `RCL:A` | `! EMPTY_MEMORY A` |
+| `0.123456789123 ENTER 7 ÷ ½.5` | `! NO_FRACTION` |
+| `x ENTER 2 a=b 3 a=b` | `! ALREADY_EQUATION` |
+| `x ENTER x − 1 + SOLVE` | `! NEEDS_LETTER` |
+| `5 ENTER SOLVE` | `! NEEDS_LETTER ; 5` |
+| `9 10ⁿ () 2 () ENTER` | `! UNREADABLE` |
+| `UNDO` | `! NOTHING_TO_UNDO` |
+
+- **CALC-6** Text from elsewhere can be pasted, with a decimal comma too.
+
+## 3. Algebra
+
+- **ALG-1** Symja does what plain arithmetic can't: roots together, letters, equations, factors, derivatives and integrals.
+
+| Keys | Stack |
+|---|---|
+| `2 √ 2 √ ×` | `2` |
+| `2 √ 8 √ +` | `3√2` |
+| `8 ENTER 3 ʸ√x` | `2` |
+| `2 ENTER 3 ʸ√x` | `root(3,2)` |
+| `2 √ 1 +` | `1+√2` |
+| `2 √ 1.5 +` | `2.91421356237` |
+| `2 π ×` | `2π` |
+| `4 +/− √` | `2i` |
+| `x ENTER 2 xʸ 5 x − 6 + SOLVE` | `x=2 ; x=3` |
+| `x ENTER 2 xʸ 5 x − 6 + FACTOR` | `(x−3)(x−2)` |
+| `() x + 1 ENTER 3 xʸ EXPAND` | `x^3+3x^2+3x+1` |
+| `x ENTER 3 xʸ d/dx` | `3x^2` |
+| `x ENTER 2 xʸ ∫dx` | `x^3/3` |
+| `360 FACTOR` | `2^3×3^2×5` |
+| `13 FACTOR` | `13` |
+| `x ENTER 2 a=b 1 +` | `x+1=3` |
+| `2 x ENTER 3 + 7 a=b SOLVE` | `x=2` |
+| `2 x ENTER 7 a=b SOLVE =` | `7/2` |
+| `x ENTER 2 xʸ 2 − SOLVE` | `x=−√2 ; x=√2` |
+| `x ENTER x ×` | `x^2` |
+| `x ENTER 2 xʸ 1 − x ENTER 1 − ÷ SIMPLIFY` | `x+1` |
+| `2 x ENTER y + 3 a=b SOLVE` | `x=(3−y)/2` |
+| `x ENTER 2 xʸ 1 + SOLVE` | `x=−i ; x=i` |
+| `x 1/x ∫dx` | `Log(x)` |
+| `x √ d/dx` | `1/(2√x)` |
+| `3 STO:A () RCL:A × 2 =` | `3 ; 6` |
+
+- **ALG-2** Algebra runs in the background. Keys pressed meanwhile are kept and follow in order.
+- **ALG-3** A calculation that takes too long is stopped with a message, and the next one works again.
+
+## 4. Showing
+
+- **SHOW-1** Values look as they do in print: fractions with a bar, roots with a roof, powers raised.
+- **SHOW-2** Light and dark, chosen in the settings or by the phone, with the phone's own colours where it has them.
+- **SHOW-3** Every key is on the screen and at least 44 × 36 dp, on small phones, tablets and in landscape.
+
+## 5. Pen
+
+### On the stack
+
+- **PEN-1** Moving the pen up or down on a level picks it up at once, without holding. Everything in section 6 can then be done with it.
+- **PEN-2** A line through a level with the pen, or a scribble on it, deletes that level. The line is visible while it is drawn.
+- **PEN-3** The eraser end of a pen deletes the level it touches.
+- **PEN-4** The same on the line being typed, which it clears (a level being edited goes back to the stack), and on a memory, which it empties.
+- **PEN-5** A short slip of the pen does nothing. A tap on level 1 opens it for editing. Whatever the pen deletes, undo brings back.
+
+### Writing
+
+- **PEN-6** The pen can write straight across the keys, while a tap with it still presses a key.
+- **PEN-7** The pen button opens a sheet of paper. It reads digits, x, + − × ÷, the point, brackets, fractions with a bar, roots, powers and =.
+- **PEN-8** On average at least 95 % of simulated handwriting is read correctly, and no example below 80 %. What isn't writing is refused.
+- **PEN-9** On the paper a double-tap is ENTER, a scribble drops level 1 or erases what is being written, a long stroke left is undo, a long stroke up swaps. Writing is never taken for one of these.
+- **PEN-10** On paper a finger writes too, unless the setting is off, until a pen comes near. Then fingers and the palm are ignored.
+
+## 6. Drag and drop
+
+A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
+
+- **DRAG-1** A level dropped on the middle of another one combines the two with + − × ÷ or xʸ. Dropped between two, it moves there.
+- **DRAG-2** A level dropped on a key uses that key on it alone. A key dropped on a level does the same. Keys that only type take no level.
+- **DRAG-3** A level dropped on the line opens it for editing. Edit, Copy, Duplicate and Remove appear while a level is dragged.
+- **DRAG-4** A level dropped on A, B or C is stored. A memory dropped on the stack inserts its value there, and dropped on Remove it is emptied.
+- **DRAG-5** Text from another app can be dropped on the stack, and levels can be dropped on other apps.
+- **DRAG-6** What is being typed isn't touched by a drop somewhere else.
+- **DRAG-7** Swiping a level sideways with a finger removes it.
+
+## 7. Keys
+
+- **KEY-1** There are two layouts. *Modern* has Enter at the bottom. *Classic RPN* has a wide Enter on the left above the digits, with the signs down the right.
+- **KEY-2** Every key on both layouts and on the function page can be moved or replaced, by dragging or by tapping. Each of the three can be set back on its own.
+- **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away.
+- **KEY-4** A hardware keyboard works too.
+
+## 8. Settings
+
+- **SET-1** Theme, layout, writing with a finger, and vibration can be set, take effect at once and are kept.

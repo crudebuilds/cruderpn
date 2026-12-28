@@ -1,45 +1,89 @@
 # Stylo RPN
 
-A daily RPN calculator for Android with the key layout of the HP 48G, without the scientific functions, and with handwriting.
+A daily RPN calculator for Android with a modern interface, real fractions and roots, and handwriting.
 
-- The rows of the 48G, with purple and green shift keys. The trigonometry keys are %, Δ% and a/b instead, and alpha is PEN
-- Unlimited stack, separate command line with cursor keys, undo for up to 100 steps
-- Interactive stack: ▲ picks a level, then PICK, ROLL, ROLLD, DRPN, KEEP, or ⌫ to remove just that level
-- Exact fractions: 1 ENTER 3 ÷ is 1/3, and **a/b** switches level 1 between fraction and decimal
-- Formulas: `'` starts one, such as 1/3+1/4 or 2(A+1), and EVAL works it out
-- Menus: MTH for number functions, PRG for the stack, CST for percent, VAR for the memories A, B, C, X, Y and Z (purple shift stores)
-- Hardware keyboard support; hold the display to copy level 1
-- No permissions, no network, no ads, no third-party libraries beyond Kotlin's own
+- The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised
+- Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key switches level 1 between exact and decimal
+- Everything can be dragged (see below)
+- Algebra by Symja: simplify, expand, factor, solve, derivative and integral, under **f(x)**
+- Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places
+- Three memories, undo and redo for up to 100 steps, hardware keyboard, screen reader labels
+- Light, dark or as the phone is set, in the phone's own colours from Android 12 on; phones, tablets and landscape
+- Two key layouts, Modern and Classic RPN (a wide Enter on the left above the digits), and both can be changed: drag any key to any place, or swap in others
+- Settings for the theme, the layout, writing with a finger, and vibration
+- No permissions, no ads, and no internet access: handwriting is read on the phone and never leaves it
+
+## Drag and drop
+
+Hold an item until it lifts, then drop it:
+
+| Drag | Onto | Does |
+|---|---|---|
+| A stack level | The middle of another level | Offers + − × ÷ xʸ and combines the two |
+| | The edge between two levels | Moves it there |
+| | A key, such as √ | Uses that key on this level alone |
+| | The entry line | Opens it for editing |
+| | A, B or C | Stores it |
+| | Edit, Copy, Duplicate, Remove | Just that |
+| | Another app | Inserts it as text |
+| A key | A stack level | Uses the key on that level |
+| A memory | The stack | Inserts its value there |
+| Text from another app | The stack | Puts it on the stack |
+
+Swiping a level sideways with a finger removes it.
 
 ## Pen
 
-PEN, or a tap on the display with a pen, opens the writing area. Digits, `+ − × ÷ /`, a decimal point, fractions with a bar, small raised powers and `=` for EVAL are read once the pen rests.
+On the stack a pen needs no holding: move it up or down on a level to pick that up, and drop it as above. Draw a line through a level, or scribble on it, to delete it. The eraser end
+does the same with a touch. The line being typed and the memories can be crossed out too. To scroll the stack, use a finger.
+
+A pen can write straight across the keys: a stroke is writing, a tap is a key. The pen button in the toolbar opens a sheet of paper instead.
+The pad reads digits, x, `+ − × ÷ /`, a decimal point, brackets, fractions with a bar, roots, raised powers and `=`, once the pen rests.
 
 | Stroke | Does |
 |---|---|
-| Double-tap | ENTER, or DUP when nothing is typed |
-| Scribble | DROP; erases the ink or the command line first if there is any |
-| Long swipe left | UNDO |
-| Long swipe up | SWAP |
-| Line through a stack level on the display | Removes that level |
+| Double-tap | ENTER, or a copy of level 1 when nothing is typed |
+| Scribble | Drop; erases the ink or the entry line first if there is any |
+| Long swipe left | Undo |
+| Long swipe up | Swap |
 
-A finger writes too, until a pen comes near. From then on fingers and the palm are ignored. Symbols are matched with the $P method
-(Vatavu, Anthony and Wobbrock, 2012), entirely on the device.
+On paper a finger writes too, unless that is switched off in the settings, until a pen comes near. From then on fingers and the palm are ignored. Symbols are matched with the
+$P method (Vatavu, Anthony and Wobbrock, 2012), entirely on the device.
 
 ## Numbers
 
 A number typed with a decimal point stays a decimal, and so does everything calculated from it. The value underneath is still
-exact: 1. ENTER 3 ÷ 3 × gives 1. Results that can't be exact, such as √2, keep at least 15 digits; the display shows 12.
+exact: 1. ENTER 3 ÷ 3 × gives 1. Decimals of values such as √2 keep at least 15 digits; the display shows 12.
+
+## Specification
+
+[SPEC.md](SPEC.md) says what the app does, in numbered requirements. A change starts there. Its tables of keys and results are run as tests, and the build fails if a requirement has no test.
 
 ## Build
 
-Needs JDK 17 or later and the Android SDK (platform 36).
+Needs JDK 17 or later and the Android SDK (platform 37.1).
 
-    ./gradlew :app:assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
-    ./gradlew test lint
+    ./gradlew :app:assemblePreview        # app/build/outputs/apk/preview/app-preview.apk
+    ./gradlew :core:test :app:testDebugUnitTest :app:lintPreview
 
-`core` is the calculator itself, in plain Kotlin with no Android code. `app` is the screen and keys.
+`core` is the calculator itself, in Kotlin with no Android code:
 
-## Licence
+| File | |
+|---|---|
+| `Calculator` | The rules of the stack; `Entry` is the line being typed, `Session` is saved between runs |
+| `Arithmetic` | What the keys do to values, exactly where possible. `Evaluator` works without Symja, `Algebra` and `SymjaText` talk to it |
+| `Expr`, `Parser`, `Write` | Expressions, reading them, and writing them as text or LaTeX |
+| `PenReader`, `Shapes`, `Gesture` | Handwriting |
 
-GPL-3.0-or-later. The display font is VT323, under the SIL Open Font License (`licenses/VT323-OFL.txt`).
+`app` is the interface. All its words are in `res/values/strings.xml`, ready to be translated.
+
+## Licences
+
+Stylo RPN is GPL-3.0-or-later. It is built on:
+
+| | Licence |
+|---|---|
+| Symja (matheclipse) | LGPL-3.0, with some parts under the GPL-3.0 |
+| latex-renderer by huarangmeng | MIT |
+| Jetpack Compose, Material 3, Material Symbols, Kotlin | Apache-2.0 |
+| KaTeX fonts | SIL Open Font License (`licenses/KaTeX-fonts-OFL.txt`) |

@@ -4,9 +4,6 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 
-/** A message for the user, shown on the display's status line. */
-class CalcError(message: String) : Exception(message)
-
 /** An exact fraction, always in lowest terms with a positive denominator. */
 class Rational private constructor(val num: BigInteger, val den: BigInteger) {
     val isInteger get() = den == BigInteger.ONE
@@ -28,13 +25,12 @@ class Rational private constructor(val num: BigInteger, val den: BigInteger) {
     override fun toString() = if (isInteger) "$num" else "$num/$den"
 
     companion object {
-        val ZERO = of(0)
         val ONE = of(1)
 
         fun of(n: Long) = Rational(BigInteger.valueOf(n), BigInteger.ONE)
 
         fun of(n: BigInteger, d: BigInteger = BigInteger.ONE): Rational {
-            if (d.signum() == 0) throw CalcError("Division by zero")
+            if (d.signum() == 0) throw CalcError(Problem.DIVISION_BY_ZERO)
             val g = n.gcd(d).let { if (d.signum() < 0) -it else it }
             return Rational(n / g, d / g)
         }
