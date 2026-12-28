@@ -14,8 +14,8 @@ android {
         // Android 10. Before raising it, see "Which phones" in docs/ARCHITECTURE.md.
         minSdk = 29
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.5.1"
+        versionCode = 9
+        versionName = "0.5.2"
     }
     // The key of a real release only exists where releases are made, see docs/RELEASING.md. Without it the release stays unsigned.
     val keystore = providers.environmentVariable("STYLO_KEYSTORE").orNull

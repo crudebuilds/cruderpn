@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+- A slim bar shows where there is more to scroll: beside the stack, a long macro and the settings, and below many macros
+- The key for a new macro stays in sight, however many there are
+
 ## 0.5.1
 
 - The macro editor begins with the digits and signs, so that Enter, Enter, + is right at hand

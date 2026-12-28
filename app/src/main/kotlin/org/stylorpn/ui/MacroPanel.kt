@@ -73,7 +73,15 @@ fun MacroPanel(state: AppState, onAction: (Action) -> Unit, modifier: Modifier =
     BackHandler { onAction(Action.Open(Page.CALCULATOR)) }
     Column(modifier) {
         Title(macro.name, onAction)
-        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp)) {
+        val scroll = rememberScrollState()
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .scrollbar(scroll.scrollIndicatorState)
+                .verticalScroll(scroll)
+                .padding(horizontal = 20.dp, vertical = 4.dp),
+        ) {
             if (macro.keys.isEmpty()) {
                 Text(stringResource(R.string.macro_text), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {

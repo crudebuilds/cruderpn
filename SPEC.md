@@ -198,6 +198,7 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 - **SHOW-3** Every key is on the screen and at least 44 × 36 dp, on small phones, tablets and in landscape.
 
 - **SHOW-4** Negative values on the stack are slightly red. That goes by the value, not the sign: 1 − √5 is, 5 − 1 is not, and what has a letter or is an equation never is. The minus sign always stays, so nothing depends on seeing the colour. It can be switched off.
+- **SHOW-5** Where there is more than fits, a slim bar says so: beside the stack, a long macro and the settings, and below many macros. The key for a new macro stays in sight. The function keys never need one, see SHOW-3.
 
 ## 5. Pen
 

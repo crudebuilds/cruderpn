@@ -77,7 +77,12 @@ fun StackPanel(stack: List<Value>, redNegatives: Boolean, takingPart: Boolean, o
 
     Box(modifier.stackTarget(list, onAction) { landing = it }.testTag("stack")) {
         if (items.isEmpty()) Empty(Modifier.align(Alignment.Center))
-        LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(vertical = 8.dp), reverseLayout = true) {
+        LazyColumn(
+            Modifier.fillMaxSize().scrollbar(list.scrollIndicatorState),
+            list,
+            PaddingValues(vertical = 8.dp),
+            reverseLayout = true,
+        ) {
             itemsIndexed(items.asReversed(), key = { _, item -> item.id }) { i, item ->
                 val level = i + 1
                 val at = landing

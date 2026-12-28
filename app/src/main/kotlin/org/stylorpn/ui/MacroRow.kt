@@ -2,8 +2,8 @@ package org.stylorpn.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,39 +37,41 @@ import org.stylorpn.R
 import org.stylorpn.core.Macro
 import org.stylorpn.state.Action
 
-/** All macros. Tap one to run it, or hold it to edit it. */
+/** All macros. Tap one to run it, or hold it to edit it. The key for a new one stays in sight. */
 @Composable
-fun MacroRow(macros: List<Macro>, canRestore: Boolean, onAction: (Action) -> Unit, modifier: Modifier = Modifier) = LazyRow(
-    modifier.fillMaxWidth().testTag("macros"),
-    contentPadding = PaddingValues(start = 6.dp, end = 6.dp, top = 6.dp),
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+fun MacroRow(macros: List<Macro>, canRestore: Boolean, onAction: (Action) -> Unit, modifier: Modifier = Modifier) = Row(
+    modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 6.dp),
+    Arrangement.spacedBy(6.dp),
 ) {
-    itemsIndexed(macros) { i, macro ->
-        val name = nameOf(macro)
-        val color = MaterialTheme.colorScheme.onTertiaryContainer
-        val edit = { onAction(Action.EditMacro(i)) }
-        Chip(
-            MaterialTheme.colorScheme.tertiaryContainer,
-            { onAction(Action.RunMacro(i)) },
-            Modifier.testTag("macro $i").semantics { contentDescription = name },
-            onHold = edit,
-        ) { MacroLabel(macro, color) }
+    if (macros.isNotEmpty() || canRestore) Macros(macros, canRestore, onAction, Modifier.weight(1f, fill = false))
+    Chip(MaterialTheme.colorScheme.surfaceContainer, { onAction(Action.NewMacro) }, Modifier.testTag("new macro")) {
+        val name = stringResource(R.string.macro_new).takeIf { macros.isNotEmpty() }
+        Icon(painterResource(R.drawable.ic_add), name, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurface)
+        if (macros.isEmpty()) ChipText(R.string.macro_new)
     }
-    if (canRestore) {
-        item {
-            Chip(MaterialTheme.colorScheme.surfaceContainerHigh, { onAction(Action.RestoreMacro) }) { ChipText(R.string.macro_restore) }
+}
+
+@Composable
+private fun Macros(macros: List<Macro>, canRestore: Boolean, onAction: (Action) -> Unit, modifier: Modifier) {
+    val list = rememberLazyListState()
+    LazyRow(
+        modifier.scrollbar(list.scrollIndicatorState, Orientation.Horizontal).testTag("macros"),
+        list,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        itemsIndexed(macros) { i, macro ->
+            val name = nameOf(macro)
+            Chip(
+                MaterialTheme.colorScheme.tertiaryContainer,
+                { onAction(Action.RunMacro(i)) },
+                Modifier.testTag("macro $i").semantics { contentDescription = name },
+                onHold = { onAction(Action.EditMacro(i)) },
+            ) { MacroLabel(macro, MaterialTheme.colorScheme.onTertiaryContainer) }
         }
-    }
-    item {
-        Chip(MaterialTheme.colorScheme.surfaceContainer, { onAction(Action.NewMacro) }, Modifier.testTag("new macro")) {
-            val color = MaterialTheme.colorScheme.onSurface
-            Icon(
-                painterResource(R.drawable.ic_add),
-                stringResource(R.string.macro_new).takeIf { macros.isNotEmpty() },
-                Modifier.size(20.dp),
-                color,
-            )
-            if (macros.isEmpty()) ChipText(R.string.macro_new)
+        if (canRestore) {
+            item {
+                Chip(MaterialTheme.colorScheme.surfaceContainerHigh, { onAction(Action.RestoreMacro) }) { ChipText(R.string.macro_restore) }
+            }
         }
     }
 }

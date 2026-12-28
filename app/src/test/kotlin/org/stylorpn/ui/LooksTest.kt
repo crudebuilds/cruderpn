@@ -2,6 +2,8 @@ package org.stylorpn.ui
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,11 +13,13 @@ import org.stylorpn.OLDEST
 import org.stylorpn.PHONE
 import org.stylorpn.PHONE_AT_NIGHT
 import org.stylorpn.UiTest
+import org.stylorpn.core.Key
 import org.stylorpn.core.Spec
 import org.stylorpn.state.Action
 import org.stylorpn.state.Board
 import org.stylorpn.state.Dragged
 import org.stylorpn.state.KeyLayout
+import org.stylorpn.state.Page
 
 /** What it looks like on all kinds of screens. */
 class LooksTest : UiTest() {
@@ -127,5 +131,31 @@ class LooksTest : UiTest() {
         val part = Bitmap.createBitmap(picture(), r.left.toInt(), r.top.toInt(), r.width.toInt(), r.height.toInt())
         val points = IntArray(part.width * part.height).also { part.getPixels(it, 0, part.width, 0, 0, part.width, part.height) }
         return points.any { Color.red(it) - maxOf(Color.green(it), Color.blue(it)) > 30 }
+    }
+
+    @Spec("SHOW-5")
+    @Test
+    fun aBarShowsThatThereIsMore() {
+        fill()
+        assertEquals(null, stackBar())
+        for (i in 5..12) on(Action.Paste("$i"))
+        draw("bar")
+        val stack = box("stack")
+        // At the bottom, where level 1 is.
+        val bar = stackBar()!!
+        assertTrue("$bar $stack", bar.last > stack.bottom - 12 * d && bar.first > stack.top + stack.height / 4)
+        for (i in 1..12) on(Action.NewMacro, *Array(3) { Action.Record(Key.DUP) }, Action.Open(Page.CALCULATOR))
+        draw("manymacros")
+        ui.onNodeWithTag("new macro").assertIsDisplayed()
+    }
+
+    /** From where to where something is drawn along the right edge of the stack. */
+    private fun stackBar(): IntRange? {
+        val r = box("stack")
+        val b = picture()
+        val x = (r.left.toInt() until r.right.toInt()).toList().takeLast((8 * d).toInt())
+        val back = b.getPixel(r.right.toInt() - 1, r.bottom.toInt() - 1)
+        val rows = (r.top.toInt() until r.bottom.toInt()).filter { y -> x.any { b.getPixel(it, y) != back } }
+        return if (rows.isEmpty()) null else rows.first()..rows.last()
     }
 }

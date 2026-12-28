@@ -1,6 +1,6 @@
 # Symja and its number library look classes up by name.
-# Drawing and the export to SymPy are not among them, and of those the app needs next to nothing.
--keep class !org.matheclipse.core.graphics.**,!org.matheclipse.core.sympy.**,org.matheclipse.core.** { *; }
+# Drawing, images and other programs' formats are not among them, and of those the app needs next to nothing.
+-keep class !org.matheclipse.core.convert.**,!org.matheclipse.core.graphics.**,!org.matheclipse.core.sympy.**,!org.matheclipse.core.tensor.**,org.matheclipse.core.** { *; }
 -keep class org.matheclipse.parser.** { *; }
 -keep class org.apfloat.** { *; }
 -dontobfuscate

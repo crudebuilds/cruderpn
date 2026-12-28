@@ -43,7 +43,8 @@ import org.stylorpn.state.Theme
 fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: () -> Unit, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     Scaffold(topBar = { TopBar(onClose) }) { inner ->
-        Column(Modifier.padding(inner).fillMaxSize().verticalScroll(rememberScrollState())) {
+        val scroll = rememberScrollState()
+        Column(Modifier.padding(inner).fillMaxSize().scrollbar(scroll.scrollIndicatorState).verticalScroll(scroll)) {
             Heading(R.string.appearance)
             Choice(Theme.entries, settings.theme, ::wordsFor) { onChange(settings.copy(theme = it)) }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

@@ -71,6 +71,17 @@ class SmokeTest {
         tap("x", "Enter", "2", "Power", "9", "Minus", "Functions", "Solve")
         see("x=3")
         see("x=−3")
+        // The others, each on what the one before has left.
+        tap("Clear", "x", "Enter", "2", "Power", "Functions", "Integral")
+        see("x^3/3")
+        tap("Functions", "Derivative")
+        see("x^2")
+        tap("9", "Minus", "Functions", "Factor")
+        see("(x−3)(x+3)")
+        tap("Functions", "Expand")
+        see("x^2−9")
+        tap("x", "Enter", "3", "Minus", "Divide", "Functions", "Simplify")
+        see("x+3")
     }
 
     @Test
