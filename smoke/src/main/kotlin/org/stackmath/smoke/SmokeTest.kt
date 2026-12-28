@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -14,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.TimeUnit
+import java.util.regex.Pattern
 
 /**
  * The finished app on a real or emulated phone, used from outside like a person would. It only checks what the faster tests can't:
@@ -153,13 +155,21 @@ class SmokeTest {
         see("1/16")
     }
 
-    /** Shares the stack with [Receiver], through Android's own page. */
-    private fun share(button: String): Receiver.Received {
-        for (words in listOf(button, "Smoke receiver")) {
-            val target = device.wait(Until.findObject(By.text(words)), PATIENCE)
-            assertNotNull("$words isn't there", target)
-            target.click()
+    private fun scrollTo(words: String): UiObject2 {
+        repeat(12) {
+            device.wait(Until.findObject(By.text(words)), PATIENCE / 12)?.let { return it }
+            // Slowly, because a fling could go past it.
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 3, 100)
         }
+        throw AssertionError("$words isn't there, but " + device.findObjects(By.text(Pattern.compile(".+"))).map { it.text })
+    }
+
+    /** Shares the stack with [Receiver], through Android's own page. That one can open at half its height, with [Receiver] further down. */
+    private fun share(button: String): Receiver.Received {
+        val start = device.wait(Until.findObject(By.text(button)), PATIENCE)
+        assertNotNull("$button isn't there", start)
+        start.click()
+        scrollTo("Smoke receiver").click()
         val got = Receiver.received.poll(PATIENCE, TimeUnit.MILLISECONDS)
         assertNotNull("Nothing came", got)
         return got!!

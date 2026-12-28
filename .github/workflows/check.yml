@@ -81,7 +81,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: x86_64
-          # Without one it is a phone of 320 × 640, on which three levels of the stack don't fit.
+          # Without one it is a phone of 320 × 640, smaller than any that is sold.
           profile: pixel_6
           disable-animations: true
           script: ./gradlew :smoke:connectedPreviewAndroidTest
