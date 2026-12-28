@@ -2,10 +2,17 @@ package io.github.crudebuilds.cruderpn.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -21,8 +32,8 @@ import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Macro
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
+import io.github.crudebuilds.cruderpn.state.Board
 import io.github.crudebuilds.cruderpn.state.Dragged
-import io.github.crudebuilds.cruderpn.state.Held
 import io.github.crudebuilds.cruderpn.state.PAPER_KEYS
 import io.github.crudebuilds.cruderpn.state.Page
 
@@ -34,9 +45,15 @@ fun KeyPad(state: AppState, onAction: (Action) -> Unit, modifier: Modifier = Mod
     val keys = state.settings.layout[state.board]
     var place = 0
     Column(modifier.padding(GAP), Arrangement.spacedBy(GAP)) {
+        if (state.functions) {
+            KeyRow(Modifier.weight(1f)) {
+                FunctionsKey(open = true, { onAction(Action.SwitchFunctions) }, Modifier.weight(1f))
+                Groups(state.group, { onAction(Action.ShowGroup(it)) }, Modifier.weight(4f))
+            }
+        }
         state.board.places.forEachIndexed { row, widths ->
             KeyRow(Modifier.weight(1f)) {
-                if (row == 0) FunctionsKey(state.functions, { onAction(Action.SwitchFunctions) }, Modifier.weight(1f))
+                if (row == 0 && !state.functions) FunctionsKey(open = false, { onAction(Action.SwitchFunctions) }, Modifier.weight(1f))
                 for (width in widths) {
                     val at = place++
                     val key = keys[at]
@@ -49,11 +66,33 @@ fun KeyPad(state: AppState, onAction: (Action) -> Unit, modifier: Modifier = Mod
                             Modifier.weight(width),
                         )
                         Page.EDIT_MACRO -> RecordingKey(key, onAction, Modifier.weight(width).testTag("key $key"))
-                        else -> WorkingKey(key, onAction, Action.Tap(key), Modifier.weight(width))
+                        else -> WorkingKey(key, onAction, Action.Tap(key), Modifier.weight(width), lookOf(key, state.session.degrees))
                     }
                 }
             }
         }
+    }
+}
+
+private fun lookOf(key: Key, degrees: Boolean) = if (key == Key.ANGLE_UNIT && !degrees) RADIANS_LOOK else key.look
+
+/** The tabs of the groups of functions. */
+@Composable
+private fun Groups(shown: Board, onShow: (Board) -> Unit, modifier: Modifier) = SingleChoiceSegmentedButtonRow(modifier.fillMaxHeight()) {
+    val haptic = LocalHapticFeedback.current
+    Board.FUNCTIONS.forEachIndexed { i, group ->
+        val name = stringResource(spokenWordsFor(group))
+        SegmentedButton(
+            group == shown,
+            {
+                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                onShow(group)
+            },
+            SegmentedButtonDefaults.itemShape(i, Board.FUNCTIONS.size, RoundedCornerShape(20.dp)),
+            Modifier.fillMaxHeight().testTag("group $group"),
+            contentPadding = PaddingValues(horizontal = 4.dp),
+            icon = { },
+        ) { Text(stringResource(wordsFor(group)), Modifier.semantics { contentDescription = name }, maxLines = 1, softWrap = false) }
     }
 }
 
@@ -86,11 +125,11 @@ fun RecordingKey(key: Key, onAction: (Action) -> Unit, modifier: Modifier) {
 
 /** A key that also accepts a stack level, and can be dropped on one itself. Some do more when they are held. */
 @Composable
-private fun WorkingKey(key: Key, onAction: (Action) -> Unit, tap: Action, modifier: Modifier) {
+private fun WorkingKey(key: Key, onAction: (Action) -> Unit, tap: Action, modifier: Modifier, look: Look = key.look) {
     var hover by remember { mutableStateOf(false) }
     val held = key.held
-    val hold = held?.let { Hold(nameOf(it.look), { onAction(Action.Hold(Held(it))) }, { yes -> onAction(Action.LetGo(yes)) }) }
-    KeyButton(key.look, modifier.testTag("key $key"), hover, hint = (held?.look?.face as? Face.Sign)?.text) { press, name ->
+    val hold = held?.let { Hold(nameOf(it.look), { onAction(Action.Hold(it)) }, { yes -> onAction(Action.LetGo(yes)) }) }
+    KeyButton(look, modifier.testTag("key $key"), hover, hint = (held?.look?.face as? Face.Sign)?.text) { press, name ->
         dropTarget({ d -> (d as? Dragged.Level)?.takeIf { key.usesStack } }, { hover = it }) { onAction(Action.PressAt(it.level, key)) }
             .tapOrDrag(Dragged.OfKey(key).takeIf { key.usesStack }, name, press, hold = hold) { onAction(tap) }
     }

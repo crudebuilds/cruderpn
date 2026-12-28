@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.core.graphics.ColorUtils
 import io.github.crudebuilds.cruderpn.NEWEST
 import io.github.crudebuilds.cruderpn.OLDEST
 import io.github.crudebuilds.cruderpn.PHONE
@@ -136,10 +137,55 @@ class LooksTest : UiTest() {
 
     /** Whether any point of a level's value is clearly more red than green and blue. */
     private fun isTinted(level: Int): Boolean {
-        val r = box("level$level")
+        return points("level$level").any { Color.red(it) - maxOf(Color.green(it), Color.blue(it)) > 30 }
+    }
+
+    @Spec("MENU-3", "SHOW-2")
+    @Test
+    fun aChosenLevelStandsOut() = checkChosen("chosen")
+
+    @Spec("MENU-3", "SHOW-2")
+    @Test
+    @Config(qualifiers = PHONE_AT_NIGHT, sdk = [NEWEST])
+    fun aChosenLevelStandsOutAtNight() = checkChosen("chosennight")
+
+    @Spec("MENU-3", "SHOW-2")
+    @Test
+    @Config(qualifiers = PHONE, sdk = [OLDEST])
+    fun aChosenLevelStandsOutInOwnColours() = checkChosen("chosenown")
+
+    @Spec("MENU-3", "SHOW-2")
+    @Test
+    @Config(qualifiers = PHONE_AT_NIGHT, sdk = [OLDEST])
+    fun aChosenLevelStandsOutInOwnColoursAtNight() = checkChosen("chosenownnight")
+
+    private fun checkChosen(name: String) {
+        for (text in listOf("42", "1/3", "-19.99", "7")) on(Action.Paste(text))
+        // One that is black or white, and a red one.
+        for (level in 2..3) {
+            on(Action.Show(null))
+            rest(400)
+            val plain = back(level)
+            on(Action.Show(Menu.OfLevel(level)))
+            rest(400)
+            draw("$name$level")
+            val chosen = back(level)
+            assertEquals(listOf(plain, plain), listOf(1, 4).map(::back))
+            assertTrue("mark", ColorUtils.calculateContrast(chosen, plain) > 1.1)
+            for (part in listOf("number", "level")) {
+                val best = points("$part$level").maxOf { ColorUtils.calculateContrast(it, chosen) }
+                assertTrue("$part$level: $best", best > READABLE)
+            }
+        }
+    }
+
+    /** The colour behind a level. */
+    private fun back(level: Int): Int = box("row$level").run { picture().getPixel(right.toInt() - 40, top.toInt() + 8) }
+
+    private fun points(tag: String): Set<Int> {
+        val r = box(tag)
         val part = Bitmap.createBitmap(picture(), r.left.toInt(), r.top.toInt(), r.width.toInt(), r.height.toInt())
-        val points = IntArray(part.width * part.height).also { part.getPixels(it, 0, part.width, 0, 0, part.width, part.height) }
-        return points.any { Color.red(it) - maxOf(Color.green(it), Color.blue(it)) > 30 }
+        return IntArray(part.width * part.height).also { part.getPixels(it, 0, part.width, 0, 0, part.width, part.height) }.toSet()
     }
 
     @Spec("SHOW-5")
@@ -168,3 +214,6 @@ class LooksTest : UiTest() {
         return if (rows.isEmpty()) null else rows.first()..rows.last()
     }
 }
+
+/** The contrast that text needs, by the common rule for accessibility (WCAG AA). */
+private const val READABLE = 4.5

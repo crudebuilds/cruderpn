@@ -15,6 +15,7 @@ private val NAMES = mapOf(
     "x" to Key.X,
     "y" to Key.Y,
     "π" to Key.PI,
+    "e" to Key.EULER,
     "%" to Key.PCT,
     "+%" to Key.PCT_ADD,
     "−%" to Key.PCT_SUB,

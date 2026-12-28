@@ -66,5 +66,15 @@ fun wordsFor(theme: Theme): Int = when (theme) {
 fun wordsFor(board: Board): Int = when (board) {
     Board.CLASSIC -> R.string.layout_classic
     Board.MODERN -> R.string.layout_modern
-    Board.FUNCTIONS -> R.string.key_functions
+    Board.SCIENCE -> R.string.group_science
+    Board.ALGEBRA -> R.string.group_algebra
+    Board.NUMBERS -> R.string.group_numbers
+}
+
+/** What a screen reader says for a group of functions whose label only gives examples. */
+@StringRes
+fun spokenWordsFor(group: Board): Int = when (group) {
+    Board.SCIENCE -> R.string.group_science_name
+    Board.NUMBERS -> R.string.group_numbers_name
+    else -> wordsFor(group)
 }

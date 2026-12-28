@@ -120,7 +120,7 @@ data class Num(val r: Rational, val decimal: Boolean = false, val exact: Form? =
             else -> Num(Rational.of(r.toDecimal()), true)
         }
 
-        private fun approx(d: Double): Num {
+        internal fun approx(d: Double): Num {
             if (d.isNaN()) throw CalcError(Problem.NOT_REAL)
             if (d.isInfinite()) throw CalcError(Problem.OVERFLOW)
             return Num(Rational.of(BigDecimal(d).round(MathContext(15))), true)

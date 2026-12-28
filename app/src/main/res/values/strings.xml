@@ -74,12 +74,32 @@
     <string name="over">Over</string>
     <string name="clear">Clear</string>
 
+    <!-- Groups of functions, by what is in them, and what a screen reader says -->
+    <string name="group_science">sin · ln</string>
+    <string name="group_science_name">Angles and logarithms</string>
+    <string name="group_algebra">Algebra</string>
+    <string name="group_numbers">% · min</string>
+    <string name="group_numbers_name">Percent and numbers</string>
+
     <!-- What a screen reader says for the other keys -->
     <string name="key_functions">Functions</string>
     <string name="key_numbers">Digits and signs</string>
     <string name="key_x">x</string>
     <string name="key_y">y</string>
     <string name="key_pi">Pi</string>
+    <string name="key_euler">Constant e</string>
+    <string name="key_degrees">Angles in degrees</string>
+    <string name="key_radians">Angles in radians</string>
+    <string name="key_sine">Sine</string>
+    <string name="key_cosine">Cosine</string>
+    <string name="key_tangent">Tangent</string>
+    <string name="key_arc_sine">Inverse sine</string>
+    <string name="key_arc_cosine">Inverse cosine</string>
+    <string name="key_arc_tangent">Inverse tangent</string>
+    <string name="key_ln">Natural logarithm</string>
+    <string name="key_exp">e to the power of x</string>
+    <string name="key_log">Logarithm to base ten</string>
+    <string name="key_ten_power">Ten to the power of x</string>
     <string name="space">Space</string>
     <string name="key_point">Point</string>
     <string name="key_brackets">Brackets</string>

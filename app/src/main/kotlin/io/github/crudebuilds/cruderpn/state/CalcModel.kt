@@ -46,7 +46,8 @@ class CalcModel(
             val saved = storage.load()
             val loaded = AppState(saved.session, saved.settings, saved.macros, saved.paper, Page.CALCULATOR, handle[FUNCTIONS] ?: false)
             val page = Page.entries.find { it.name == handle.get<String>(PAGE) }
-            current.value = loaded
+            val group = Board.FUNCTIONS.find { it.name == handle.get<String>(GROUP) } ?: loaded.group
+            current.value = loaded.copy(group = group)
             val macro = handle.get<Int>(MACRO).takeIf { page == Page.EDIT_MACRO }
             open(page.takeIf { it != Page.EDIT_MACRO } ?: Page.CALCULATOR)
             if (macro != null) editMacro(macro)
@@ -81,7 +82,7 @@ class CalcModel(
             is Action.Drop -> drop(action.aim)
             is Action.Show -> change { copy(menu = action.menu) }
             is Action.Combine -> step { combine(it, action.from, action.onto, action.sign) }
-            is Action.Hold -> hold(action.what)
+            is Action.Hold -> hold(action.key)
             is Action.LetGo -> letGo(action.carryOut)
             is Action.RunMacro -> runMacro(action.index)
             is Action.NewMacro -> newMacro()
@@ -94,6 +95,7 @@ class CalcModel(
             is Action.Say -> change { copy(notice = action.notice) }
             is Action.Open -> open(action.page)
             is Action.SwitchFunctions -> change { copy(functions = !functions) }
+            is Action.ShowGroup -> change { copy(functions = true, group = action.group) }
             is Action.SwitchPaper -> change { copy(paper = !paper) }
             is Action.Change -> change { copy(settings = action.settings) }
             is Action.Pick -> pick(action.key)
@@ -109,6 +111,7 @@ class CalcModel(
         current.value = after
         handle[PAGE] = after.page.name
         handle[FUNCTIONS] = after.functions
+        handle[GROUP] = after.group.name
         handle[MACRO] = after.macroEdit?.index
         val worthKeeping = after.session !== before.session ||
             after.settings != before.settings ||
@@ -188,18 +191,16 @@ class CalcModel(
         if (aim?.what is Dragged.OfKey) preview(stepFor(aim))
     }
 
-    private fun stepFor(held: Held): Step = { if (held.upTo == null) press(it, held.key) else sumTo(it, held.upTo) }
-
-    private fun hold(what: Held) {
-        change { copy(held = what) }
-        preview(stepFor(what))
+    private fun hold(key: Key) {
+        change { copy(held = key) }
+        preview { press(it, key) }
     }
 
     private fun letGo(carryOut: Boolean) {
-        val what = state.value.held ?: return
+        val key = state.value.held ?: return
         stopPreview()
         change { copy(held = null) }
-        if (carryOut) step(step = stepFor(what))
+        if (carryOut) step { press(it, key) }
     }
 
     // --- Macros ---
@@ -286,9 +287,10 @@ class CalcModel(
     private companion object {
         const val PAGE = "page"
         const val FUNCTIONS = "functions"
+        const val GROUP = "group"
         const val MACRO = "macro"
 
-        /** Keys that are used several times in a row. */
-        val REPEATED = setOf(Key.BACK, Key.ROT, Key.LEFT, Key.RIGHT, Key.UNDO, Key.REDO)
+        /** Keys that are used several times in a row, or to see what comes of them. */
+        val REPEATED = setOf(Key.ANGLE_UNIT, Key.BACK, Key.ROT, Key.LEFT, Key.RIGHT, Key.UNDO, Key.REDO)
     }
 }

@@ -31,6 +31,9 @@ class Look(
 val FUNCTIONS_LOOK = Look(Face.Maths("f(x)"), R.string.key_functions)
 val FUNCTIONS_OPEN_LOOK = Look(Face.Sign("123"), R.string.key_numbers, Tone.ENTER)
 
+/** The key for the angle unit when it isn't in degrees. */
+val RADIANS_LOOK = Look(Face.Sign("RAD"), R.string.key_radians, Tone.SIGN)
+
 private val LOOKS = Key.entries.associateWith(::lookOf)
 
 val Key.look: Look get() = LOOKS.getValue(this)
@@ -61,10 +64,12 @@ private fun icon(
 private fun lookOf(key: Key): Look = when (key) {
     Key.D0, Key.D1, Key.D2, Key.D3, Key.D4, Key.D5, Key.D6, Key.D7, Key.D8, Key.D9 -> Look(Face.Sign("${key.digit}"), tone = Tone.DIGIT)
     Key.DOT -> sign(".", R.string.key_point, Tone.DIGIT)
-    Key.EEX -> maths("10^{n}", R.string.key_exponent)
+    Key.EEX -> sign("×10ⁿ", R.string.key_exponent)
     Key.X -> maths("x", R.string.key_x)
     Key.Y -> maths("y", R.string.key_y)
     Key.PI -> maths("\\pi", R.string.key_pi)
+    Key.EULER -> maths("e", R.string.key_euler)
+    Key.ANGLE_UNIT -> sign("DEG", R.string.key_degrees)
     Key.PAREN -> maths("(\\;)", R.string.key_brackets)
     Key.SPACE -> word(R.string.space)
     Key.ENTER -> word(R.string.enter, tone = Tone.ENTER)
@@ -110,6 +115,16 @@ private fun lookOf(key: Key): Look = when (key) {
     Key.ABS -> maths("|x|", R.string.key_absolute)
     Key.WHOLE -> word(R.string.whole, R.string.key_whole)
     Key.FRACTION -> word(R.string.fraction, R.string.key_fraction)
+    Key.SIN -> sign("sin", R.string.key_sine)
+    Key.COS -> sign("cos", R.string.key_cosine)
+    Key.TAN -> sign("tan", R.string.key_tangent)
+    Key.ASIN -> sign("sin⁻¹", R.string.key_arc_sine)
+    Key.ACOS -> sign("cos⁻¹", R.string.key_arc_cosine)
+    Key.ATAN -> sign("tan⁻¹", R.string.key_arc_tangent)
+    Key.LN -> sign("ln", R.string.key_ln)
+    Key.EXP -> maths("e^{x}", R.string.key_exp)
+    Key.LOG -> sign("log", R.string.key_log)
+    Key.TEN_POW -> maths("10^{x}", R.string.key_ten_power)
     Key.SIMPLIFY -> word(R.string.simplify)
     Key.EXPAND -> word(R.string.expand)
     Key.FACTOR -> word(R.string.factor)

@@ -19,6 +19,7 @@ class Calculator(private val algebra: Algebra? = null) {
     fun press(s: Session, key: Key): Session = when (key) {
         Key.UNDO -> undo(s)
         Key.REDO -> redo(s)
+        Key.ANGLE_UNIT -> s.copy(degrees = !s.degrees, error = null)
         else -> step(s) { press(key) }
     }
 
@@ -41,7 +42,7 @@ class Calculator(private val algebra: Algebra? = null) {
         return when {
             at.error != null -> s.copy(error = at.error)
             // Something was done, and not only typed.
-            at.past !== s.past -> Session(at.now, (s.past + s.now.withoutField()).takeLast(MAX_UNDO))
+            at.past !== s.past -> s.next(at.now)
             else -> at
         }
     }
@@ -49,12 +50,12 @@ class Calculator(private val algebra: Algebra? = null) {
     private fun undo(s: Session): Session {
         if (s.now.entry.level != null) return s.copy(now = s.now.withoutField(), error = null)
         val last = s.past.lastOrNull() ?: return s.copy(error = CalcError(Problem.NOTHING_TO_UNDO))
-        return Session(last, s.past.dropLast(1), s.future + s.now)
+        return s.copy(now = last, past = s.past.dropLast(1), future = s.future + s.now, error = null)
     }
 
     private fun redo(s: Session): Session {
         val next = s.future.lastOrNull() ?: return s.copy(error = CalcError(Problem.NOTHING_TO_REDO))
-        return Session(next, s.past + s.now.withoutField(), s.future.dropLast(1))
+        return s.copy(now = next, past = s.past + s.now.withoutField(), future = s.future.dropLast(1), error = null)
     }
 
     /** Uses a key as if [level] were level 1. The levels below it and the entry stay as they are. */
@@ -178,21 +179,25 @@ class Calculator(private val algebra: Algebra? = null) {
         }
     }
 
+    /** After a whole operation, which undo takes back. */
+    private fun Session.next(new: State) =
+        copy(now = new, past = (past + now.withoutField()).takeLast(MAX_UNDO), future = emptyList(), error = null)
+
     private fun step(s: Session, f: Step.() -> Unit): Session = try {
-        val step = Step(s.now).apply(f)
+        val step = Step(s.now, s.degrees).apply(f)
         val next = step.result()
         // Typing alone isn't a step: undo takes back whole operations. Clearing a line is one.
         if (next.stack == s.now.stack && next.memory == s.now.memory && !step.cleared) {
-            Session(next, s.past, s.future)
+            s.copy(now = next, error = null)
         } else {
-            Session(next, (s.past + s.now.withoutField()).takeLast(MAX_UNDO))
+            s.next(next)
         }
     } catch (e: CalcError) {
         s.copy(error = e)
     }
 
     /** A state that is being changed. If something throws, it is forgotten, so that no key is ever half done. */
-    private inner class Step(state: State) {
+    private inner class Step(state: State, private val degrees: Boolean) {
         val stack = state.stack.toMutableList()
         val memory = state.memory.toMutableMap()
         var entry = state.entry
@@ -200,7 +205,7 @@ class Calculator(private val algebra: Algebra? = null) {
         /** Whether typed characters were given up, which undo has to bring back. */
         var cleared = false
             private set
-        val arithmetic get() = Arithmetic(memory, algebra)
+        val arithmetic get() = Arithmetic(memory, algebra, degrees)
 
         fun result() = State(stack.toList(), entry, memory.toMap())
 
@@ -253,10 +258,8 @@ class Calculator(private val algebra: Algebra? = null) {
                 Key.CANCEL -> cancel()
                 // First what is being typed, then the stack, so that one press never takes more than what is in front.
                 Key.CLEAR -> if (entry.isOpen) cancel() else stack.clear()
-                Key.PI -> {
-                    enter()
-                    stack += Form(Expr.Sym("π"))
-                }
+                Key.PI -> constant("π")
+                Key.EULER -> constant("e")
                 Key.DUP -> replace(1) { (a) -> listOf(a, a) }
                 Key.OVER -> replace(2) { (a, b) -> listOf(a, b, a) }
                 Key.ROT -> replace(3) { (a, b, c) -> listOf(b, c, a) }
@@ -271,6 +274,11 @@ class Calculator(private val algebra: Algebra? = null) {
                     KeyKind.TYPING, KeyKind.STACK -> error("Nothing says what $k does")
                 }
             }
+        }
+
+        private fun constant(name: String) {
+            enter()
+            stack += Form(Expr.Sym(name))
         }
 
         /** Empties the line, or closes the field. A level that was being edited goes back. */

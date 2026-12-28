@@ -5,6 +5,11 @@
 - The app is called CrudeRPN now, and has a new icon. Up to here it was Stylo RPN
 - To Android it is another app, which starts empty beside the old one. To take the stack along, share it as text from the old app and pick CrudeRPN
 - The settings lead to the source code and to the licences of everything the app is built from
+- sin, cos, tan and their inverses, ln, eˣ, log, 10ˣ and the constant e. 30 sin is ½ and 45 sin is √2/2; ½.5 shows where a decimal came from. DEG switches to radians
+- The functions are in three groups with tabs: sin and ln, algebra, percent and numbers
+- A tap on the number of a level opens the menu as well, and doesn't add anything up. Add up to here is in that menu
+- The level whose menu is open is marked, like a chosen entry in a list
+- While a level is being edited, a tap beside the field gives up the change
 
 ## 0.7
 

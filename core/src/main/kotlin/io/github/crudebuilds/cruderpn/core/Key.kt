@@ -37,6 +37,9 @@ enum class Key(val kind: KeyKind) {
     X(KeyKind.TYPING),
     Y(KeyKind.TYPING),
     PI(KeyKind.TYPING),
+
+    /** The constant e. */
+    EULER(KeyKind.TYPING),
     PAREN(KeyKind.TYPING),
     SPACE(KeyKind.TYPING),
     ENTER(KeyKind.TYPING),
@@ -47,6 +50,9 @@ enum class Key(val kind: KeyKind) {
     UNDO(KeyKind.TYPING),
     REDO(KeyKind.TYPING),
     CLEAR(KeyKind.TYPING),
+
+    /** Whether angles are in degrees or in radians. */
+    ANGLE_UNIT(KeyKind.TYPING),
 
     DUP(KeyKind.STACK),
     OVER(KeyKind.STACK),
@@ -85,6 +91,16 @@ enum class Key(val kind: KeyKind) {
     ABS(KeyKind.ONE_VALUE),
     WHOLE(KeyKind.ONE_VALUE),
     FRACTION(KeyKind.ONE_VALUE),
+    SIN(KeyKind.ONE_VALUE),
+    COS(KeyKind.ONE_VALUE),
+    TAN(KeyKind.ONE_VALUE),
+    ASIN(KeyKind.ONE_VALUE),
+    ACOS(KeyKind.ONE_VALUE),
+    ATAN(KeyKind.ONE_VALUE),
+    LN(KeyKind.ONE_VALUE),
+    EXP(KeyKind.ONE_VALUE),
+    LOG(KeyKind.ONE_VALUE),
+    TEN_POW(KeyKind.ONE_VALUE),
     SIMPLIFY(KeyKind.ONE_VALUE),
     EXPAND(KeyKind.ONE_VALUE),
     FACTOR(KeyKind.ONE_VALUE),

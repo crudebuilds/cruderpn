@@ -15,11 +15,15 @@ data class State(val stack: List<Value> = emptyList(), val entry: Entry = Entry(
     fun withoutField() = if (entry.level == null) this else copy(entry = Entry())
 }
 
-/** The calculator at one moment, with the way back and forth. [error] says why the last step did nothing, and is not saved. */
+/**
+ * The calculator at one moment, with the way back and forth. [error] says why the last step did nothing, and is not saved.
+ * [degrees] is how angles are meant, radians otherwise. It isn't a part of [State], because undo mustn't change it unnoticed.
+ */
 @Serializable(with = SessionSerializer::class)
 data class Session(
     val now: State = State(),
     val past: List<State> = emptyList(),
     val future: List<State> = emptyList(),
     val error: CalcError? = null,
+    val degrees: Boolean = true,
 )

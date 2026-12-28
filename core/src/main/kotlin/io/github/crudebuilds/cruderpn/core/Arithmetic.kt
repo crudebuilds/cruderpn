@@ -6,6 +6,7 @@ import io.github.crudebuilds.cruderpn.core.maths.Evaluator
 import io.github.crudebuilds.cruderpn.core.maths.Expr
 import io.github.crudebuilds.cruderpn.core.maths.Form
 import io.github.crudebuilds.cruderpn.core.maths.Format
+import io.github.crudebuilds.cruderpn.core.maths.Functions
 import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
 import io.github.crudebuilds.cruderpn.core.maths.Num
 import io.github.crudebuilds.cruderpn.core.maths.Problem
@@ -14,8 +15,8 @@ import io.github.crudebuilds.cruderpn.core.maths.SymjaText
 import io.github.crudebuilds.cruderpn.core.maths.Value
 import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.core.maths.expr
+import io.github.crudebuilds.cruderpn.core.maths.rootOf
 import io.github.crudebuilds.cruderpn.core.maths.toValue
-import java.math.BigInteger
 
 /** The keys that put two values together as a formula. */
 val SIGNS = listOf(Key.ADD, Key.SUB, Key.MUL, Key.DIV, Key.POW)
@@ -31,7 +32,7 @@ fun together(sign: Key, a: Expr, b: Expr): Expr = when (sign) {
 }
 
 /** What the keys do to values: at once and exactly where that is possible, with [algebra] where it takes more. */
-internal class Arithmetic(private val memory: Map<Char, Value>, private val algebra: Algebra?) {
+internal class Arithmetic(private val memory: Map<Char, Value>, private val algebra: Algebra?, private val degrees: Boolean) {
     // --- Two values ---
 
     fun combine(k: Key, a: Value, b: Value): Value = when (k) {
@@ -85,6 +86,16 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         Key.ABS -> number(v).let { if (it.r.sign < 0) -it else it }
         Key.WHOLE -> number(v).whole()
         Key.FRACTION -> number(v).let { it - it.whole() }
+        Key.SIN -> sides(fill(v)) { worth(Expr.Call("Sin", listOf(angle(it)))) }
+        Key.COS -> sides(fill(v)) { worth(Expr.Call("Cos", listOf(angle(it)))) }
+        Key.TAN -> sides(fill(v)) { worth(Expr.Call("Tan", listOf(angle(it)))) }
+        Key.ASIN -> sides(fill(v)) { angleOf(Expr.Call("ArcSin", listOf(it))) }
+        Key.ACOS -> sides(fill(v)) { angleOf(Expr.Call("ArcCos", listOf(it))) }
+        Key.ATAN -> sides(fill(v)) { angleOf(Expr.Call("ArcTan", listOf(it))) }
+        Key.LN -> sides(fill(v)) { worth(Expr.Call("Log", listOf(it))) }
+        Key.LOG -> sides(fill(v)) { worth(Functions.log(it)) }
+        Key.EXP -> sides(fill(v)) { worth(Expr.Pow(Expr.Sym("e"), it)) }
+        Key.TEN_POW -> combine(Key.POW, Num(Rational.of(10)), v)
         Key.SIMPLIFY -> ask("Simplify", v)
         Key.EXPAND -> ask("Expand", v)
         Key.FACTOR -> exact(fill(v))?.let(::primes) ?: ask("Factor", v)
@@ -93,11 +104,7 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         else -> error("$k doesn't take one value")
     }
 
-    private fun root(e: Expr): Value {
-        val n = exact(e)?.takeIf { it.r.sign >= 0 } ?: return work(Expr.Root(e))
-        val s = n.sqrt()
-        return if (!s.decimal || n.decimal) s else surd(n.r)
-    }
+    private fun root(e: Expr): Value = exact(e)?.takeIf { it.r.sign >= 0 }?.let(::rootOf) ?: work(Expr.Root(e))
 
     private fun negative(e: Expr): Value =
         exact(e)?.let { -it } ?: if (e is Expr.Neg) e.a.toValue() else symja(SymjaText.write(Expr.Neg(e))).toValue()
@@ -130,6 +137,33 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         val powers = (symja("FactorInteger(${n.r.num})") as Expr.Items).items.map { (it as Expr.Items).items }
         val f = powers.map { (prime, times) -> if (times == Expr.int(1)) prime else Expr.Pow(prime, times) }
         return (f.singleOrNull() ?: Expr.Mul(f)).toValue()
+    }
+
+    // --- Functions ---
+
+    /** What a function is worth: exactly, or else as a decimal that remembers it. With letters in it, it is only written down. */
+    private fun worth(e: Expr): Value {
+        if (e.unknowns.isNotEmpty()) return Form(e)
+        val rounded = isRounded(e)
+        val exact = exact(e) ?: (e as? Expr.Call)?.takeIf { !rounded }?.let(Functions::exact)
+        if (exact != null) return exact
+        val n = decimal(e) ?: throw CalcError(Problem.NOT_REAL)
+        return if (rounded) n else n.copy(exact = Form(e))
+    }
+
+    /** A number as an angle in the unit that is set. */
+    private fun angle(x: Expr) = if (degrees && !x.any { it == DEGREE }) Expr.Mul(listOf(x, DEGREE)) else x
+
+    /** What the inverse function [e] is worth in the unit that is set. */
+    private fun angleOf(e: Expr.Call): Value {
+        val known = Functions.knownAngle(e)
+        val rounded = isRounded(e)
+        return when {
+            known != null && (degrees || known.sign == 0) -> Num(known, rounded)
+            known != null && !rounded -> Form(SymjaText.tidy(Expr.Mul(listOf(Expr.Lit(Num(known / HALF_TURN)), PI))))
+            degrees -> worth(Expr.Div(Expr.Mul(listOf(Expr.Lit(Num(HALF_TURN)), e)), PI))
+            else -> worth(e)
+        }
     }
 
     // --- Equations ---
@@ -188,9 +222,10 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     private fun sides(e: Expr, f: (Expr) -> Value): Value = if (e is Expr.Eq) Form(Expr.Eq(f(e.a).expr, f(e.b).expr)) else f(e)
 
     private fun work(e: Expr): Value {
-        val rounded = e.any { it is Expr.Lit && it.n.decimal }
-        return exact(e) ?: (if (rounded) decimal(e) else null) ?: symja(SymjaText.write(e)).toValue()
+        return exact(e) ?: (if (isRounded(e)) decimal(e) else null) ?: symja(SymjaText.write(e)).toValue()
     }
+
+    private fun isRounded(e: Expr) = e.any { it is Expr.Lit && it.n.decimal }
 
     private fun ask(function: String, v: Value): Value =
         if (v is Num) v else sides(fill(v)) { symja("$function(${SymjaText.write(it)})").toValue() }
@@ -200,23 +235,8 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     private companion object {
         const val MAX_FACTOR_BITS = 200
         const val MAX_READABLE = 50
-        const val MAX_SQUARE = 5000L
-
-        /** √8 is 2√2, √(1/2) is √2/2. */
-        fun surd(r: Rational): Value {
-            var inside = r.num * r.den
-            var outside = BigInteger.ONE
-            for (p in 2L..MAX_SQUARE) {
-                val square = BigInteger.valueOf(p * p)
-                if (square > inside) break
-                while (inside.mod(square).signum() == 0) {
-                    inside /= square
-                    outside *= BigInteger.valueOf(p)
-                }
-            }
-            val before = Expr.Lit(Num(Rational.of(outside, r.den)))
-            val root = Expr.Root(Expr.Lit(Num(Rational.of(inside))))
-            return Form(SymjaText.tidy(Expr.Mul(listOf(before, root))))
-        }
+        val HALF_TURN = Rational.of(180)
+        val DEGREE = Expr.Sym("°")
+        val PI = Expr.Sym("π")
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.core.Entry
+import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Session
 import io.github.crudebuilds.cruderpn.core.State
 import io.github.crudebuilds.cruderpn.core.maths.Format
@@ -33,7 +34,6 @@ import io.github.crudebuilds.cruderpn.core.maths.Value
 import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.state.Aim
 import io.github.crudebuilds.cruderpn.state.Dragged
-import io.github.crudebuilds.cruderpn.state.Held
 import io.github.crudebuilds.cruderpn.state.Landing
 import io.github.crudebuilds.cruderpn.state.Notice
 
@@ -54,10 +54,9 @@ private fun Hud(modifier: Modifier, tag: String, content: @Composable RowScope.(
 
 /** While [held] is held: what it would make of the stack and what is typed. */
 @Composable
-fun ResultLine(held: Held, entry: Entry, result: Session?, modifier: Modifier = Modifier) = Hud(modifier, "result") {
+fun ResultLine(held: Key, entry: Entry, result: Session?, modifier: Modifier = Modifier) = Hud(modifier, "result") {
     val color = MaterialTheme.colorScheme.onPrimary
-    SmallFace(held.key.look.face, color, 26.sp)
-    if (held.upTo != null) Text("1 – ${held.upTo}", color = color, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+    SmallFace(held.look.face, color, 26.sp)
     // A field shows its own text.
     val typed = if (entry.level == null) Format.pretty(entry.text) else ""
     Text(typed, color = color.copy(alpha = .7f), fontSize = 20.sp, maxLines = 1)

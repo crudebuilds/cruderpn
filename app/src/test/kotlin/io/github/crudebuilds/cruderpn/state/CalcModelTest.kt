@@ -107,12 +107,12 @@ class CalcModelTest {
     fun `the page comes back if Android ended the app, but not after a fresh start`() = test.runTest {
         val handle = SavedStateHandle()
         start(handle).run {
-            on(Action.SwitchFunctions)
+            on(Action.ShowGroup(Board.NUMBERS))
             on(Action.Open(Page.ARRANGE_KEYS))
         }
         start(handle).state.value.run {
             assertEquals(Page.ARRANGE_KEYS, page)
-            assertTrue(functions)
+            assertEquals(true to Board.NUMBERS, functions to board)
         }
         start().state.value.run {
             assertEquals(Page.CALCULATOR, page)
@@ -197,6 +197,31 @@ class CalcModelTest {
         assertFalse(model.state.value.functions)
     }
 
+    @Spec("KEY-8")
+    @Test
+    fun `the group that was used last comes back`() = test.runTest {
+        val model = start()
+        model.on(Action.SwitchFunctions)
+        assertEquals(Board.SCIENCE, model.state.value.board)
+        model.on(Action.ShowGroup(Board.ALGEBRA))
+        model.press(Key.X)
+        model.on(Action.Tap(Key.SQUARE))
+        assertEquals(Board.CLASSIC, model.state.value.board)
+        model.on(Action.SwitchFunctions)
+        assertEquals(Board.ALGEBRA, model.state.value.board)
+    }
+
+    @Spec("CALC-12")
+    @Test
+    fun `the angle unit is still set the next time`() = test.runTest {
+        val model = start()
+        model.on(Action.SwitchFunctions)
+        model.on(Action.Tap(Key.ANGLE_UNIT))
+        // The key shows it, and the sine is next to it.
+        assertTrue(model.state.value.functions)
+        assertFalse(start().state.value.session.degrees)
+    }
+
     @Spec("KEY-2")
     @Test
     fun `keys are arranged with two taps`() = test.runTest {
@@ -220,7 +245,7 @@ class CalcModelTest {
         val model = start()
         model.press(Key.D2, Key.ENTER, Key.D3)
         val saves = storage.saves
-        model.on(Action.Hold(Held(Key.PRODUCT)))
+        model.on(Action.Hold(Key.PRODUCT))
         test.runCurrent()
         assertEquals("6", model.state.value.preview?.now?.stack?.joinToString(transform = Format::show))
         model.on(Action.LetGo(carryOut = false))
@@ -228,7 +253,7 @@ class CalcModelTest {
         assertEquals(listOf("2"), model.stack)
         assertEquals(saves, storage.saves)
         // Faster than the preview.
-        model.on(Action.Hold(Held(Key.PRODUCT)))
+        model.on(Action.Hold(Key.PRODUCT))
         model.on(Action.LetGo(carryOut = true))
         test.runCurrent()
         assertEquals(listOf("6"), model.stack)

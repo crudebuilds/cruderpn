@@ -2,9 +2,6 @@ package io.github.crudebuilds.cruderpn.state
 
 import io.github.crudebuilds.cruderpn.core.Key
 
-/** A key that is held to see what it would do. With [upTo], it is the number of that level, and does it to those from 1 to there. */
-data class Held(val key: Key, val upTo: Int? = null)
-
 /** What is being dragged. */
 sealed interface Dragged {
     data class Level(val level: Int) : Dragged

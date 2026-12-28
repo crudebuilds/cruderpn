@@ -24,7 +24,7 @@ internal object SymjaText {
         return tidy(e)
     }
 
-    private val CONSTANTS = mapOf("π" to "Pi", "e" to "E", "i" to "I")
+    private val CONSTANTS = mapOf("π" to "Pi", "e" to "E", "i" to "I", "°" to "(Pi/180)")
     private val INFINITE = setOf("ComplexInfinity", "DirectedInfinity", "Indeterminate", "Infinity")
 
     /** Symja returns a question it can't answer. */

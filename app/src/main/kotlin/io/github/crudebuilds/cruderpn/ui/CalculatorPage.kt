@@ -3,6 +3,7 @@ package io.github.crudebuilds.cruderpn.ui
 import android.content.ClipData
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
@@ -72,8 +74,9 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
     }
     if (state.page == Page.EDIT_MACRO) return MacroPanel(state, onAction, modifier)
     val now = state.session.now
-    Column(modifier) {
-        BackHandler(now.entry.level != null) { onAction(Action.ClearLine) }
+    val editing = now.entry.level != null
+    Column(if (editing) modifier.onTapBeside { onAction(Action.ClearLine) } else modifier) {
+        BackHandler(editing) { onAction(Action.ClearLine) }
         StackPanel(
             now,
             state.settings.redNegatives,
@@ -105,6 +108,13 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
         }
         ToolBar(state, onAction)
     }
+}
+
+/** Where nothing else answers to a tap. */
+@Composable
+private fun Modifier.onTapBeside(onTap: () -> Unit): Modifier {
+    val currentOnTap by rememberUpdatedState(onTap)
+    return pointerInput(Unit) { detectTapGestures { currentOnTap() } }
 }
 
 /** Puts a level on the clipboard. */

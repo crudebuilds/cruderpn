@@ -42,7 +42,7 @@ object Write {
         is Expr.Div -> text(e.a, MUL) + "/" + text(e.b, POW)
         is Expr.Pow -> text(e.a, ATOM) + "^" + text(e.b, ATOM)
         is Expr.Root -> rootText(e)
-        is Expr.Call -> e.name + e.args.joinToString(",", "(", ")") { text(it) }
+        is Expr.Call -> Functions.typed(e).let { (name, args) -> name + args.joinToString(",", "(", ")") { text(it) } }
         is Expr.Eq -> text(e.a) + "=" + text(e.b)
         is Expr.Items -> e.items.joinToString(",", "{", "}") { text(it) }
     }
@@ -54,9 +54,10 @@ object Write {
         val b = StringBuilder()
         factors.forEachIndexed { k, f ->
             val t = if (f is Expr.Div || (k > 0 && level(f) == NEG)) "(${text(f)})" else text(f, MUL)
-            // 2x, 2√3 and 2(x+1) need no sign.
-            val clear = k > 0 && (b.last().isDigit() || b.last() == ')') && (t[0].isLetter() || t[0] in "√(")
-            if (k > 0 && !clear) b.append('*')
+            // 2x, 2√3, 2(x+1) and x° need no sign.
+            val ended = b.lastOrNull()?.let { it.isDigit() || it in ")°" } == true
+            val starts = t[0].isLetter() || t[0] in "√("
+            if (k > 0 && t != "°" && !(ended && starts)) b.append('*')
             b.append(t)
         }
         return b.toString()
@@ -70,15 +71,11 @@ object Write {
 
     // --- LaTeX ---
 
-    private val FUNCTIONS = mapOf(
-        "Sin" to "\\sin",
-        "Cos" to "\\cos",
-        "Tan" to "\\tan",
-        "Log" to "\\ln",
-        "ArcSin" to "\\arcsin",
-        "ArcCos" to "\\arccos",
-        "ArcTan" to "\\arctan",
-    )
+    private val FUNCTIONS = listOf("sin", "cos", "tan", "ln", "log").associateWith { "\\$it" } +
+        listOf("sin", "cos", "tan").associate { "a$it" to "\\arc$it" }
+
+    /** The degree sign has a base of its own, because x² has something up there already. */
+    private val SIGNS = mapOf("π" to "\\pi ", "°" to "{}^{\\circ}")
 
     fun tex(v: Value): String = when (v) {
         is Num -> tex(v)
@@ -99,7 +96,7 @@ object Write {
 
     fun tex(e: Expr): String = when (e) {
         is Expr.Lit -> tex(e.n)
-        is Expr.Sym -> if (e.name == "π") "\\pi " else e.name
+        is Expr.Sym -> SIGNS[e.name] ?: e.name
         is Expr.Neg ->
             "-" +
                 if (level(e.a) == ADD || e.a is Expr.Neg || (e.a is Expr.Lit && e.a.n.isNegative)) bracketsTex(e.a) else tex(e.a)
@@ -125,7 +122,7 @@ object Write {
 
     private fun callTex(e: Expr.Call): String {
         if (e.name == "Abs" && e.args.size == 1) return "\\left|${tex(e.args[0])}\\right|"
-        val args = e.args.joinToString(", ") { tex(it) }
-        return (FUNCTIONS[e.name] ?: "\\mathrm{${e.name}}") + "\\left($args\\right)"
+        val (name, args) = Functions.typed(e)
+        return (FUNCTIONS[name] ?: "\\mathrm{$name}") + args.joinToString(", ", "\\left(", "\\right)") { tex(it) }
     }
 }

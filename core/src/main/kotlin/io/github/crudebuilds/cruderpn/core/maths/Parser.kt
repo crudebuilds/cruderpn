@@ -1,6 +1,6 @@
 package io.github.crudebuilds.cruderpn.core.maths
 
-/** Reads what people type and what Symja prints: + - * / ^ √ ( ) = with 2(3+4), 2x and √2 as usual. */
+/** Reads what people type and what Symja prints: + - * / ^ √ ( ) = with 2(3+4), 2x, 30°, sin(x) and √2 as usual. */
 internal class Parser(text: String) {
     private val s = text.filterNot { it.isWhitespace() }
     private var i = 0
@@ -44,7 +44,7 @@ internal class Parser(text: String) {
             a = when {
                 eat("*") -> times(a, signed())
                 eat("/") -> Expr.Div(a, signed())
-                peek()?.let { it.isLetterOrDigit() || it in "(√." } == true -> times(a, power())
+                peek()?.let { it.isLetterOrDigit() || it in "(√.°" } == true -> times(a, power())
                 else -> return a
             }
         }
@@ -73,6 +73,7 @@ internal class Parser(text: String) {
             eat("(") -> equation().also { if (!eat(")")) bad() }
             eat("{") -> Expr.Items(list("}"))
             eat("√") -> Expr.Root(atom())
+            eat("°") -> Expr.Sym("°")
             c.isLetter() -> name(s.drop(i).takeWhile { it.isLetterOrDigit() })
             else -> number()
         }
@@ -104,9 +105,10 @@ internal class Parser(text: String) {
     }
 
     private fun function(name: String, args: List<Expr>): Expr = when {
-        name == "Sqrt" && args.size == 1 -> Expr.Root(args[0])
+        name.lowercase() == "sqrt" && args.size == 1 -> Expr.Root(args[0])
         name == "root" && args.size == 2 -> Expr.Root(args[1], (args[0] as? Expr.Lit)?.n?.r?.num?.toInt() ?: bad())
-        else -> Expr.Call(name, args)
+        name == "log" && args.size == 1 -> Functions.log(args[0])
+        else -> Expr.Call(Functions.called(name), args)
     }
 
     private companion object {

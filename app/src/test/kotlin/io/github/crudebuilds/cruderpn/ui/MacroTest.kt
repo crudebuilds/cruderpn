@@ -113,7 +113,8 @@ class MacroTest : UiTest() {
         draw("macroempty")
         tapTag("functions")
         tap(Key.DUP, Key.DUP)
-        tapTag("more SUM")
+        tapTag("group NUMBERS")
+        tap(Key.SUM)
         ui.mainClock.advanceTimeBy(1000)
         // The sum takes the 7/2 as well.
         assertShown("after", "37/2")

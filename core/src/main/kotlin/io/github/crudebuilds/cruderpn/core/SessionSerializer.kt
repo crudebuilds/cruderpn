@@ -17,6 +17,7 @@ private class SavedSession(
     val now: SavedState,
     val past: List<SavedState> = emptyList(),
     val future: List<SavedState> = emptyList(),
+    val degrees: Boolean = true,
 )
 
 @Serializable
@@ -48,7 +49,8 @@ internal object SessionSerializer : KSerializer<Session> {
         val now = save(value.now)
         val past = value.past.map(::save)
         val future = value.future.map(::save)
-        encoder.encodeSerializableValue(SavedSession.serializer(), SavedSession(places.keys.toList(), now, past, future))
+        val saved = SavedSession(places.keys.toList(), now, past, future, value.degrees)
+        encoder.encodeSerializableValue(SavedSession.serializer(), saved)
     }
 
     override fun deserialize(decoder: Decoder): Session {
@@ -61,6 +63,6 @@ internal object SessionSerializer : KSerializer<Session> {
             Entry(s.line, origin = s.origin?.let(::value), level = s.level?.takeIf { it in 1..s.stack.size }).at(s.cursor),
             s.memory.filterKeys { it in MEMORIES }.mapValues { value(it.value) },
         )
-        return Session(load(saved.now), saved.past.map(::load), saved.future.map(::load))
+        return Session(load(saved.now), saved.past.map(::load), saved.future.map(::load), degrees = saved.degrees)
     }
 }

@@ -8,7 +8,8 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Macros: keys such as Enter, Enter, + that run with one tap. They are in a row above the function keys, f(x)
 - Share the stack as a worksheet: a picture as in print, or text to go on with, here or in a table
 - Everything can be dragged (see below)
-- Algebra by Symja: simplify, expand, factor, solve, derivative and integral, under **f(x)**
+- Functions in three groups under **f(x)**: sin, cos, tan, ln, log and their inverses, in degrees or radians; algebra by Symja, with simplify, expand, factor, solve, derivative and integral; percent and other numbers
+- 30 sin is ½ and 45 sin is √2/2. What has no such value is a decimal, and **½ .5** shows where it came from. π and e are constants
 - Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places
 - Three memories, undo and redo for up to 100 steps, hardware keyboard, screen reader labels
 - Light, dark or as the phone is set, in the phone's own colours from Android 12 on; phones, tablets and landscape
@@ -43,8 +44,7 @@ The line below the stack says what letting go would do. Swiping a level sideways
 
 A tap on a level opens its menu, with Edit, Copy, Duplicate, Move to level 1, Add up to here and Remove.
 
-A double-tap on a level makes it a small field in its place: Enter keeps the change, Clear the old value. A tap on the number of a level adds up everything from there down to level 1,
-and holding it shows the sum first.
+A double-tap on a level makes it a small field in its place: Enter keeps the change, and Clear or a tap beside it brings the old value back.
 
 ## Pen
 

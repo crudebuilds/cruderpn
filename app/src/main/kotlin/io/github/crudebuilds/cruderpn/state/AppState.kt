@@ -49,13 +49,15 @@ data class AppState(
     val page: Page = Page.LOADING,
     /** Whether the function keys are in front. */
     val functions: Boolean = false,
+    /** Which group of them was in front last. */
+    val group: Board = Board.SCIENCE,
     /** While the keys are being arranged, the one that was tapped and waits for its new place. */
     val picked: Key? = null,
     /** On its page, the macro that is being edited. */
     val macroEdit: MacroEdit? = null,
     val deletedMacro: DeletedMacro? = null,
-    /** What is being held to see what it would do. */
-    val held: Held? = null,
+    /** The key that is being held to see what it would do. */
+    val held: Key? = null,
     /** What is being dragged over the stack, and where it would land. */
     val aim: Aim? = null,
     val menu: Menu? = null,
@@ -65,7 +67,7 @@ data class AppState(
     /** Whether something is being worked out in the background. */
     val busy: Boolean = false,
 ) {
-    val board get() = if (functions) Board.FUNCTIONS else settings.layout.main
+    val board get() = if (functions) group else settings.layout.main
 
     /** Whether there is something on the line. */
     val typing get() = session.now.entry.isOpen

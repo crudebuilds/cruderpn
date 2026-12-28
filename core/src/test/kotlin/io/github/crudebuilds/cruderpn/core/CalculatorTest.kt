@@ -216,4 +216,26 @@ class CalculatorTest {
     private companion object {
         val symja = Symja()
     }
+
+    @Spec("CALC-11", "CALC-12")
+    @Test
+    fun `functions at their edges`() {
+        fun shown(keys: String) = quick.type(keys).run { error?.problem?.name ?: shown() }
+        val expected = mapOf(
+            "30 TAN" to "√3/3",
+            "45 +/− SIN" to "-√2/2",
+            "1 +/− ATAN" to "-45",
+            "1E20 ATAN" to "90",
+            "3600000000000000000030 SIN" to "1/2",
+            "0 LN" to "NOT_REAL",
+            "1 EXP ½.5" to "e^1",
+            "2 LOG ½.5" to "log(2)",
+            "0.01 LOG" to "-2",
+            "x ENTER 2 a=b LN" to "ln(x)=0.693147180559945",
+            "ANGLE_UNIT 0 ASIN" to "0",
+            "ANGLE_UNIT 0.5 ASIN" to "0.523598775598",
+            "ANGLE_UNIT 0.5 ASIN SIN" to "0.5",
+        )
+        assertEquals(expected, expected.mapValues { shown(it.key) })
+    }
 }

@@ -50,7 +50,7 @@ class SmokeTest {
     /** On an emulator without help from the processor, the first of a kind can hit the time limit that the app has for phones. */
     private fun algebra(key: String, result: String) {
         repeat(3) {
-            tap("Functions", key)
+            tap("Functions", "Algebra", key)
             if (device.wait(Until.hasObject(By.pkg(APP).desc(result)), TIME_LIMIT)) return
         }
         see(result)
@@ -82,7 +82,7 @@ class SmokeTest {
 
     @Test
     fun algebraIsInTheSmallBuild() {
-        tap("x", "Enter", "2", "Power", "9", "Minus", "Functions", "Solve")
+        tap("x", "Enter", "2", "Power", "9", "Minus", "Functions", "Algebra", "Solve")
         see("x=3")
         see("x=−3")
         // The others, each on what the one before has left.
@@ -94,6 +94,8 @@ class SmokeTest {
         algebra("Expand", "x^2−9")
         tap("x", "Enter", "3", "Minus", "Divide")
         algebra("Simplify", "x+3")
+        tap("Clear", "3", "0", "Functions", "Angles and logarithms", "Sine")
+        see("1/2")
     }
 
     @Test
@@ -146,7 +148,7 @@ class SmokeTest {
         assertNotNull(new)
         new.click()
         // Each only once, because a key that is in the macro has the same name as the one to tap.
-        tap("Functions", "Square", "Digits and signs", "Functions", "One over x", "Sum of the stack")
+        tap("Functions", "Square", "Digits and signs", "Functions", "One over x", "Percent and numbers", "Sum of the stack")
         see("1/16")
         kill()
         start()

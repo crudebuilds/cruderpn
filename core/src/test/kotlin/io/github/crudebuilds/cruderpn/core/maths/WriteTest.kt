@@ -18,6 +18,9 @@ class WriteTest {
         assertEquals("x=\\frac{-b+\\sqrt{b^{2}-4ac}}{2a}", tex("x=(-b+√(b^2-4a*c))/(2a)"))
         assertEquals("1.5\\times 10^{30}", tex("1.5E30"))
         assertEquals("10^{30}", tex("1E30"))
+        assertEquals("\\sin\\left(30{}^{\\circ}\\right)", tex("sin(30°)"))
+        assertEquals("\\arctan\\left(x\\right)", tex("atan(x)"))
+        assertEquals("\\ln\\left(2\\right)+\\log\\left(2\\right)", tex("ln(2)+log(2)"))
         assertEquals("-\\frac{1}{3}", Write.tex(Num(Rational.parse("-1/3"))))
     }
 
@@ -49,10 +52,29 @@ class WriteTest {
             "-(-x)",
             "2^(1/2)",
             "1E30x",
+            "2sin(x°)",
+            "sin((x+1)°)^2",
+            "sin((2x)°)",
+            "cos((1/3)°)",
+            "x*asin(x)",
+            "log(x)/ln(2)",
+            "abs(x)",
         )
         for (t in typed) {
             val e = Expr.parse(t)
             assertEquals(SymjaText.write(e), SymjaText.write(Expr.parse(Write.text(e))), "$t became ${Write.text(e)}")
         }
+    }
+
+    @Spec("CALC-12")
+    @Test
+    fun `functions are read as people and Symja write them`() {
+        fun shown(typed: String) = Write.text(Expr.parse(typed))
+        assertEquals("sin(x)+cos(x)", shown("Sin(x)+cos(x)"))
+        assertEquals("asin(x)", shown("arcsin(x)"))
+        assertEquals("ln(x)", shown("Log(x)"))
+        assertEquals("log(x)", shown("Log(10,x)"))
+        assertEquals("√x", shown("sqrt(x)"))
+        assertEquals("sin(30°)", shown("sin(30 °)"))
     }
 }

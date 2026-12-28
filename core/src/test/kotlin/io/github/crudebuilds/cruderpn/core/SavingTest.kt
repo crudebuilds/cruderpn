@@ -28,6 +28,7 @@ class SavingTest {
         assertEquals("1/3 | √2 | 1.5 | x+1 | 7", quick.type("UNDO", loaded).shown())
         val decimal = load(save(quick.type("2 √ ½.5")))
         assertEquals("√2", quick.type("½.5", decimal).shown())
+        assertEquals(false, load(save(quick.type("ANGLE_UNIT"))).degrees)
         // A level that was being edited can still go back.
         val open = load(save(quick.type("9", quick.open(typed, 5))))
         assertEquals(typed.now.level(5), quick.type("CANCEL", open).now.level(1))
@@ -50,7 +51,7 @@ class SavingTest {
             "future":[{"line":"5","level":1,"stack":[2]}]}
         """
         val s = load(saved)
-        assertEquals("1/3 | 1.41 | 2x-y=x^2/Sin(x)", s.shown())
+        assertEquals("1/3 | 1.41 | 2x-y=x^2/sin(x)", s.shown())
         assertEquals(Entry("12", 1, s.now.stack[0]), s.now.entry)
         assertEquals(mapOf('A' to s.now.stack[0]), s.now.memory)
         assertEquals(listOf(1, 0), s.past.map { it.stack.size })

@@ -155,12 +155,59 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `SUM` | `! EMPTY_STACK` |
 | `1 SPACE 2 SPACE 3 SUM UNDO DROP` | `1 ; 2` |
 
-- **CALC-10** A tap on the number of a level adds up everything from level 1 to there, with the line if something is typed, in one step that undo takes back. Holding the number shows those levels and their sum first, and works as in KEY-6.
+- **CALC-10** *Add up to here* in the menu of a level adds up everything from level 1 to there, with the line if something is typed, in one step that undo takes back. Nothing is added up by a tap or by holding alone: the number of a level belongs to its row and does what the row does.
+- **CALC-11** sin, cos, tan and their inverses, ln, eˣ, log and 10ˣ. What is a fraction or a simple root is exact. Anything else is a decimal, which ½.5 turns into the function and back. A function of a letter is only written down.
+
+| Keys | Stack |
+|---|---|
+| `30 SIN` | `1/2` |
+| `45 COS` | `√2/2` |
+| `60 TAN` | `√3` |
+| `180 SIN` | `0` |
+| `210 SIN` | `−1/2` |
+| `10 SIN` | `0.173648177667` |
+| `10 SIN ½.5` | `sin(10°)` |
+| `45. SIN` | `0.707106781187` |
+| `90 ENTER TAN` | `! DIVISION_BY_ZERO ; 90` |
+| `1 ENTER 2 ÷ ASIN` | `30` |
+| `0.5 ACOS` | `60` |
+| `45 COS ACOS` | `45` |
+| `0.3 ASIN` | `17.4576031237` |
+| `2 ENTER ASIN` | `! NOT_REAL ; 2` |
+| `1 LN` | `0` |
+| `2 LN` | `0.69314718056` |
+| `0 EXP` | `1` |
+| `2 LN EXP` | `2` |
+| `1000 LOG` | `3` |
+| `3 TEN_POW` | `1000` |
+| `x SIN` | `sin(x°)` |
+
+- **CALC-12** Angles are in degrees until the key that says DEG is tapped. Then it says RAD, and they are in radians. That stays until the key is tapped again, also after a restart, and neither undo nor Clear changes it. What is on the stack keeps its meaning: degrees have their sign, sin(10°), and sin(10) is in radians, also in text from elsewhere.
+
+| Keys | Stack |
+|---|---|
+| `ANGLE_UNIT 1 SIN` | `0.841470984808` |
+| `ANGLE_UNIT 10 SIN ½.5` | `sin(10)` |
+| `ANGLE_UNIT π SIN` | `0` |
+| `ANGLE_UNIT 1 ATAN` | `π/4` |
+| `90 SIN ANGLE_UNIT UNDO CLEAR 1 SIN` | `0.841470984808` |
+| `x SIN ANGLE_UNIT x SIN` | `sin(x°) ; sin(x)` |
+
+- **CALC-13** π and e are constants with a key. They stay as they are until ½.5 makes a decimal of them, and are written between brackets and in a field. A constant of one's own is a macro with a name that types the number, see MAC-1.
+
+| Keys | Stack |
+|---|---|
+| `e` | `e` |
+| `e ½.5` | `2.71828182846` |
+| `e LN` | `1` |
+| `() 2 × e ENTER` | `2e` |
+
 - **MENU-1** A tap on a level, with a finger or the pen, opens its menu: Edit, Copy, Duplicate, Move to level 1, Add up to here and Remove. Nothing has to be aimed at while dragging. What makes no sense on level 1 is missing there.
 - **MENU-2** A tap beside the menu or the back button closes it, and nothing has changed. So does anything else that changes the stack.
+- **MENU-3** As long as a menu is open, the level it is about is marked like a chosen entry in a list, and so are both levels when two are combined. The mark takes its colours from the theme, light or dark, and the value stays as easy to read on it.
 - **EDIT-1** A double-tap on any level, with a finger or the pen, makes it a small field in its place, with its number and its value to edit. Everything else stays where it is. A tap sets the cursor.
 - **EDIT-2** While the field is open, keys write into it, signs, roots and brackets included. Enter puts the new value in the place of the old one, as one step that undo takes back. So does any key that can't be written, before it does its own work.
-- **EDIT-3** Clear, undo, the back button and a line through the field with the pen close it, and the old value stays. So it does when Enter finds the field empty. What can't be read is refused, and the field stays open.
+- **EDIT-3** Clear, undo, the back button and a line through the field with the pen close it, and the old value stays. So does a tap beside it: on another level, its number, the empty part of the stack or the line. That tap does nothing else. The old value also stays when Enter finds the field empty. What can't be read is refused, and the field stays open.
 - **EDIT-4** On paper, what is written takes the place of what is in the field. A double-tap is Enter there as always.
 
 ## 3. Algebra
@@ -192,7 +239,11 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `x ENTER 2 xʸ 1 − x ENTER 1 − ÷ SIMPLIFY` | `x+1` |
 | `2 x ENTER y + 3 a=b SOLVE` | `x=(3−y)/2` |
 | `x ENTER 2 xʸ 1 + SOLVE` | `x=−i ; x=i` |
-| `x 1/x ∫dx` | `Log(x)` |
+| `x 1/x ∫dx` | `ln(x)` |
+| `ANGLE_UNIT x SIN d/dx` | `cos(x)` |
+| `ANGLE_UNIT π 6 ÷ SIN` | `1/2` |
+| `45 SIN 2 ×` | `√2` |
+| `10 SIN ½.5 x²` | `sin(π/18)^2` |
 | `x √ d/dx` | `1/(2√x)` |
 | `3 STO:A () RCL:A × 2 =` | `3 ; 6` |
 
@@ -245,12 +296,13 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 ## 7. Keys
 
 - **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space and Clear. The row below the paper has Clear as well.
-- **KEY-2** Every key on both layouts and on the function page can be moved or replaced, by dragging or by tapping. Each of the three can be set back on its own.
+- **KEY-2** Every key on both layouts and in each group of functions can be moved or replaced, by dragging or by tapping. Each of them can be set back on its own.
 - **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away. While the functions are in front it says 123, and leads back.
 - **KEY-4** A hardware keyboard works too, also in the macro editor.
 - **KEY-5** An update may change a layout that was never arranged, but not one that was.
 - **KEY-6** Holding + adds up the whole stack, holding × multiplies it. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
 - **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, the setting here says so.
+- **KEY-8** The functions come in three groups: angles and logarithms, algebra, and percent with other numbers. Tabs beside the 123 key switch between them, and the group that was used last is in front the next time. The last row is the same in all three.
 
 ## 8. Macros
 

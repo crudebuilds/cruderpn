@@ -58,7 +58,7 @@ sealed interface Action {
     data class Combine(val from: Int, val onto: Int, val sign: Key) : Action
 
     /** A key is being held to see what it would do. */
-    data class Hold(val what: Held) : Action
+    data class Hold(val key: Key) : Action
 
     /** The held key was let go, or left. */
     data class LetGo(val carryOut: Boolean) : Action
@@ -89,6 +89,9 @@ sealed interface Action {
     data class Open(val page: Page) : Action
 
     data object SwitchFunctions : Action
+
+    /** Brings a group of functions to the front. */
+    data class ShowGroup(val group: Board) : Action
 
     data object SwitchPaper : Action
 

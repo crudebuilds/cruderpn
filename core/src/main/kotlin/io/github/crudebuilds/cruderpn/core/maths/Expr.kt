@@ -13,7 +13,7 @@ sealed interface Expr {
     @SerialName("lit")
     data class Lit(val n: Num) : Expr
 
-    /** A letter. π, e and i are the constants, A to C the memories. */
+    /** A letter. π, e, i and the degree sign, which stands for π/180, are the constants, A to C the memories. */
     @Serializable
     @SerialName("sym")
     data class Sym(val name: String) : Expr
@@ -42,6 +42,7 @@ sealed interface Expr {
     @SerialName("root")
     data class Root(val a: Expr, val n: Int = 2) : Expr
 
+    /** A function, by the name it has in Symja, see [Functions]. */
     @Serializable
     @SerialName("call")
     data class Call(val name: String, val args: List<Expr>) : Expr
@@ -95,7 +96,7 @@ sealed interface Expr {
     fun any(p: (Expr) -> Boolean): Boolean = p(this) || parts.any { it.any(p) }
 
     companion object {
-        private val CONSTANTS = setOf("π", "e", "i")
+        private val CONSTANTS = setOf("π", "e", "i", "°")
 
         fun int(n: Long) = Lit(Num(Rational.of(n)))
 

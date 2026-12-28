@@ -71,11 +71,8 @@ val DragAndDropEvent.text get() = toAndroidDragEvent().clipData?.takeIf { it.ite
 /** What holding something does: [onStart] shows what would happen, and [onEnd] says whether to carry it out. */
 class Hold(val label: String, val onStart: () -> Unit, val onEnd: (carryOut: Boolean) -> Unit)
 
-/** The left end of an item, [width] wide, where a tap and holding do something else. */
-class Grip(val width: Dp, val hold: Hold, val onTap: () -> Unit)
-
 /**
- * Tap to use, hold to drag. With [onDoubleTap], a tap has to wait for a moment. With [hold], or on the [grip], holding does that first,
+ * Tap to use, hold to drag. With [onDoubleTap], a tap has to wait for a moment. With [hold], holding does that first,
  * and only moving away begins the drag. With [pen], a pen picks up without holding, and can delete.
  * The drag is Android's own, so a value can also be dropped into another app as [text].
  */
@@ -86,7 +83,6 @@ fun Modifier.tapOrDrag(
     press: MutableInteractionSource? = null,
     pen: PenOnItem? = null,
     hold: Hold? = null,
-    grip: Grip? = null,
     onDoubleTap: (() -> Unit)? = null,
     onTap: (() -> Unit)?,
 ): Modifier {
@@ -95,9 +91,9 @@ fun Modifier.tapOrDrag(
     val draggable = if (what == null) {
         this
     } else {
-        this then DragElement(what, text, pen, hold, grip, haptic) { drag.dragged = it }
+        this then DragElement(what, text, pen, hold, haptic) { drag.dragged = it }
     }
-    if (onDoubleTap != null) return draggable.doubleTap(onDoubleTap, onTap, grip)
+    if (onDoubleTap != null) return draggable.doubleTap(onDoubleTap, onTap)
     if (onTap == null) return draggable
     val holdable = if (hold == null) {
         draggable
@@ -124,11 +120,10 @@ fun Modifier.tapOrDrag(
 }
 
 @Composable
-private fun Modifier.doubleTap(onDoubleTap: () -> Unit, onTap: (() -> Unit)?, grip: Grip?): Modifier {
+private fun Modifier.doubleTap(onDoubleTap: () -> Unit, onTap: (() -> Unit)?): Modifier {
     val haptic = LocalHapticFeedback.current
     val currentOnDoubleTap by rememberUpdatedState(onDoubleTap)
     val currentOnTap by rememberUpdatedState(onTap)
-    val currentGrip by rememberUpdatedState(grip)
 
     fun act(what: (() -> Unit)?) {
         if (what == null) return
@@ -145,7 +140,7 @@ private fun Modifier.doubleTap(onDoubleTap: () -> Unit, onTap: (() -> Unit)?, gr
     }.pointerInput(Unit) {
         detectTapGestures(
             onDoubleTap = { act(currentOnDoubleTap) },
-            onTap = { at -> act(currentGrip?.takeIf { at.x < it.width.toPx() }?.onTap ?: currentOnTap) },
+            onTap = { act(currentOnTap) },
         )
     }
 }
@@ -156,7 +151,6 @@ private class DragElement(
     val text: String,
     val pen: PenOnItem?,
     val hold: Hold?,
-    val grip: Grip?,
     val haptic: HapticFeedback,
     val onStart: (Dragged) -> Unit,
 ) : ModifierNodeElement<DragNode>() {
@@ -206,7 +200,7 @@ private class DragNode(var now: DragElement) :
                     val held = if (pen != null) follow(pen, down) else awaitLongPressOrCancellation(down.id) != null
                     if (!held) return@awaitEachGesture
                     now.haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    val hold = now.hold ?: now.grip?.takeIf { down.position.x < it.width.toPx() }?.hold
+                    val hold = now.hold
                     if (hold != null && !leaves(down, hold)) return@awaitEachGesture
                     // Compose ignores a place outside the item, where a pen may be by now.
                     source.requestDragAndDropTransfer(down.position)

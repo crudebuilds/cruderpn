@@ -245,7 +245,7 @@ private fun ColumnScope.Top(session: Session, redNegatives: Boolean) {
 @Composable
 private fun MoreKeys(state: AppState, onAction: (Action) -> Unit) {
     val layout = state.settings.layout
-    val more = Macro.KEYS - (layout[layout.main] + layout[Board.FUNCTIONS]).toSet() + Key.BACK
+    val more = Macro.KEYS - (listOf(layout.main) + Board.FUNCTIONS).flatMap { layout[it] }.toSet() + Key.BACK
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),

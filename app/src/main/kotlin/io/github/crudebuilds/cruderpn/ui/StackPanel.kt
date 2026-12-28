@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -45,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -52,6 +54,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,7 +73,6 @@ import io.github.crudebuilds.cruderpn.pen.inkOf
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Aim
 import io.github.crudebuilds.cruderpn.state.Dragged
-import io.github.crudebuilds.cruderpn.state.Held
 import io.github.crudebuilds.cruderpn.state.Landing
 import io.github.crudebuilds.cruderpn.state.Menu
 import kotlinx.coroutines.Job
@@ -81,7 +84,7 @@ import kotlinx.coroutines.launch
 fun StackPanel(
     now: State,
     redNegatives: Boolean,
-    held: Held?,
+    held: Key?,
     aim: Aim?,
     menu: Menu?,
     onAction: (Action) -> Unit,
@@ -115,11 +118,17 @@ fun StackPanel(
                 val at = aim?.at
                 if (level == field) return@itemsIndexed Field(now.entry, level, onAction, Modifier.animateItem())
                 Swipeable({ onAction(Action.Remove(Dragged.Level(level))) }, Modifier.animateItem()) {
+                    val mark = when {
+                        held != null -> Mark.TAKES_PART
+                        menu != null && level in menu.levels -> Mark.CHOSEN
+                        else -> Mark.NONE
+                    }
                     Level(
                         level,
                         item.value,
-                        colorOf(item.value, redNegatives),
-                        back(held != null && level <= (held.upTo ?: level), level),
+                        redNegatives,
+                        mark,
+                        besideField = field != null,
                         onAction,
                         on = at == Landing.On(level),
                         gapBelow = aim?.level?.takeIf { at == Landing.Gap(level) },
@@ -135,17 +144,32 @@ fun StackPanel(
 private const val REDNESS = .7f
 
 @Composable
-fun colorOf(value: Value, redNegatives: Boolean): Color {
-    val colors = MaterialTheme.colorScheme
+fun colorOf(value: Value, redNegatives: Boolean, others: Color = MaterialTheme.colorScheme.onSurface): Color {
     val red = redNegatives && remember(value) { value.isNegative }
-    return if (red) lerp(colors.onSurface, colors.error, REDNESS) else colors.onSurface
+    return if (red) lerp(others, MaterialTheme.colorScheme.error, REDNESS) else others
+}
+
+/** What makes a level stand out from the others. */
+private enum class Mark {
+    NONE,
+
+    /** In what a held key would do. */
+    TAKES_PART,
+
+    /** For the menu that is open. */
+    CHOSEN,
 }
 
 @Composable
-private fun back(takingPart: Boolean, level: Int): Color {
+private fun back(mark: Mark, level: Int): Color {
     val colors = MaterialTheme.colorScheme
-    val wait = if (takingPart) minOf(level, 8) * 40 else 0
-    val back by animateColorAsState(if (takingPart) colors.primaryContainer else colors.surface, tween(180, wait), label = "takes part")
+    val wait = if (mark == Mark.TAKES_PART) minOf(level, 8) * 40 else 0
+    val color = when (mark) {
+        Mark.NONE -> colors.surface
+        Mark.TAKES_PART -> colors.primaryContainer
+        Mark.CHOSEN -> colors.secondaryContainer
+    }
+    val back by animateColorAsState(color, tween(180, wait), label = "mark")
     return back
 }
 
@@ -255,15 +279,13 @@ private fun Removing(direction: SwipeToDismissBoxValue) {
     }
 }
 
-/** So much on the left belongs to the number of a level. */
-private val NUMBER_WIDTH = 56.dp
-
 @Composable
 private fun Level(
     level: Int,
     value: Value,
-    color: Color,
-    back: Color,
+    redNegatives: Boolean,
+    mark: Mark,
+    besideField: Boolean,
     onAction: (Action) -> Unit,
     on: Boolean,
     gapBelow: Int?,
@@ -275,30 +297,23 @@ private fun Level(
     val currentLevel by rememberUpdatedState(level)
     val currentOnAction by rememberUpdatedState(onAction)
     val pen = remember { PenOnItem { currentOnAction(Action.Remove(Dragged.Level(currentLevel))) } }
-    // The sum of one level would be nothing new.
-    val grip = if (level == 1) {
-        null
-    } else {
-        val hold = Hold(
-            stringResource(R.string.sum_to_here),
-            { onAction(Action.Hold(Held(Key.SUM, level))) },
-            { yes -> onAction(Action.LetGo(yes)) },
-        )
-        Grip(NUMBER_WIDTH, hold) { onAction(Action.SumTo(level)) }
-    }
+    val chosen = mark == Mark.CHOSEN
     Box(
         Modifier
             .fillMaxWidth()
-            .background(back)
+            .background(back(mark, level))
             .inkOf(pen, colors.error)
             .testTag("row$level")
+            .semantics { if (chosen) selected = true }
             .tapOrDrag(
                 Dragged.Level(level),
                 Format.plain(value),
                 pen = pen,
-                grip = grip,
-                onDoubleTap = { onAction(Action.EditInPlace(level)) },
-                onTap = { onAction(Action.Show(Menu.OfLevel(level))) },
+                onDoubleTap = {
+                    if (besideField) onAction(Action.ClearLine)
+                    onAction(Action.EditInPlace(level))
+                },
+                onTap = { onAction(if (besideField) Action.ClearLine else Action.Show(Menu.OfLevel(level))) },
             ),
     ) {
         Row(
@@ -314,8 +329,10 @@ private fun Level(
             Arrangement.spacedBy(16.dp),
             Alignment.CenterVertically,
         ) {
-            Text("$level", color = colors.onSurfaceVariant, fontSize = 14.sp)
+            val quiet = if (chosen) colors.onSecondaryContainer else colors.onSurfaceVariant
+            Text("$level", Modifier.testTag("number$level"), quiet, fontSize = 14.sp)
             val size = if (level == 1) 32.sp else 24.sp
+            val color = colorOf(value, redNegatives, if (chosen) colors.onSecondaryContainer else colors.onSurface)
             MathText(Write.tex(value), Format.show(value), size, color, Modifier.weight(1f).testTag("level$level"))
         }
         if (on) {
@@ -344,6 +361,8 @@ private fun Field(entry: Entry, level: Int, onAction: (Action) -> Unit, modifier
         modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
+            // A tap on its edge isn't one beside it.
+            .pointerInput(Unit) { detectTapGestures { } }
             .crossOut(pen)
             .inkOf(pen, colors.error)
             .testTag("field$level")

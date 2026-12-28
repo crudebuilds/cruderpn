@@ -24,10 +24,18 @@ class KeyLayoutTest {
         }
     }
 
+    @Spec("KEY-8")
+    @Test
+    fun `the groups of functions end alike, and leave no key out`() {
+        assertEquals(1, Board.FUNCTIONS.map { it.standard.takeLast(5) }.distinct().size)
+        val within = (listOf(Board.CLASSIC) + Board.FUNCTIONS).flatMap { it.standard }.toSet()
+        assertEquals(setOf(Key.LEFT, Key.RIGHT, Key.UNDO, Key.REDO, Key.DROP), PLACEABLE_KEYS.toSet() - within)
+    }
+
     /** Someone who arranged a board has a list of keys of this length on their phone. */
     @Spec("KEY-5")
     @Test
-    fun `boards keep their size`() = assertEquals(listOf(28, 27, 29), Board.entries.map { it.standard.size })
+    fun `boards keep their size`() = assertEquals(listOf(28, 27, 20, 20, 20), Board.entries.map { it.standard.size })
 
     @Spec("KEY-2")
     @Test

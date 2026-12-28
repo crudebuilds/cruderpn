@@ -8,7 +8,8 @@ import kotlinx.serialization.encoding.Encoder
 
 /**
  * A set of keys. [places] says how wide each place is, row by row, and [standard] which key is there at first.
- * The very first place always holds the key that switches to the functions and back, and is not listed.
+ * The key that switches to the functions and back is always at the top left, and is not listed: it is the first one of a main board, and
+ * beside the tabs above the functions.
  *
  * The number of places on a board must not change: a layout that someone arranged wouldn't fit any more.
  */
@@ -36,15 +37,33 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
             listOf(Key.SWAP, Key.ENTER, Key.SPACE),
         ).flatten(),
     ),
-    FUNCTIONS(
-        listOf(4, 5, 5, 5, 5, 5).map(::even),
+
+    // The groups of functions. Their last row is the same, so that it is found without looking.
+    SCIENCE(
+        List(4) { even(5) },
         listOf(
-            listOf(Key.SIMPLIFY, Key.EXPAND, Key.FACTOR, Key.SOLVE),
-            listOf(Key.DIFF, Key.INTEGRATE, Key.EQUATION, Key.X, Key.Y),
-            listOf(Key.SQUARE, Key.INV, Key.ROOT, Key.ABS, Key.MOD),
-            listOf(Key.PCT_ADD, Key.PCT_SUB, Key.PCT_CHANGE, Key.PCT_TOTAL, Key.ROUND2),
-            listOf(Key.WHOLE, Key.FRACTION, Key.MIN, Key.MAX, Key.PI),
-            listOf(Key.ROT, Key.OVER, Key.DUP, Key.EEX, Key.ENTER),
+            listOf(Key.SIN, Key.COS, Key.TAN, Key.PI, Key.ANGLE_UNIT),
+            listOf(Key.ASIN, Key.ACOS, Key.ATAN, Key.EULER, Key.SQUARE),
+            listOf(Key.LN, Key.EXP, Key.LOG, Key.TEN_POW, Key.INV),
+            LAST_ROW,
+        ).flatten(),
+    ),
+    ALGEBRA(
+        List(4) { even(5) },
+        listOf(
+            listOf(Key.SIMPLIFY, Key.EXPAND, Key.FACTOR, Key.SOLVE, Key.EQUATION),
+            listOf(Key.DIFF, Key.INTEGRATE, Key.X, Key.Y, Key.PAREN),
+            listOf(Key.SQUARE, Key.POW, Key.SQRT, Key.ROOT, Key.INV),
+            LAST_ROW,
+        ).flatten(),
+    ),
+    NUMBERS(
+        List(4) { even(5) },
+        listOf(
+            listOf(Key.PCT, Key.PCT_ADD, Key.PCT_SUB, Key.PCT_CHANGE, Key.PCT_TOTAL),
+            listOf(Key.ROUND2, Key.WHOLE, Key.FRACTION, Key.ABS, Key.MOD),
+            listOf(Key.MIN, Key.MAX, Key.SUM, Key.PRODUCT, Key.APPROX),
+            LAST_ROW,
         ).flatten(),
     ),
     ;
@@ -52,10 +71,13 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
     companion object {
         /** The boards that can be in front. */
         val MAIN = listOf(CLASSIC, MODERN)
+        val FUNCTIONS = listOf(SCIENCE, ALGEBRA, NUMBERS)
     }
 }
 
 private fun even(places: Int) = List(places) { 1f }
+
+private val LAST_ROW = listOf(Key.ROT, Key.OVER, Key.DUP, Key.EEX, Key.ENTER)
 
 /** The keys below the paper. */
 val PAPER_KEYS = listOf(Key.CLEAR, Key.BACK, Key.APPROX, Key.ENTER, Key.EQUALS)

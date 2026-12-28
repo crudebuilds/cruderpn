@@ -5,8 +5,11 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import io.github.crudebuilds.cruderpn.UiTest
 import io.github.crudebuilds.cruderpn.core.Key
@@ -37,11 +40,13 @@ class KeysTest : UiTest() {
         assertEquals("7/12 | 3√2", stack())
         tap(Key.D1, Key.D0, Key.D0, Key.ENTER, Key.D1, Key.D9)
         tapTag("functions")
+        tapTag("group NUMBERS")
         tap(Key.PCT_ADD)
         assertEquals("7/12 | 3√2 | 119", stack())
         key(Key.D7).assertIsDisplayed()
         tap(Key.PAREN, Key.X, Key.ADD, Key.D1, Key.PAREN, Key.ENTER, Key.D2, Key.POW)
         tapTag("functions")
+        tapTag("group ALGEBRA")
         tap(Key.EXPAND)
         assertEquals("7/12 | 3√2 | 119 | x^2+2x+1", stack())
         tap(Key.D4, Key.D2)
@@ -88,6 +93,36 @@ class KeysTest : UiTest() {
         assertEquals("4", stack())
     }
 
+    @Spec("KEY-8", "CALC-11", "CALC-12")
+    @Test
+    fun functionsAreInGroups() {
+        type(Key.D3, Key.D0)
+        tapTag("functions")
+        draw("science")
+        ui.onNodeWithTag("group SCIENCE").assertIsSelected()
+        tap(Key.SIN)
+        assertEquals("1/2", stack())
+        type(Key.D1, Key.D0)
+        tapTag("functions")
+        tapNamed("Angles in degrees")
+        ui.onNodeWithContentDescription("Angles in radians").assertIsDisplayed()
+        draw("radians")
+        tapNamed("Angles in radians")
+        tap(Key.SIN)
+        assertEquals("1/2 | 0.173648177667", stack())
+        tap(Key.APPROX)
+        assertEquals("1/2 | sin(10°)", stack())
+        for (group in Board.FUNCTIONS) {
+            tapTag("functions")
+            tapTag("group $group")
+            draw("group$group")
+            tapTag("functions")
+        }
+        // Whatever was used last is in front again.
+        tapTag("functions")
+        ui.onNodeWithTag("group NUMBERS").assertIsSelected()
+    }
+
     @Spec("KEY-2", "KEY-3")
     @Test
     fun keysCanBeRearranged() {
@@ -107,8 +142,9 @@ class KeysTest : UiTest() {
         tapTag("place ENTER")
         assertEquals(Board.CLASSIC.standard.indexOf(Key.ENTER), at(Board.CLASSIC, Key.SWAP))
         tapTag("functions")
+        tapTag("group ALGEBRA")
         drop(Dragged.OfKey(Key.UNDO), box("place FACTOR").center)
-        assertEquals(2, at(Board.FUNCTIONS, Key.UNDO))
+        assertEquals(2, at(Board.ALGEBRA, Key.UNDO))
         checkSaved()
         assertEquals("", line())
         assertEquals("", stack())
@@ -121,7 +157,7 @@ class KeysTest : UiTest() {
         tapText("Reset")
         // Only the board in front is set back.
         assertEquals(Board.CLASSIC.standard, state.settings.layout[Board.CLASSIC])
-        assertEquals(2, at(Board.FUNCTIONS, Key.UNDO))
+        assertEquals(2, at(Board.ALGEBRA, Key.UNDO))
         tapTag("functions")
         tapText("Reset")
         assertEquals(KeyLayout(), state.settings.layout)

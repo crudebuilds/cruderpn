@@ -56,6 +56,7 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
         Key.PCT -> type("/100")
         Key.EQUATION -> type("=")
         Key.PI -> type("π")
+        Key.EULER -> type("e")
         Key.SQRT -> type("√()", back = 1)
         Key.INV -> type("1/()", back = 1)
         else -> null
@@ -140,7 +141,7 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
         }
 
         private fun separates(left: Char, gap: String, right: Char): Boolean {
-            val ends = left.isLetterOrDigit() || left in ")."
+            val ends = left.isLetterOrDigit() || left in ").°"
             // 5 -3 is a sum, but a minus at the start of a line or a table cell is a sign.
             val starts = right.isLetterOrDigit() || right in "(√." || (right == '-' && gap.any { it in "\n\t" })
             return ends && starts
