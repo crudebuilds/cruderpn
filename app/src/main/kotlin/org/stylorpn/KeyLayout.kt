@@ -17,7 +17,7 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
             Key.D4, Key.D5, Key.D6, Key.MUL, Key.PCT,
             Key.D1, Key.D2, Key.D3, Key.SUB, Key.NEG,
             Key.D0, Key.DOT, Key.APPROX, Key.ADD, Key.EQUALS,
-            Key.SWAP, Key.ENTER, Key.PI,
+            Key.SWAP, Key.ENTER, Key.SPACE,
         ),
     ),
 
@@ -30,7 +30,7 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
             Key.SWAP, Key.D7, Key.D8, Key.D9, Key.DIV,
             Key.APPROX, Key.D4, Key.D5, Key.D6, Key.MUL,
             Key.PCT, Key.D1, Key.D2, Key.D3, Key.SUB,
-            Key.EQUALS, Key.D0, Key.DOT, Key.PI, Key.ADD,
+            Key.EQUALS, Key.D0, Key.DOT, Key.SPACE, Key.ADD,
         ),
     ),
     FUNCTIONS(
@@ -40,7 +40,7 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
             Key.DIFF, Key.INTEGRATE, Key.EQUATION, Key.Y, Key.EEX,
             Key.SQUARE, Key.INV, Key.ROOT, Key.ABS, Key.MOD,
             Key.PCT_ADD, Key.PCT_SUB, Key.PCT_CHANGE, Key.PCT_TOTAL, Key.ROUND2,
-            Key.WHOLE, Key.FRACTION, Key.MIN, Key.MAX, Key.BACK,
+            Key.WHOLE, Key.FRACTION, Key.MIN, Key.MAX, Key.PI,
             Key.ROT, Key.OVER, Key.DUP, Key.CLEAR, Key.ENTER,
         ),
     ),
@@ -49,7 +49,7 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
 private fun even(places: Int) = List(places) { 1f }
 
 /** Which board is in front, and which key is in which place on each of them. A board never has the same key twice. */
-data class KeyLayout(val main: Board = Board.MODERN, private val keys: Map<Board, List<Key>> = Board.entries.associateWith { it.standard }) {
+data class KeyLayout(val main: Board = Board.CLASSIC, private val keys: Map<Board, List<Key>> = Board.entries.associateWith { it.standard }) {
     operator fun get(board: Board): List<Key> = keys.getValue(board)
 
     /** Puts a key in a place. If it was elsewhere on the board, the two swap. */
@@ -62,21 +62,30 @@ data class KeyLayout(val main: Board = Board.MODERN, private val keys: Map<Board
 
     private fun with(board: Board, new: List<Key>) = copy(keys = keys + (board to new))
 
-    /** The front board's name, then the keys of every board. */
-    fun encode() = (listOf(main.name) + keys.map { (board, k) -> "$board=${k.joinToString(",")}" }).joinToString(";")
+    /** The front board's name, then the keys of the boards that were arranged. The others follow the standard, even when an update changes it. */
+    fun encode() = (listOf(main.name) + keys.filter { (board, k) -> k != board.standard }.map { (board, k) -> "$board=${k.joinToString(",")}" }).joinToString(";")
 
     companion object {
         /** A board that doesn't fit, for example after an update, goes back to the standard one. */
         fun decode(saved: String?): KeyLayout {
             val parts = saved?.split(';').orEmpty()
             return KeyLayout(
-                listOf(Board.MODERN, Board.CLASSIC).find { it.name == parts.firstOrNull() } ?: Board.MODERN,
+                listOf(Board.MODERN, Board.CLASSIC).find { it.name == parts.firstOrNull() } ?: Board.CLASSIC,
                 Board.entries.associateWith { board ->
                     val names = parts.find { it.startsWith("$board=") }?.substringAfter('=')?.split(',').orEmpty()
                     val found = names.mapNotNull { n -> KEYS.keys.find { it.name == n } }.distinct()
                     if (found.size == board.standard.size && found.size == names.size) found else board.standard
                 },
             )
+        }
+
+        /** Until version 0.3.1 every board was saved, arranged or not, and so was the one in front, chosen or not. */
+        fun decodeOld(saved: String?): KeyLayout {
+            val old = decode(saved)
+            return KeyLayout(keys = Board.entries.associateWith { board ->
+                val standardThen = board.standard.map { when (it) { Key.SPACE -> Key.PI; Key.PI -> Key.BACK; else -> it } }
+                old[board].takeIf { it != standardThen } ?: board.standard
+            })
         }
     }
 }
@@ -107,7 +116,7 @@ val KEYS: Map<Key, Look> = ((0..9).map(::digit) + listOf(
     sign(Key.ADD, R.string.key_plus, "+"), sign(Key.SUB, R.string.key_minus, "−"), sign(Key.MUL, R.string.key_times, "×"), sign(Key.DIV, R.string.key_divide, "÷"),
     sign(Key.EQUALS, R.string.key_evaluate, "="),
     Key.ENTER to Look(Face.Word(R.string.enter), tone = Tone.ENTER),
-    icon(Key.BACK, R.string.key_delete, R.drawable.ic_backspace), sign(Key.NEG, R.string.key_change_sign, "+/−", Tone.FUNCTION), maths(Key.APPROX, R.string.key_exact, "\\frac{1}{2}\\,.5"),
+    word(Key.SPACE, R.string.space), icon(Key.BACK, R.string.key_delete, R.drawable.ic_backspace), sign(Key.NEG, R.string.key_change_sign, "+/−", Tone.FUNCTION), maths(Key.APPROX, R.string.key_exact, "\\frac{1}{2}\\,.5"),
     maths(Key.PAREN, R.string.key_brackets, "(\\;)"), maths(Key.EEX, R.string.key_exponent, "10^{n}"),
     maths(Key.X, R.string.key_x, "x"), maths(Key.Y, R.string.key_y, "y"), maths(Key.PI, R.string.key_pi, "\\pi"),
     maths(Key.POW, R.string.key_power, "x^{y}"), maths(Key.SQUARE, R.string.key_square, "x^{2}"), maths(Key.SQRT, R.string.key_square_root, "\\sqrt{x}"), maths(Key.ROOT, R.string.key_root, "\\sqrt[y]{x}"),

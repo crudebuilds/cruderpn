@@ -27,7 +27,8 @@ object Format {
         else -> v.r.toDecimal(25).let { d -> if (Rational.of(d) == v.r && d.toPlainString().length <= 26) d.toPlainString() else number(d) }
     }
 
-    fun pretty(t: String) = t.replace('*', '×').replace("-", "−")
+    /** The line as it is shown. It keeps its length, so that the cursor fits. */
+    fun pretty(t: String) = t.replace('*', '×').replace('-', '−').replace(' ', '\u2003')
 
     fun number(v: BigDecimal): String {
         if (v.signum() == 0) return "0"

@@ -250,7 +250,7 @@ class AppTest {
     }
 
     @Spec("KEY-4") @Test fun hardwareKeyboard() {
-        for (k in listOf(KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_3, KeyEvent.KEYCODE_PLUS))
+        for (k in listOf(KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_3, KeyEvent.KEYCODE_PLUS))
             for (a in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) ui.runOnUiThread { ui.activity.dispatchKeyEvent(KeyEvent(a, k)) }
         settle(); assertEquals("15", stack())
     }
@@ -279,13 +279,13 @@ class AppTest {
         ui.onNodeWithContentDescription("Settings").performClick(); ui.waitForIdle()
         ui.onNodeWithText("Arrange the keys").performClick(); ui.waitForIdle(); draw("arrange")
         val at = { board: Board, k: Key -> m.settings.layout[board].indexOf(k) }
-        val seven = at(Board.MODERN, Key.D7); val pi = at(Board.MODERN, Key.PI)
+        val seven = at(Board.CLASSIC, Key.D7); val pi = at(Board.CLASSIC, Key.SPACE)
         // On the page two keys swap. A key from the spare ones takes the other's place.
-        drop(Dragged.OfKey(Key.D7), box("place PI").center); assertEquals(pi to seven, at(Board.MODERN, Key.D7) to at(Board.MODERN, Key.PI))
-        drop(Dragged.OfKey(Key.SQUARE), box("place PI").center); assertEquals(seven to -1, at(Board.MODERN, Key.SQUARE) to at(Board.MODERN, Key.PI))
+        drop(Dragged.OfKey(Key.D7), box("place SPACE").center); assertEquals(pi to seven, at(Board.CLASSIC, Key.D7) to at(Board.CLASSIC, Key.SPACE))
+        drop(Dragged.OfKey(Key.SQUARE), box("place SPACE").center); assertEquals(seven to -1, at(Board.CLASSIC, Key.SQUARE) to at(Board.CLASSIC, Key.SPACE))
         // The same by tapping.
         ui.onNodeWithTag("place SWAP").performClick(); ui.onNodeWithTag("place ENTER").performClick(); ui.waitForIdle()
-        assertEquals(Board.MODERN.standard.indexOf(Key.ENTER), at(Board.MODERN, Key.SWAP))
+        assertEquals(Board.CLASSIC.standard.indexOf(Key.ENTER), at(Board.CLASSIC, Key.SWAP))
         functions(); drop(Dragged.OfKey(Key.UNDO), box("place FACTOR").center); assertEquals(2, at(Board.FUNCTIONS, Key.UNDO))
         val changed = m.settings.layout
         assertEquals(changed, Settings.load(ui.activity.getSharedPreferences("calculator", 0)).layout); assertEquals("", line()); assertEquals("", stack())
@@ -293,24 +293,41 @@ class AppTest {
         tap(Key.D7, Key.SQUARE); assertEquals("49", stack())
         ui.runOnUiThread { m.arranging = true }; ui.waitForIdle(); ui.onNodeWithText("Reset").performClick(); ui.waitForIdle()
         // Only the board in front is set back.
-        assertEquals(Board.MODERN.standard, m.settings.layout[Board.MODERN]); assertEquals(2, at(Board.FUNCTIONS, Key.UNDO))
+        assertEquals(Board.CLASSIC.standard, m.settings.layout[Board.CLASSIC]); assertEquals(2, at(Board.FUNCTIONS, Key.UNDO))
         functions(); ui.onNodeWithText("Reset").performClick(); ui.waitForIdle(); assertEquals(KeyLayout(), m.settings.layout)
     }
 
-    @Spec("KEY-1") @Test fun classicLayout() {
-        ui.onNodeWithContentDescription("Settings").performClick(); ui.waitForIdle()
-        ui.onNodeWithTag("choose CLASSIC").performClick(); ui.runOnUiThread { m.settingsOpen = false }; ui.waitForIdle()
-        assertEquals(Board.CLASSIC, KeyLayout.decode(m.settings.layout.encode()).main)
-        // Enter is wide, on the left, above the 7.
+    @Spec("KEY-1") @Test fun twoLayouts() {
+        // At first Enter is wide, on the left, above the 7.
         val enter = box("key ENTER"); assertTrue(enter.width > 1.9 * box("key D7").width && enter.bottom < box("key D7").top && enter.left < box("key D7").left)
         example(); shoot("classic")
+        ui.onNodeWithContentDescription("Settings").performClick(); ui.waitForIdle()
+        ui.onNodeWithTag("choose MODERN").performClick(); ui.runOnUiThread { m.settingsOpen = false }; ui.waitForIdle()
+        assertTrue(box("key ENTER").top > box("key D0").bottom); shoot("modern")
+        assertEquals(Board.MODERN, Settings.load(ui.activity.getSharedPreferences("calculator", 0)).layout.main)
+    }
+
+    @Spec("CALC-7") @Test fun space() {
+        tap(Key.D1, Key.SPACE, Key.D3); assertEquals("1 3", line()); draw("space"); tap(Key.ADD); assertEquals("4", stack())
+    }
+
+    @Spec("KEY-5", "GEN-5") @Test fun layoutsSurviveAnUpdate() {
+        // What version 0.3.1 saved, as soon as any setting was changed.
+        val then = "MODERN;MODERN=X,PAREN,POW,SQRT,D7,D8,D9,DIV,BACK,D4,D5,D6,MUL,PCT,D1,D2,D3,SUB,NEG,D0,DOT,APPROX,ADD,EQUALS,SWAP,ENTER,PI;" +
+            "CLASSIC=X,PAREN,POW,SQRT,ENTER,NEG,EEX,BACK,SWAP,D7,D8,D9,DIV,APPROX,D4,D5,D6,MUL,PCT,D1,D2,D3,SUB,EQUALS,D0,DOT,PI,ADD;" +
+            "FUNCTIONS=SIMPLIFY,EXPAND,FACTOR,SOLVE,DIFF,INTEGRATE,EQUATION,Y,EEX,SQUARE,INV,ROOT,ABS,MOD,PCT_ADD,PCT_SUB,PCT_CHANGE,PCT_TOTAL,ROUND2,WHOLE,FRACTION,MIN,MAX,BACK,ROT,OVER,DUP,CLEAR,ENTER"
+        assertEquals(KeyLayout(), KeyLayout.decodeOld(then))
+        val arranged = KeyLayout.decodeOld(then.replace("DUP,CLEAR", "CLEAR,DUP"))
+        assertEquals(listOf(Key.ROT, Key.OVER, Key.CLEAR, Key.DUP, Key.ENTER), arranged[Board.FUNCTIONS].takeLast(5)); assertEquals(Board.CLASSIC.standard, arranged[Board.CLASSIC])
+        assertEquals(arranged, KeyLayout.decode(arranged.encode()))
     }
 
     @Spec("KEY-1", "GEN-5") @Test fun everyKeyHasAPlaceAndDamagedLayoutsAreIgnored() {
         for (p in Board.entries) { assertEquals(p.places.sumOf { it.size }, p.standard.size); assertTrue(KEYS.keys.containsAll(p.standard)) }
         // CANCEL is for the Escape key and the pen.
         assertEquals(setOf(Key.CANCEL), Key.entries.toSet() - KEYS.keys)
-        for (s in listOf(null, "", "X,Y;Z", "NEW;MODERN=X", KeyLayout().encode().replace("D7", "D8"), KeyLayout().encode().replace("D7", "NEW"))) assertEquals(KeyLayout(), KeyLayout.decode(s))
+        val arranged = KeyLayout().put(Board.CLASSIC, Key.SQUARE, 0).encode()
+        for (s in listOf(null, "", "X,Y;Z", "NEW;MODERN=X", arranged.replace("D7", "D8"), arranged.replace("D7", "NEW"))) assertEquals(KeyLayout(), KeyLayout.decode(s))
     }
 
     // --- Principles ---
@@ -356,6 +373,8 @@ class AppTest {
         }
     }
 
+    private fun modern() = ui.runOnUiThread { m.change(m.settings.copy(layout = KeyLayout(Board.MODERN))) }
+
     private fun example() {
         type(Key.D1, Key.ENTER, Key.D3, Key.DIV, Key.PAREN, Key.X, Key.ADD, Key.D1, Key.PAREN, Key.ENTER, Key.D2, Key.ROOT, Key.D2, Key.D7, Key.INV, Key.D1, Key.D9, Key.DOT, Key.D9, Key.D9, Key.ENTER); ui.runOnUiThread { m.act { store(it, 'A') } }; type(Key.D8, Key.SQRT)
         ui.runOnUiThread { m.act { paste(it, "(1+√5)/2") } }; settle(); type(Key.D4, Key.D2)
@@ -366,8 +385,8 @@ class AppTest {
     @Spec("SHOW-2") @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi", sdk = [36]) fun night() { example(); shoot("night") }
     @Spec("SHOW-2") @Test @Config(qualifiers = "w411dp-h891dp-xhdpi", sdk = [30]) fun ownColours() { example(); shoot("own"); drop(Dragged.Level(1), level(3, .3f)) { shoot("drag") } }
     @Spec("SHOW-2") @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi", sdk = [30]) fun ownColoursAtNight() { example(); shoot("ownnight") }
-    @Spec("SHOW-3") @Test @Config(qualifiers = "w320dp-h568dp-xhdpi", sdk = [36]) fun smallPhone() { example(); shoot("small") }
-    @Spec("SHOW-3") @Test @Config(qualifiers = "w891dp-h411dp-land-xhdpi", sdk = [36]) fun landscape() { example(); shoot("landscape") }
+    @Spec("SHOW-3") @Test @Config(qualifiers = "w320dp-h568dp-xhdpi", sdk = [36]) fun smallPhone() { example(); shoot("small"); modern(); shoot("smallmodern") }
+    @Spec("SHOW-3") @Test @Config(qualifiers = "w891dp-h411dp-land-xhdpi", sdk = [36]) fun landscape() { example(); shoot("landscape"); modern(); shoot("landscapemodern") }
     @Spec("SHOW-3") @Test @Config(qualifiers = "w800dp-h1280dp-xhdpi", sdk = [36]) fun tablet() { example(); shoot("tablet") }
     @Spec("SHOW-3") @Test @Config(qualifiers = "w411dp-h891dp-xhdpi", sdk = [36]) fun empty() { shoot("empty") }
 }

@@ -41,16 +41,17 @@ enum class Theme(@param:StringRes val text: Int) { SYSTEM(R.string.theme_system)
 
 data class Settings(val theme: Theme = Theme.SYSTEM, val phoneColours: Boolean = true, val fingerWrites: Boolean = true, val vibrate: Boolean = true, val layout: KeyLayout = KeyLayout()) {
     fun save(prefs: SharedPreferences) = prefs.edit {
-        putString(THEME, theme.name); putBoolean(COLOURS, phoneColours); putBoolean(FINGER, fingerWrites); putBoolean(VIBRATE, vibrate); putString(LAYOUT, layout.encode())
+        putString(THEME, theme.name); putBoolean(COLOURS, phoneColours); putBoolean(FINGER, fingerWrites); putBoolean(VIBRATE, vibrate); putString(KEYS_ARRANGED, layout.encode())
     }
 
     companion object {
-        private const val THEME = "theme"; private const val COLOURS = "phoneColours"; private const val FINGER = "fingerWrites"; private const val VIBRATE = "vibrate"; private const val LAYOUT = "layout"
+        private const val THEME = "theme"; private const val COLOURS = "phoneColours"; private const val FINGER = "fingerWrites"; private const val VIBRATE = "vibrate"; private const val KEYS_ARRANGED = "keys"; private const val OLD_LAYOUT = "layout"
 
         fun load(prefs: SharedPreferences) = Settings().let { d ->
             Settings(
                 Theme.entries.find { it.name == prefs.getString(THEME, null) } ?: d.theme,
-                prefs.getBoolean(COLOURS, d.phoneColours), prefs.getBoolean(FINGER, d.fingerWrites), prefs.getBoolean(VIBRATE, d.vibrate), KeyLayout.decode(prefs.getString(LAYOUT, null)),
+                prefs.getBoolean(COLOURS, d.phoneColours), prefs.getBoolean(FINGER, d.fingerWrites), prefs.getBoolean(VIBRATE, d.vibrate), 
+                prefs.getString(KEYS_ARRANGED, null)?.let(KeyLayout::decode) ?: KeyLayout.decodeOld(prefs.getString(OLD_LAYOUT, null)),
             )
         }
     }
@@ -73,7 +74,7 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> Unit, onArrange: 
             Toggle(R.string.vibrate, null, settings.vibrate) { onChange(settings.copy(vibrate = it)) }
 
             Heading(R.string.key_layout)
-            Choice(listOf(Board.MODERN to R.string.layout_modern, Board.CLASSIC to R.string.layout_classic), settings.layout.main) { onChange(settings.copy(layout = settings.layout.copy(main = it))) }
+            Choice(listOf(Board.CLASSIC to R.string.layout_classic, Board.MODERN to R.string.layout_modern), settings.layout.main) { onChange(settings.copy(layout = settings.layout.copy(main = it))) }
             Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onArrange).padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text(stringResource(R.string.arrange), style = MaterialTheme.typography.bodyLarge)
                 Text(stringResource(R.string.arrange_summary), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)

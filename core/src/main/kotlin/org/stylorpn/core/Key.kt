@@ -4,7 +4,7 @@ package org.stylorpn.core
 enum class Key(val usesStack: Boolean = true) {
     D0(false), D1(false), D2(false), D3(false), D4(false), D5(false), D6(false), D7(false), D8(false), D9(false),
     DOT(false), EEX(false), X(false), Y(false), PI(false), PAREN(false),
-    ENTER(false), BACK(false), CANCEL(false), LEFT(false), RIGHT(false), UNDO(false), REDO(false), CLEAR(false),
+    ENTER(false), SPACE(false), BACK(false), CANCEL(false), LEFT(false), RIGHT(false), UNDO(false), REDO(false), CLEAR(false),
     ADD, SUB, MUL, DIV, POW, ROOT, SQRT, SQUARE, INV, NEG, EQUALS, APPROX,
     DUP, OVER, ROT, SWAP, DROP,
     PCT, PCT_ADD, PCT_SUB, PCT_CHANGE, PCT_TOTAL, ROUND2, ABS, WHOLE, FRACTION, MOD, MIN, MAX,

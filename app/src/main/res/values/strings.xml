@@ -72,6 +72,7 @@
     <string name="key_x">x</string>
     <string name="key_y">y</string>
     <string name="key_pi">Pi</string>
+    <string name="space">Space</string>
     <string name="key_point">Point</string>
     <string name="key_brackets">Brackets</string>
     <string name="key_plus">Plus</string>

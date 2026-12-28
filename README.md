@@ -9,7 +9,8 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places
 - Three memories, undo and redo for up to 100 steps, hardware keyboard, screen reader labels
 - Light, dark or as the phone is set, in the phone's own colours from Android 12 on; phones, tablets and landscape
-- Two key layouts, Modern and Classic RPN (a wide Enter on the left above the digits), and both can be changed: drag any key to any place, or swap in others
+- Several numbers on one line, with Space between them: 1 Space 3 + is 4
+- Two key layouts, Classic RPN (a wide Enter on the left above the digits) and Modern (Enter at the bottom), and both can be changed: drag any key to any place, or swap in others
 - Settings for the theme, the layout, writing with a finger, and vibration
 - No permissions, no ads, and no internet access: handwriting is read on the phone and never leaves it
 

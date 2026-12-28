@@ -114,6 +114,23 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 
 - **CALC-6** Text from elsewhere can be pasted, with a decimal comma too.
 
+- **CALC-7** Space separates numbers on the line, so that several can be typed in one go. The next key that isn't for typing puts them all on the stack. Space does nothing on an empty line, after another space, or between brackets.
+
+| Keys | Stack |
+|---|---|
+| `1 SPACE 3 +` | `4` |
+| `1 SPACE 3 ENTER` | `1 ; 3` |
+| `12 SPACE 30 SPACE 2 × +` | `72` |
+| `1 SPACE 3 ÷ 1 SPACE 4 ÷ +` | `7/12` |
+| `5 SPACE 3 +/− +` | `2` |
+| `9 SPACE 16 √ +` | `13` |
+| `() 1 + 2 () SPACE 4 ×` | `12` |
+| `2 SPACE π` | `2 ; π` |
+| `SPACE 5 SPACE SPACE ENTER` | `5` |
+| `1 SPACE 3 ⌫ ⌫ 2 ENTER` | `12` |
+| `() 1 SPACE + 2 ENTER` | `1+2` |
+| `1 SPACE 3 + UNDO ENTER` | `1 ; 3` |
+
 ## 3. Algebra
 
 - **ALG-1** Symja does what plain arithmetic can't: roots together, letters, equations, factors, derivatives and integrals.
@@ -188,9 +205,10 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 7. Keys
 
-- **KEY-1** There are two layouts. *Modern* has Enter at the bottom. *Classic RPN* has a wide Enter on the left above the digits, with the signs down the right.
+- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space.
 - **KEY-2** Every key on both layouts and on the function page can be moved or replaced, by dragging or by tapping. Each of the three can be set back on its own.
 - **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away.
+- **KEY-5** An update may change a layout that was never arranged, but not one that was.
 - **KEY-4** A hardware keyboard works too.
 
 ## 8. Settings

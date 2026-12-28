@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
             KeyEvent.KEYCODE_DPAD_LEFT -> Key.LEFT; KeyEvent.KEYCODE_DPAD_RIGHT -> Key.RIGHT
             else -> when (val c = event.unicodeChar.toChar()) {
                 in '0'..'9' -> Key.digit(c - '0')
-                '.', ',' -> Key.DOT; '+' -> Key.ADD; '-' -> Key.SUB; '*' -> Key.MUL; '/' -> Key.DIV; '^' -> Key.POW; '%' -> Key.PCT; '=' -> Key.EQUALS
+                ' ' -> Key.SPACE; '.', ',' -> Key.DOT; '+' -> Key.ADD; '-' -> Key.SUB; '*' -> Key.MUL; '/' -> Key.DIV; '^' -> Key.POW; '%' -> Key.PCT; '=' -> Key.EQUALS
                 '(', ')' -> Key.PAREN; 'e', 'E' -> Key.EEX; 'x' -> Key.X; 'y' -> Key.Y; 'p' -> Key.PI; 'r' -> Key.SQRT; 's' -> Key.SWAP; 'u' -> Key.UNDO
                 else -> null
             }

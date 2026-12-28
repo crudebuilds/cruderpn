@@ -1,6 +1,6 @@
 package org.stylorpn.core
 
-/** What is being typed. [origin] is the value that was opened for editing, if any. */
+/** What is being typed: one value, or several with spaces between them. [origin] is the value that was opened for editing, if any. */
 data class Entry(val text: String = "", val cursor: Int = text.length, val origin: Value? = null) {
     private val before get() = text.take(cursor)
     private val digitsBefore get() = before.takeLastWhile(::inNumber)
@@ -11,6 +11,7 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
     fun press(k: Key): Entry? {
         k.digit?.let { return type("$it") }
         return when (k) {
+            Key.SPACE -> if (inBrackets || text.getOrElse(cursor - 1) { ' ' } == ' ' || text.getOrNull(cursor) == ' ') this else type(" ")
             Key.DOT -> if ('.' in number || 'E' in number) this else type(".")
             Key.EEX -> if ('E' in number) this else type(if (digitsBefore.any(Char::isDigit)) "E" else "1E")
             Key.X -> type("x")
@@ -55,9 +56,12 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
         else copy(text = text.take(start) + "-" + text.drop(start), cursor = cursor + 1)
     }
 
-    /** The value that was typed, or null if there is nothing yet. Open brackets are closed, and an exponent without its number is left out. */
-    fun value(): Value? {
-        val t = text.trimEnd('E').removeSuffix("E-").let { it + ")".repeat(maxOf(0, it.count { c -> c == '(' } - it.count { c -> c == ')' })) }
+    /** What was typed, in order. */
+    fun values(): List<Value> = text.split(' ').mapNotNull(::value)
+
+    /** One value, or null if there is nothing yet. Open brackets are closed, and an exponent without its number is left out. */
+    private fun value(typed: String): Value? {
+        val t = typed.trimEnd('E').removeSuffix("E-").let { it + ")".repeat(maxOf(0, it.count { c -> c == '(' } - it.count { c -> c == ')' })) }
         if (t.replace("()", "").isEmpty()) return null
         val e = Expr.parse(t)
         if (e.parts.any { p -> p.any { it is Expr.Eq } }) throw CalcError(Problem.UNREADABLE)

@@ -90,7 +90,7 @@ class Calculator(private val algebra: Algebra? = null) {
         fun press(k: Key) { entry = entry.press(k) ?: return act(k) }
 
         /** Moves what was typed onto the stack. */
-        fun enter() { val v = entry.value(); entry = Entry(); if (v != null) stack += v }
+        fun enter() { stack += entry.values(); entry = Entry() }
 
         fun put(v: Value, level: Int) = stack.add(stack.size - (level - 1).coerceIn(0, stack.size), v)
 
