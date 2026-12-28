@@ -6,7 +6,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -155,25 +154,24 @@ class SmokeTest {
         see("1/16")
     }
 
-    private fun scrollTo(words: String): UiObject2 {
-        repeat(12) {
-            device.wait(Until.findObject(By.text(words)), PATIENCE / 12)?.let { return it }
-            // Slowly, because a fling could go past it.
-            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 3, 100)
-        }
-        throw AssertionError("$words isn't there, but " + device.findObjects(By.text(Pattern.compile(".+"))).map { it.text })
-    }
-
-    /** Shares the stack with [Receiver], through Android's own page. That one can open at half its height, with [Receiver] further down. */
+    /**
+     * Shares the stack with [Receiver], through Android's own page. That one can open at half its height, with [Receiver] further down,
+     * and a tap is lost if its list is just being refreshed.
+     */
     private fun share(button: String): Receiver.Received {
         val start = device.wait(Until.findObject(By.text(button)), PATIENCE)
         assertNotNull("$button isn't there", start)
         start.click()
-        scrollTo("Smoke receiver").click()
-        val got = Receiver.received.poll(PATIENCE, TimeUnit.MILLISECONDS)
-        assertNotNull("Nothing came", got)
-        return got!!
+        repeat(12) {
+            val target = device.wait(Until.findObject(By.text("Smoke receiver")), PATIENCE / 12)
+            if (target != null) target.click() else scrollDown()
+            Receiver.received.poll(PATIENCE / 12, TimeUnit.MILLISECONDS)?.let { return it }
+        }
+        throw AssertionError("Nothing came. There is " + device.findObjects(By.text(Pattern.compile(".+"))).map { it.text })
     }
+
+    /** Slowly, because a fling could go too far. */
+    private fun scrollDown() = with(device) { swipe(displayWidth / 2, displayHeight * 3 / 4, displayWidth / 2, displayHeight / 3, 100) }
 
     @Test
     fun workGoesOnFromWhatWasShared() {
