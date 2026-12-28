@@ -1,0 +1,81 @@
+# Architecture
+
+How Stylo RPN is built, and why. What it does is in [SPEC.md](../SPEC.md).
+
+## The parts
+
+| Module | What it is | Tests |
+|---|---|---|
+| `core` | The calculator in plain Kotlin. It knows nothing of Android | Fast unit tests, and the tables in SPEC.md |
+| `app` | The state, the pen and the screens | Unit tests, and interface tests on a simulated phone |
+| `smoke` | Uses the finished, minified app from outside | On an emulator or a phone |
+
+Packages only know those further down this list. `ArchitectureTest` fails otherwise.
+
+| Package | Knows | Holds |
+|---|---|---|
+| `org.stylorpn` | everything | `MainActivity`, `StyloApp`, the hardware keyboard |
+| `….ui` | `state`, `pen`, `core` | Everything that is drawn. The only place with words, colours and icons |
+| `….pen` | `core` | Which touches are writing, and when ink gets read |
+| `….state` | `core` | `AppState`, `CalcModel`, saving. No Compose |
+| `….core` | `core.maths`, `core.pen` | `Calculator`, `Session`, `Key`: the stack, the line, undo |
+| `….core.pen` | `core.maths` | Handwriting recognition and gestures |
+| `….core.maths` | nothing | Numbers, expressions, parsing, writing, Symja |
+
+## State
+
+There is one state, and one place where it changes. It follows Android's guide to app architecture: state flows down, events flow up.
+
+```
+          Action                       Step
+ screens ────────► CalcModel.on ────────────► Calculator (core, pure functions)
+    ▲                  │  ▲                        │
+    │     AppState     │  └────────────────────────┘
+    └──────────────────┤          new Session
+                       ├────────► Storage          one JSON file, after every change
+                       └────────► SavedStateHandle page and function board
+```
+
+- **`AppState`** is immutable and holds everything the screen shows. Screens get it as a parameter and send an `Action`. They never see the model; `ArchitectureTest` checks that too.
+- **`CalcModel`** is the ViewModel. It survives a turn of the phone. `on(action)` has a branch for every action, so a new one that isn't handled doesn't compile.
+- **`Calculator`** turns a `Session` into a new one and changes nothing. A key that can't work gives the same session back with an error, so no value can get lost halfway.
+- **`StepRunner`** carries steps out in order. Most are done at once on the main thread. If one needs Symja, it and all that follow wait their turn in the background.
+- **`Storage`** writes the whole of `Saved` with Jetpack DataStore, which replaces the file in one go. The state is never half written.
+
+What lives where:
+
+| State | Where | How long |
+|---|---|---|
+| Stack, line, cursor, memories, undo steps, settings, paper | `Saved`, in the file | Until the app is removed |
+| Page, function board | `SavedStateHandle` | Until the person closes the app |
+| Message, picked key, "working" | `AppState` only | While the app runs |
+| Ink that isn't read yet, what is being dragged, scroll positions | Next to where it is used | While it happens |
+
+### Changing what is saved
+
+People update, and their stack has to survive that.
+
+- A new part needs a default. A name that was ever saved stays, or gets `@SerialName` with the old one.
+- `SavingTest` in `core` holds an example of the file. If it fails, old files no longer read the same: add a way to read them before you change the example.
+- Keys are saved by name. The number of places on a board must not change.
+- The parts are read one by one, so a damaged one doesn't cost the others.
+- `OldPreferences` and `OldSession` read what 0.2 to 0.3.2 saved. They can go when nobody updates from those any more.
+
+## Which phones
+
+`minSdk` is 29, Android 10. In October 2026 that covered about 94 % of phones in Google's numbers, against 88 % for Android 11 and 78 % for Android 12.
+Android 10 is also where some pen phones stopped. Supporting it costs three small version checks: the phone's own colours, the night mode at the start, and the
+"copied" message. Raise it when a check becomes a real burden, not for tidiness.
+
+`targetSdk` is always the newest. It says which version the app was tested for and excludes nobody.
+
+The interface tests run on both ends, `NEWEST` and `OLDEST` in `UiTest`, and so does the smoke test in CI.
+
+## Decisions
+
+- **Own number type instead of a library.** Exact fractions are the heart of the app: `Rational` is two `BigInteger`s and little else.
+- **Symja only where it is needed.** Everyday arithmetic works without it, at once. It sits behind the interface `Algebra`, on a thread of its own with a large stack and a time limit.
+- **No dependency injection framework.** `StyloApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.
+- **Own handwriting recognition.** The available libraries send ink to a server or need a proprietary download. $P is a published method and fits in one file.
+- **Own drag source.** Compose's can't be combined with a tap or picked up by a pen at once. The rest of drag and drop is Android's own, so it works between apps.
+- **The formatter decides about style**, and warnings are errors, in Kotlin and in lint. Neither is up for discussion in a review.

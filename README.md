@@ -9,9 +9,12 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places
 - Three memories, undo and redo for up to 100 steps, hardware keyboard, screen reader labels
 - Light, dark or as the phone is set, in the phone's own colours from Android 12 on; phones, tablets and landscape
+- Work goes on where it stopped: the stack, the line, and every step to undo are saved at once, also if the phone goes out
+- **Clear** empties the line, or the stack if the line is empty. Undo brings it back
 - Several numbers on one line, with Space between them: 1 Space 3 + is 4
 - Two key layouts, Classic RPN (a wide Enter on the left above the digits) and Modern (Enter at the bottom), and both can be changed: drag any key to any place, or swap in others
 - Settings for the theme, the layout, writing with a finger, and vibration
+- Android 10 or later
 - No permissions, no ads, and no internet access: handwriting is read on the phone and never leaves it
 
 ## Drag and drop
@@ -60,23 +63,19 @@ exact: 1. ENTER 3 ÷ 3 × gives 1. Decimals of values such as √2 keep at least
 
 [SPEC.md](SPEC.md) says what the app does, in numbered requirements. A change starts there. Its tables of keys and results are run as tests, and the build fails if a requirement has no test.
 
-## Build
+## Building and contributing
 
 Needs JDK 17 or later and the Android SDK (platform 37.1).
 
     ./gradlew :app:assemblePreview        # app/build/outputs/apk/preview/app-preview.apk
-    ./gradlew :core:test :app:testDebugUnitTest :app:lintPreview
+    ./gradlew :core:test :app:testDebugUnitTest
 
-`core` is the calculator itself, in Kotlin with no Android code:
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to change something, all checks, and recipes such as adding a key
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the parts, where state lives, and why things are as they are
+- [docs/RELEASING.md](docs/RELEASING.md): how a version gets out
+- [CHANGELOG.md](CHANGELOG.md): what changed
 
-| File | |
-|---|---|
-| `Calculator` | The rules of the stack; `Entry` is the line being typed, `Session` is saved between runs |
-| `Arithmetic` | What the keys do to values, exactly where possible. `Evaluator` works without Symja, `Algebra` and `SymjaText` talk to it |
-| `Expr`, `Parser`, `Write` | Expressions, reading them, and writing them as text or LaTeX |
-| `PenReader`, `Shapes`, `Gesture` | Handwriting |
-
-`app` is the interface. All its words are in `res/values/strings.xml`, ready to be translated.
+All words of the app are in `app/src/main/res/values/strings.xml`, ready to be translated.
 
 ## Licences
 

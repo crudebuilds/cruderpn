@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- From Android 11 on, an app only sees others that it names. -->
+    <queries>
+        <package android:name="org.stylorpn.test" />
+    </queries>
+</manifest>

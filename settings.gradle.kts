@@ -12,4 +12,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "stylo-rpn"
-include(":core", ":app")
+include(":core", ":app", ":smoke")

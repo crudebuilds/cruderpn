@@ -1,0 +1,66 @@
+package org.stylorpn.state
+
+import org.stylorpn.core.Key
+import org.stylorpn.core.pen.Ink
+
+/**
+ * Everything that can happen on the screen. Actions go up to [CalcModel], a new [AppState] comes down.
+ * Levels count from 1 at the bottom of the stack.
+ */
+sealed interface Action {
+    // --- Calculating ---
+
+    /** A key was pressed, wherever that was: on a keyboard, with a gesture or on the paper's row. */
+    data class Press(val key: Key) : Action
+
+    /** A key on the pad was tapped. That puts the functions away again. */
+    data class Tap(val key: Key) : Action
+
+    data class PressAt(val level: Int, val key: Key) : Action
+
+    data class MoveCursor(val to: Int) : Action
+
+    data object ClearLine : Action
+
+    data class Write(val ink: Ink) : Action
+
+    data class Paste(val text: String) : Action
+
+    data class Edit(val level: Int) : Action
+
+    data class Duplicate(val level: Int) : Action
+
+    /** Keeps a level, or without one the line or level 1. */
+    data class Store(val name: Char, val level: Int? = null) : Action
+
+    data class Recall(val name: Char) : Action
+
+    data class Remove(val what: Dragged) : Action
+
+    /** Something was let go over the stack. */
+    data class Drop(val what: Dragged, val at: Landing) : Action
+
+    // --- The screen ---
+
+    data class Say(val notice: Notice) : Action
+
+    data class Open(val page: Page) : Action
+
+    data object SwitchFunctions : Action
+
+    data object SwitchPaper : Action
+
+    data class Change(val settings: Settings) : Action
+
+    // --- Arranging the keys ---
+
+    /** Marks a key as the next one to be placed, or takes the mark away. */
+    data class Pick(val key: Key) : Action
+
+    data class Place(val key: Key, val at: Int) : Action
+
+    /** A place was tapped: the picked key goes there, or the one that is there gets picked. */
+    data class TapPlace(val at: Int) : Action
+
+    data object ResetBoard : Action
+}

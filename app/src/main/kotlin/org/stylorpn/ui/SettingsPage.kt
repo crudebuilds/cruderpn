@@ -1,0 +1,148 @@
+package org.stylorpn.ui
+
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import org.stylorpn.R
+import org.stylorpn.state.Board
+import org.stylorpn.state.Settings
+import org.stylorpn.state.Theme
+
+@Composable
+fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: () -> Unit, onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+    Scaffold(topBar = { TopBar(onClose) }) { inner ->
+        Column(Modifier.padding(inner).fillMaxSize().verticalScroll(rememberScrollState())) {
+            Heading(R.string.appearance)
+            Choice(Theme.entries, settings.theme, ::wordsFor) { onChange(settings.copy(theme = it)) }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Toggle(R.string.phone_colours, R.string.phone_colours_text, settings.phoneColours) {
+                    onChange(settings.copy(phoneColours = it))
+                }
+            }
+
+            Heading(R.string.input)
+            Toggle(R.string.finger_writes, R.string.finger_writes_text, settings.fingerWrites) {
+                onChange(settings.copy(fingerWrites = it))
+            }
+            Toggle(R.string.vibrate, null, settings.vibrate) { onChange(settings.copy(vibrate = it)) }
+
+            Heading(R.string.key_layout)
+            Choice(Board.MAIN, settings.layout.main, ::wordsFor) { onChange(settings.copy(layout = settings.layout.copy(main = it))) }
+            Labels(
+                R.string.arrange,
+                R.string.arrange_summary,
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClick = onArrange)
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+            )
+
+            Heading(R.string.about)
+            Paragraph(stringResource(R.string.version, versionName()))
+            Paragraph(stringResource(R.string.privacy))
+            Paragraph(stringResource(R.string.licences))
+        }
+    }
+}
+
+@Composable
+private fun versionName(): String = LocalContext.current.run { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopBar(onClose: () -> Unit) = TopAppBar(
+    { Text(stringResource(R.string.settings)) },
+    navigationIcon = { IconButton(onClose) { Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back)) } },
+)
+
+@Composable
+private fun Heading(
+    @StringRes text: Int,
+) = Text(
+    stringResource(text),
+    Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 4.dp).semantics { heading() },
+    MaterialTheme.colorScheme.primary,
+    style = MaterialTheme.typography.titleSmall,
+)
+
+@Composable
+private fun <T> Choice(options: List<T>, chosen: T, words: (T) -> Int, onChoose: (T) -> Unit) =
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+        options.forEachIndexed { i, option ->
+            SegmentedButton(
+                option == chosen,
+                { onChoose(option) },
+                SegmentedButtonDefaults.itemShape(i, options.size),
+                Modifier.testTag("choose $option"),
+            ) { Text(stringResource(words(option))) }
+        }
+    }
+
+@Composable
+private fun Toggle(
+    @StringRes title: Int,
+    @StringRes text: Int?,
+    on: Boolean,
+    onChange: (Boolean) -> Unit,
+) = Row(
+    Modifier
+        .fillMaxWidth()
+        .toggleable(on, role = Role.Switch, onValueChange = onChange)
+        .padding(horizontal = 20.dp, vertical = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Labels(title, text, Modifier.weight(1f).padding(end = 16.dp))
+    Switch(on, onCheckedChange = null)
+}
+
+@Composable
+private fun Labels(
+    @StringRes title: Int,
+    @StringRes text: Int?,
+    modifier: Modifier,
+) = Column(modifier) {
+    Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+    if (text != null) {
+        Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun Paragraph(text: String) = Text(
+    text,
+    Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+    MaterialTheme.colorScheme.onSurfaceVariant,
+    style = MaterialTheme.typography.bodyMedium,
+)

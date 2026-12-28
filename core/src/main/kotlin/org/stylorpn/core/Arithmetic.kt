@@ -1,5 +1,20 @@
 package org.stylorpn.core
 
+import org.stylorpn.core.maths.Algebra
+import org.stylorpn.core.maths.CalcError
+import org.stylorpn.core.maths.Evaluator
+import org.stylorpn.core.maths.Expr
+import org.stylorpn.core.maths.Form
+import org.stylorpn.core.maths.Format
+import org.stylorpn.core.maths.NeedsAlgebra
+import org.stylorpn.core.maths.Num
+import org.stylorpn.core.maths.Problem
+import org.stylorpn.core.maths.Rational
+import org.stylorpn.core.maths.SymjaText
+import org.stylorpn.core.maths.Value
+import org.stylorpn.core.maths.Write
+import org.stylorpn.core.maths.expr
+import org.stylorpn.core.maths.toValue
 import java.math.BigInteger
 
 /** What the keys do to values: at once and exactly where that is possible, with [algebra] where it takes more. */
@@ -13,12 +28,13 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         Key.DIV -> both(a, b) { p, q -> Expr.Div(p, q) }
         Key.POW -> both(a, b) { p, q -> Expr.Pow(p, q) }
         Key.ROOT -> both(a, b) { p, q -> Expr.Pow(p, Expr.Div(Expr.int(1), q)) }
-        Key.EQUATION -> {
-            val x = fill(a); val y = fill(b)
-            if (x is Expr.Eq || y is Expr.Eq) throw CalcError(Problem.ALREADY_EQUATION)
-            Form(Expr.Eq(x, y))
-        }
+        Key.EQUATION -> equation(fill(a), fill(b))
         else -> numbers(k, number(a), number(b))
+    }
+
+    private fun equation(a: Expr, b: Expr): Value {
+        if (a is Expr.Eq || b is Expr.Eq) throw CalcError(Problem.ALREADY_EQUATION)
+        return Form(Expr.Eq(a, b))
     }
 
     private fun numbers(k: Key, a: Num, b: Num): Num {
@@ -39,9 +55,11 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
 
     /** On an equation, the same is done to both sides. */
     private fun both(a: Value, b: Value, build: (Expr, Expr) -> Expr): Value {
-        val x = fill(a); val y = fill(b)
+        val x = fill(a)
+        val y = fill(b)
         if (x !is Expr.Eq && y !is Expr.Eq) return work(build(x, y))
-        val l = x as? Expr.Eq ?: Expr.Eq(x, x); val r = y as? Expr.Eq ?: Expr.Eq(y, y)
+        val l = x as? Expr.Eq ?: Expr.Eq(x, x)
+        val r = y as? Expr.Eq ?: Expr.Eq(y, y)
         return Form(Expr.Eq(work(build(l.a, r.a)).expr, work(build(l.b, r.b)).expr))
     }
 
@@ -72,7 +90,8 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         return if (!s.decimal || n.decimal) s else surd(n.r)
     }
 
-    private fun negative(e: Expr): Value = exact(e)?.let { -it } ?: if (e is Expr.Neg) e.a.toValue() else symja(SymjaText.write(Expr.Neg(e))).toValue()
+    private fun negative(e: Expr): Value =
+        exact(e)?.let { -it } ?: if (e is Expr.Neg) e.a.toValue() else symja(SymjaText.write(Expr.Neg(e))).toValue()
 
     private fun evaluate(v: Value): Value {
         if (v is Num) return v
@@ -84,15 +103,17 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
 
     /** Switches between exact and decimal: 1/3 and 0.333, √2 and 1.414. */
     private fun switchDecimal(v: Value): Value {
-        if (v is Num) return when {
-            v.exact != null -> v.exact
-            v.r.isInteger && !v.decimal -> v
-            !v.decimal -> v.copy(decimal = true)
-            Format.fitsAsFraction(v) -> v.copy(decimal = false)
-            else -> throw CalcError(Problem.NO_FRACTION)
+        if (v is Num) {
+            return when {
+                v.exact != null -> v.exact
+                v.r.isInteger && !v.decimal -> v
+                !v.decimal -> v.copy(decimal = true)
+                Format.fitsAsFraction(v) -> v.copy(decimal = false)
+                else -> throw CalcError(Problem.NO_FRACTION)
+            }
         }
-        val r = sides(fill(v)) { exact(it)?.copy(decimal = true) ?: decimal(it) ?: symja("N(${SymjaText.write(it)})").toValue() }
-        return if (r is Num) r.copy(exact = v as Form) else r
+        val result = sides(fill(v)) { exact(it)?.copy(decimal = true) ?: decimal(it) ?: symja("N(${SymjaText.write(it)})").toValue() }
+        return if (result is Num) result.copy(exact = v as Form) else result
     }
 
     private fun primes(n: Num): Value {
@@ -109,26 +130,52 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         val e = fill(v)
         val x = letter(e)
         val equation = SymjaText.write(if (e is Expr.Eq) e else Expr.Eq(e, Expr.int(0)))
-        val single = e.unknowns.size == 1
-        var found = try { solutions("Solve($equation,$x)") } catch (c: CalcError) { if (single) null else throw c }
-        // Nobody wants to read the exact roots of most cubics.
-        if (single && (found == null || found.any { Write.text(it).length > MAX_READABLE })) found = solutions("NSolve($equation,$x)") ?: found
+        val found = if (e.unknowns.size == 1) solveForNumbers(equation, x) else solutions("Solve($equation,$x)")
         if (found == null) throw CalcError(Problem.NO_ANSWER)
         if (found.isEmpty()) throw CalcError(Problem.NO_SOLUTION)
         return found.distinct().map(::Form)
     }
 
-    private fun solutions(command: String): List<Expr>? = (symja(command) as? Expr.Items)?.items?.flatMap { (it as? Expr.Items)?.items ?: return null }
+    /** Nobody wants to read the exact roots of most cubics, so long ones become decimals. */
+    private fun solveForNumbers(equation: String, x: String): List<Expr>? {
+        val exact = try {
+            solutions("Solve($equation,$x)")
+        } catch (_: CalcError) {
+            null
+        }
+        if (exact != null && exact.all { Write.text(it).length <= MAX_READABLE }) return exact
+        return solutions("NSolve($equation,$x)") ?: exact
+    }
 
-    private fun letter(e: Expr): String = e.unknowns.let { u -> listOf("x", "y").firstOrNull { it in u } ?: u.firstOrNull() } ?: throw CalcError(Problem.NEEDS_LETTER)
+    /** Null if Symja has answered with something else. */
+    private fun solutions(command: String): List<Expr>? {
+        val sets = (symja(command) as? Expr.Items)?.items ?: return null
+        return sets.flatMap { (it as? Expr.Items)?.items ?: return null }
+    }
+
+    /** The letter to solve for: x or y if there is one. */
+    private fun letter(e: Expr): String {
+        val letters = e.unknowns
+        return listOf("x", "y").firstOrNull { it in letters } ?: letters.firstOrNull() ?: throw CalcError(Problem.NEEDS_LETTER)
+    }
 
     // --- Working things out ---
 
-    private fun fill(v: Value) = Evaluator.fill(v.expr, memory)
+    private fun fill(v: Value) = fill(v.expr)
+
+    /** Puts in the memories. */
+    private fun fill(e: Expr): Expr {
+        if (e !is Expr.Sym || e.name[0] !in MEMORIES) return e.map(::fill)
+        return (memory[e.name[0]] ?: throw CalcError(Problem.EMPTY_MEMORY, e.name)).expr
+    }
+
     private fun exact(e: Expr) = Evaluator.exact(e)
+
     private fun decimal(e: Expr) = Evaluator.decimal(e)
+
     private fun number(v: Value): Num = fill(v).let { exact(it) ?: decimal(it) } ?: throw CalcError(Problem.NEEDS_NUMBER)
 
+    /** Does the same to both sides of an equation. */
     private fun sides(e: Expr, f: (Expr) -> Value): Value = if (e is Expr.Eq) Form(Expr.Eq(f(e.a).expr, f(e.b).expr)) else f(e)
 
     private fun work(e: Expr): Value {
@@ -136,7 +183,8 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         return exact(e) ?: (if (rounded) decimal(e) else null) ?: symja(SymjaText.write(e)).toValue()
     }
 
-    private fun ask(function: String, v: Value): Value = if (v is Num) v else sides(fill(v)) { symja("$function(${SymjaText.write(it)})").toValue() }
+    private fun ask(function: String, v: Value): Value =
+        if (v is Num) v else sides(fill(v)) { symja("$function(${SymjaText.write(it)})").toValue() }
 
     private fun symja(command: String): Expr = SymjaText.read((algebra ?: throw NeedsAlgebra()).run(command))
 
@@ -147,13 +195,19 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
 
         /** √8 is 2√2, √(1/2) is √2/2. */
         fun surd(r: Rational): Value {
-            var inside = r.num * r.den; var outside = BigInteger.ONE
+            var inside = r.num * r.den
+            var outside = BigInteger.ONE
             for (p in 2L..MAX_SQUARE) {
                 val square = BigInteger.valueOf(p * p)
                 if (square > inside) break
-                while (inside.mod(square).signum() == 0) { inside /= square; outside *= BigInteger.valueOf(p) }
+                while (inside.mod(square).signum() == 0) {
+                    inside /= square
+                    outside *= BigInteger.valueOf(p)
+                }
             }
-            return Form(SymjaText.tidy(Expr.Mul(listOf(Expr.Lit(Num(Rational.of(outside, r.den))), Expr.Root(Expr.Lit(Num(Rational.of(inside))))))))
+            val before = Expr.Lit(Num(Rational.of(outside, r.den)))
+            val root = Expr.Root(Expr.Lit(Num(Rational.of(inside))))
+            return Form(SymjaText.tidy(Expr.Mul(listOf(before, root))))
         }
     }
 }

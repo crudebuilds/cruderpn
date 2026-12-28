@@ -1,19 +1,34 @@
 package org.stylorpn.core
 
-/** What is being typed: one value, or several with spaces between them. [origin] is the value that was opened for editing, if any. */
+import org.stylorpn.core.maths.CalcError
+import org.stylorpn.core.maths.Expr
+import org.stylorpn.core.maths.Problem
+import org.stylorpn.core.maths.Value
+import org.stylorpn.core.maths.toValue
+
+/**
+ * What is being typed: one value, or several with spaces between them. [cursor] is the number of characters before it.
+ * [origin] is the value that was opened for editing, if any.
+ */
 data class Entry(val text: String = "", val cursor: Int = text.length, val origin: Value? = null) {
     private val before get() = text.take(cursor)
-    private val digitsBefore get() = before.takeLastWhile(::inNumber)
-    private val number get() = digitsBefore + text.drop(cursor).takeWhile(::inNumber)
-    val inBrackets get() = before.count { it == '(' } > before.count { it == ')' }
+    private val after get() = text.drop(cursor)
+    private val numberBefore get() = before.takeLastWhile(::inNumber)
 
-    /** The entry after this key, or null if the key isn't for typing here. Between brackets signs are written; elsewhere they act on the stack. */
+    /** The number that the cursor is in. */
+    private val number get() = numberBefore + after.takeWhile(::inNumber)
+    val inBrackets get() = open(before) > 0
+
+    /**
+     * The entry after this key, or null if the key isn't for typing here.
+     * Between brackets signs are written; elsewhere they act on the stack.
+     */
     fun press(k: Key): Entry? {
         k.digit?.let { return type("$it") }
         return when (k) {
-            Key.SPACE -> if (inBrackets || text.getOrElse(cursor - 1) { ' ' } == ' ' || text.getOrNull(cursor) == ' ') this else type(" ")
+            Key.SPACE -> if (inBrackets || before.isEmpty() || before.last() == ' ' || after.startsWith(" ")) this else type(" ")
             Key.DOT -> if ('.' in number || 'E' in number) this else type(".")
-            Key.EEX -> if ('E' in number) this else type(if (digitsBefore.any(Char::isDigit)) "E" else "1E")
+            Key.EEX -> if ('E' in number) this else type(if (numberBefore.any(Char::isDigit)) "E" else "1E")
             Key.X -> type("x")
             Key.Y -> type("y")
             Key.PAREN -> if (canLeaveBrackets) at(cursor + 1) else type("()", back = 1)
@@ -26,34 +41,51 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
     }
 
     private fun sign(k: Key): Entry? = when (k) {
-        Key.ADD -> type("+"); Key.SUB -> type("-"); Key.MUL -> type("*"); Key.DIV -> type("/")
-        Key.POW -> type("^"); Key.SQUARE -> type("^2"); Key.PCT -> type("/100"); Key.EQUATION -> type("="); Key.PI -> type("π")
+        Key.ADD -> type("+")
+        Key.SUB -> type("-")
+        Key.MUL -> type("*")
+        Key.DIV -> type("/")
+        Key.POW -> type("^")
+        Key.SQUARE -> type("^2")
+        Key.PCT -> type("/100")
+        Key.EQUATION -> type("=")
+        Key.PI -> type("π")
         Key.SQRT -> type("√()", back = 1)
         Key.INV -> type("1/()", back = 1)
         else -> null
     }
 
     /** Puts [t] in at the cursor, which ends up [back] characters before its end. */
-    fun type(t: String, back: Int = 0) = if (text.length + t.length > MAX) this else copy(text = before + t + text.drop(cursor), cursor = cursor + t.length - back)
+    fun type(t: String, back: Int = 0) =
+        if (text.length + t.length > MAX_TYPED) this else copy(text = before + t + after, cursor = cursor + t.length - back)
 
     fun at(position: Int) = copy(cursor = position.coerceIn(0, text.length))
 
-    private val canLeaveBrackets get() = inBrackets && text.getOrNull(cursor) == ')' && text[cursor - 1] !in "(+-*/^="
+    private val canLeaveBrackets get() = inBrackets && after.startsWith(")") && before.last() !in "(+-*/^="
 
     private fun erase(): Entry = when {
         cursor == 0 -> this
         // Empty brackets go together.
-        text[cursor - 1] == '(' && text.getOrNull(cursor) == ')' -> copy(text = text.removeRange(cursor - 1, cursor + 1), cursor = cursor - 1)
-        else -> copy(text = text.removeRange(cursor - 1, cursor), cursor = cursor - 1)
+        before.endsWith("(") && after.startsWith(")") -> copy(text = before.dropLast(1) + after.drop(1), cursor = cursor - 1)
+        else -> copy(text = before.dropLast(1) + after, cursor = cursor - 1)
     }
 
     /** Changes the sign of the number at the cursor, or of its exponent. */
     private fun flipSign(): Entry {
-        val start = before.indexOfLast { !it.isDigit() && it != '.' } + 1
-        // The minus of 5-3 is not a sign.
-        val negative = text.getOrNull(start - 1) == '-' && (text.getOrNull(start - 2)?.let { it == 'E' || !it.isLetterOrDigit() && it != ')' } ?: true)
-        return if (negative) copy(text = text.removeRange(start - 1, start), cursor = cursor - 1)
-        else copy(text = text.take(start) + "-" + text.drop(start), cursor = cursor + 1)
+        val digits = before.takeLastWhile { it.isDigit() || it == '.' }
+        val head = before.dropLast(digits.length)
+        return if (endsInSign(head)) {
+            copy(text = head.dropLast(1) + digits + after, cursor = cursor - 1)
+        } else {
+            copy(text = head + "-" + digits + after, cursor = cursor + 1)
+        }
+    }
+
+    /** The minus of -3, 2*-3 and 1E-3 is a sign, that of 5-3 is not. */
+    private fun endsInSign(s: String): Boolean {
+        if (!s.endsWith("-")) return false
+        val c = s.dropLast(1).lastOrNull() ?: return true
+        return c == 'E' || !(c.isLetterOrDigit() || c == ')')
     }
 
     /** What was typed, in order. */
@@ -61,18 +93,51 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
 
     /** One value, or null if there is nothing yet. Open brackets are closed, and an exponent without its number is left out. */
     private fun value(typed: String): Value? {
-        val t = typed.trimEnd('E').removeSuffix("E-").let { it + ")".repeat(maxOf(0, it.count { c -> c == '(' } - it.count { c -> c == ')' })) }
+        val started = typed.trimEnd('E').removeSuffix("E-")
+        val t = started + ")".repeat(maxOf(0, open(started)))
         if (t.replace("()", "").isEmpty()) return null
         val e = Expr.parse(t)
         if (e.parts.any { p -> p.any { it is Expr.Eq } }) throw CalcError(Problem.UNREADABLE)
-        return (if (e is Expr.Neg && e.a is Expr.Lit) Expr.Lit(-e.a.n) else e).toValue()
+        return if (e is Expr.Neg && e.a is Expr.Lit) -e.a.n else e.toValue()
     }
 
     companion object {
-        private const val MAX = 200
+        /** How long a line can get by typing. */
+        private const val MAX_TYPED = 200
+
+        /** How much text is accepted from elsewhere. More is no calculation. */
+        private const val MAX_PASTED = 10_000
+
+        /** Spaces within a number: 1 234 567 as it is often printed. The ordinary space separates numbers instead. */
+        private const val GROUPING = "\u00A0\u2009\u202F"
+        private val WHITE = Regex("\\s+")
+        private val PRINTED = mapOf('×' to '*', '·' to '*', '÷' to '/', '−' to '-', ',' to '.')
+
         private fun inNumber(c: Char) = c.isDigit() || c == '.' || c == 'E'
 
-        /** Text from the pen or another app, which may use printed signs. */
-        fun of(t: String) = Entry(t.filterNot { it.isWhitespace() }.replace('×', '*').replace('·', '*').replace('÷', '/').replace('−', '-').replace(',', '.').take(MAX))
+        private fun open(s: String) = s.count { it == '(' } - s.count { it == ')' }
+
+        /**
+         * Text from the pen or another app, which may use printed signs. White space separates values as it does when typing, but means
+         * nothing next to a sign or between brackets, so that x + 1 stays one value.
+         */
+        fun of(text: String): Entry {
+            if (text.length > MAX_PASTED) throw CalcError(Problem.UNREADABLE)
+            val typed = text.filterNot { it in GROUPING }.map { PRINTED[it] ?: it }.joinToString("").trim()
+            return Entry(
+                WHITE.replace(typed) { gap ->
+                    val left = typed.take(gap.range.first)
+                    val right = typed[gap.range.last + 1]
+                    if (open(left) <= 0 && separates(left.last(), gap.value, right)) " " else ""
+                },
+            )
+        }
+
+        private fun separates(left: Char, gap: String, right: Char): Boolean {
+            val ends = left.isLetterOrDigit() || left in ")."
+            // 5 -3 is a sum, but a minus at the start of a line or a table cell is a sign.
+            val starts = right.isLetterOrDigit() || right in "(√." || (right == '-' && gap.any { it in "\n\t" })
+            return ends && starts
+        }
     }
 }

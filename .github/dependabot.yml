@@ -1,0 +1,22 @@
+# Proposes new versions once a month, each kind in one pull request. The checks say whether they work.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # These have to match each other.
+      kotlin:
+        patterns: ["org.jetbrains.kotlin*"]
+      android:
+        patterns: ["androidx.*", "com.android.*"]
+      other:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
