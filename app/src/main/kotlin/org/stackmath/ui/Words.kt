@@ -1,0 +1,70 @@
+package org.stackmath.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import org.stackmath.R
+import org.stackmath.core.maths.Problem
+import org.stackmath.pen.Done
+import org.stackmath.state.Board
+import org.stackmath.state.Notice
+import org.stackmath.state.Theme
+
+@Composable
+fun wordsFor(notice: Notice): String = when (notice) {
+    Notice.Removed -> stringResource(R.string.removed)
+    Notice.Cleared -> stringResource(R.string.cleared)
+    Notice.Copied -> stringResource(R.string.copied)
+    Notice.UnreadablePen -> stringResource(R.string.pen_unread)
+    is Notice.Problem -> stringResource(wordsFor(notice.error.problem), notice.error.detail)
+}
+
+val Notice.isError get() = this is Notice.Problem || this == Notice.UnreadablePen
+
+@StringRes
+private fun wordsFor(problem: Problem): Int = when (problem) {
+    Problem.NOTHING_TO_UNDO -> R.string.nothing_to_undo
+    Problem.NOTHING_TO_REDO -> R.string.nothing_to_redo
+    Problem.EMPTY_STACK -> R.string.empty_stack
+    Problem.NEEDS_VALUES -> R.string.needs_values
+    Problem.NEEDS_NUMBER -> R.string.needs_number
+    Problem.NEEDS_WHOLE_NUMBER -> R.string.needs_whole_number
+    Problem.NEEDS_LETTER -> R.string.needs_letter
+    Problem.EMPTY_MEMORY -> R.string.empty_memory
+    Problem.NOTHING_TO_STORE -> R.string.nothing_to_store
+    Problem.UNREADABLE -> R.string.unreadable
+    Problem.ALREADY_EQUATION -> R.string.already_equation
+    Problem.NO_FRACTION -> R.string.no_fraction
+    Problem.DIVISION_BY_ZERO -> R.string.division_by_zero
+    Problem.NOT_REAL -> R.string.not_real
+    Problem.OVERFLOW -> R.string.overflow
+    Problem.NO_ANSWER -> R.string.no_answer
+    Problem.NO_SOLUTION -> R.string.no_solution
+    Problem.TOO_SLOW -> R.string.too_slow
+    Problem.FAILED -> R.string.failed
+}
+
+@StringRes
+fun wordsFor(done: Done): Int = when (done) {
+    Done.ENTERED -> R.string.enter
+    Done.COPIED -> R.string.copy
+    Done.SWAPPED -> R.string.key_swap
+    Done.UNDONE -> R.string.undo
+    Done.DROPPED -> R.string.key_drop
+    Done.CLEARED -> R.string.cleared
+    Done.ERASED -> R.string.erased
+}
+
+@StringRes
+fun wordsFor(theme: Theme): Int = when (theme) {
+    Theme.SYSTEM -> R.string.theme_system
+    Theme.LIGHT -> R.string.theme_light
+    Theme.DARK -> R.string.theme_dark
+}
+
+@StringRes
+fun wordsFor(board: Board): Int = when (board) {
+    Board.CLASSIC -> R.string.layout_classic
+    Board.MODERN -> R.string.layout_modern
+    Board.FUNCTIONS -> R.string.key_functions
+}

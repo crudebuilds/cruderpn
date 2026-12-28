@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "stylo-rpn"
+rootProject.name = "stackmath"
 include(":core", ":app", ":smoke")

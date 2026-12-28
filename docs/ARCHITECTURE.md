@@ -1,6 +1,6 @@
 # Architecture
 
-How Stylo RPN is built, and why. What it does is in [SPEC.md](../SPEC.md).
+How Stackmath is built, and why. What it does is in [SPEC.md](../SPEC.md).
 
 ## The parts
 
@@ -14,7 +14,7 @@ Packages only know those further down this list. `ArchitectureTest` fails otherw
 
 | Package | Knows | Holds |
 |---|---|---|
-| `org.stylorpn` | everything | `MainActivity`, `StyloApp`, the hardware keyboard |
+| `org.stackmath` | everything | `MainActivity`, `StackmathApp`, the hardware keyboard |
 | `….ui` | `state`, `pen`, `core` | Everything that is drawn. The only place with words, colours and icons |
 | `….pen` | `core` | Which touches are writing, and when ink gets read |
 | `….state` | `core` | `AppState`, `CalcModel`, saving. No Compose |
@@ -60,7 +60,6 @@ People update, and their stack has to survive that.
 - `SavingTest` in `core` holds an example of the file. If it fails, old files no longer read the same: add a way to read them before you change the example.
 - Keys are saved by name. The number of places on a board must not change.
 - The parts are read one by one, so a damaged one doesn't cost the others.
-- `OldPreferences` and `OldSession` read what 0.2 to 0.3.2 saved. They can go when nobody updates from those any more.
 
 ## Which phones
 
@@ -76,7 +75,7 @@ The interface tests run on both ends, `NEWEST` and `OLDEST` in `UiTest`, and so 
 
 - **Own number type instead of a library.** Exact fractions are the heart of the app: `Rational` is two `BigInteger`s and little else.
 - **Symja only where it is needed.** Everyday arithmetic works without it, at once. It sits behind the interface `Algebra`, on a thread of its own with a large stack and a time limit.
-- **No dependency injection framework.** `StyloApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.
+- **No dependency injection framework.** `StackmathApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.
 - **Own handwriting recognition.** The available libraries send ink to a server or need a proprietary download. $P is a published method and fits in one file.
 - **Own drag source.** Compose's can't be combined with a tap or picked up by a pen at once. The rest of drag and drop is Android's own, so it works between apps.
 - **The formatter decides about style**, and warnings are errors, in Kotlin and in lint. Neither is up for discussion in a review.

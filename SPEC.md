@@ -1,6 +1,6 @@
 # Specification
 
-What Stylo RPN does. A change starts here: first the requirement, then its test, then the code.
+What Stackmath does. A change starts here: first the requirement, then its test, then the code.
 
 - Each requirement has a number, and at least one test marked `@Spec("…")` with it. `SpecTest` fails if one is missing, or if a test names a requirement that isn't here.
 - The tables are tests themselves. `SpecTest` types the keys on the left into an empty calculator and compares the stack with the right side, from the highest level to level 1, separated by `;`.

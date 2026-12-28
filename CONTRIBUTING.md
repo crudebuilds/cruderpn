@@ -18,7 +18,7 @@ You need JDK 17 or later and the Android SDK with platform 37.1. These are the c
 | `./gradlew :core:test` | The calculator, in seconds |
 | `./gradlew :app:testDebugUnitTest` | State, saving, pen and every screen, on a simulated phone. No device needed |
 | `./gradlew :app:lintPreview` | Android's own checks |
-| `./gradlew :smoke:connectedPreviewAndroidTest` | The finished app, on a connected phone or an emulator. **It removes the test version (`org.stylorpn.test`) from that phone afterwards, with everything in it** |
+| `./gradlew :smoke:connectedPreviewAndroidTest` | The finished app, on a connected phone or an emulator. **It removes the test version (`org.stackmath.test`) from that phone afterwards, with everything in it** |
 
 The interface tests leave pictures of every screen in `app/build/screens`. Look at them after a change to the interface.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8
+
+- The app is called Stackmath now, and has a new icon. Up to here it was Stylo RPN
+- To Android it is another app, which starts empty beside the old one. To take the stack along, share it as text from the old app and pick Stackmath
+
 ## 0.7
 
 - Tap a level for its menu: Edit, Copy, Duplicate, Move to level 1, Add up to here, Remove. The small buttons to hit while dragging are gone

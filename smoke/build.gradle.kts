@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "org.stylorpn.smoke"
+    namespace = "org.stackmath.smoke"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A root over the levels of a stack. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M30,58 L36,54 L45,74 L55,34 L79,34" android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M58,57 L76,57" android:strokeColor="#FFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" />
-    <path android:pathData="M64.500,44.500 L67.500,42.500 L67.500,50.500" android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M63.500,65 C65,62 70.500,62.500 70,66 C69.600,68.500 65,70.500 63.500,73 L71,73" android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M29,58 L35,54 L44,75 L54,34 L79,34" android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M69,47 L77,47 M64,60 L77,60 M59,73 L77,73" android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" />
 </vector>

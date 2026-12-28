@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- From Android 11 on, an app only sees others that it names. -->
     <queries>
-        <package android:name="org.stylorpn.test" />
+        <package android:name="org.stackmath.test" />
     </queries>
     <application>
         <!-- Stands in for the app that something is shared with. -->

@@ -5,26 +5,26 @@ plugins {
 }
 
 android {
-    namespace = "org.stylorpn"
+    namespace = "org.stackmath"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
     defaultConfig {
-        applicationId = "org.stylorpn"
+        applicationId = "org.stackmath"
         // Android 10. Before raising it, see "Which phones" in docs/ARCHITECTURE.md.
         minSdk = 29
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.7"
+        versionCode = 13
+        versionName = "0.8"
     }
     // The key of a real release only exists where releases are made, see docs/RELEASING.md. Without it the release stays unsigned.
-    val keystore = providers.environmentVariable("STYLO_KEYSTORE").orNull
+    val keystore = providers.environmentVariable("STACKMATH_KEYSTORE").orNull
     if (keystore != null) {
         signingConfigs.create("release") {
             storeFile = file(keystore)
-            storePassword = providers.environmentVariable("STYLO_KEYSTORE_PASSWORD").get()
-            keyAlias = providers.environmentVariable("STYLO_KEY_ALIAS").get()
-            keyPassword = providers.environmentVariable("STYLO_KEY_PASSWORD").get()
+            storePassword = providers.environmentVariable("STACKMATH_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("STACKMATH_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("STACKMATH_KEY_PASSWORD").get()
         }
     }
     // Android only accepts an update signed with the same key. Everyone who has this file, which git ignores, signs the preview alike.

@@ -1,4 +1,4 @@
-# Stylo RPN
+# Stackmath
 
 A daily RPN calculator for Android with a modern interface, real fractions and roots, and handwriting.
 
@@ -89,7 +89,7 @@ All words of the app are in `app/src/main/res/values/strings.xml`, ready to be t
 
 ## Licences
 
-Stylo RPN is GPL-3.0-or-later. It is built on:
+Stackmath is GPL-3.0-or-later. It is built on:
 
 | | Licence |
 |---|---|
