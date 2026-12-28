@@ -68,7 +68,7 @@ private fun config(size: TextUnit, color: Color): LatexConfig {
     return remember(size, color) { LatexConfig(fontSize = size, theme = LatexTheme.light(color, Color.Transparent), fontFamilies = fonts) }
 }
 
-/** Maths as it is written by hand. It shrinks to fit the width, down to half its size, and then scrolls. */
+/** Maths as it is written by hand. It shrinks to fit the width, down to [smallest] of its size, and then scrolls. */
 @Composable
 fun MathText(
     tex: String,
@@ -77,13 +77,14 @@ fun MathText(
     color: Color,
     modifier: Modifier = Modifier,
     align: Alignment = Alignment.CenterEnd,
+    smallest: Float = .5f,
 ) {
     BoxWithConstraints(modifier.clearAndSetSemantics { contentDescription = spoken }, contentAlignment = align) {
         val full = config(size, color)
         val measurer = rememberLatexMeasurer(full)
         val width = remember(tex, full) { measurer.measure(tex, full)?.widthPx ?: 0f }
         val room = with(LocalDensity.current) { if (maxWidth.isFinite) maxWidth.toPx() else Float.MAX_VALUE }
-        val scale = (room / width).coerceIn(.5f, 1f)
+        val scale = (room / width).coerceIn(smallest, 1f)
         val fitted = config(scale * size, color)
         val fits = width * scale <= room + 1
         if (fits) {

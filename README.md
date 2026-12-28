@@ -6,6 +6,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key switches level 1 between exact and decimal
 - Hold + to see the sum of the whole stack, or × for the product. Letting go takes it, moving away doesn't
 - Macros: keys such as Enter, Enter, + that run with one tap. They are in a row above the function keys, f(x)
+- Share the stack as a worksheet: a picture as in print, or text to go on with, here or in a table
 - Everything can be dragged (see below)
 - Algebra by Symja: simplify, expand, factor, solve, derivative and integral, under **f(x)**
 - Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places

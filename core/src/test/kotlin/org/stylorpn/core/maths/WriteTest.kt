@@ -21,6 +21,16 @@ class WriteTest {
         assertEquals("-\\frac{1}{3}", Write.tex(Num(Rational.parse("-1/3"))))
     }
 
+    @Spec("SHARE-4")
+    @Test
+    fun `a decimal without an end keeps enough digits`() {
+        val third = Num(Rational.parse("1/3"), decimal = true)
+        assertEquals("0.333333333333333", Write.text(third))
+        val again = Expr.parse(Write.text(third)).toValue() as Num
+        assertEquals("1", Format.plain(Num(again.r * Rational.parse("3"), decimal = true)))
+        assertEquals("1/3", Write.text(Num(Rational.parse("1/3"))))
+    }
+
     @Test
     fun `what is written can be read again`() {
         val typed = listOf(

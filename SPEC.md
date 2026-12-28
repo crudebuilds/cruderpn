@@ -10,7 +10,7 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 
 - **GEN-1** RPN: values go on a stack, and a key works on what is there. The stack is on top of the screen, the keys below.
 - **GEN-2** The pen is a full way to use the calculator, not an extra. Writing, moving, combining and deleting all work with the pen alone.
-- **GEN-3** Everything stays on the phone. The app has no internet permission.
+- **GEN-3** Everything stays on the phone, unless it is shared (SHARE-1). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
 - **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, the line with its cursor, the level being edited, every step that undo and redo can reach, whether the paper is open, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 - **GEN-6** It runs on Android 10 and later, and is made for the newest version. Older phones aren't worth keeping the code back for.
@@ -247,6 +247,14 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is. It begins with the digits and signs in front; f(x) and 123 switch between the boards as often as needed. Done leads back to the row of macros.
 - **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after.
 
-## 9. Settings
+## 9. Sharing
+
+- **SHARE-1** The stack can be handed to another app as a worksheet: a picture of the whole stack as in print, in the order of the screen. The person picks the app, and only that one can read the picture.
+- **SHARE-2** The worksheet is shown before anything is sent. It is always dark on white, whatever the screen looks like, and carries the date and, if one is typed, a title.
+- **SHARE-3** Values too wide for the sheet become smaller until they fit. Nothing is cut off.
+- **SHARE-4** The stack can also be shared as text to go on with, one value on each line, so that a table gets a column. Fractions, roots and formulas stay what they are. Decimals that don't end have 15 digits, three more than the screen.
+- **SHARE-5** Text that is shared with the app goes on the stack, below what is there, in one step that undo takes back. What was shared by SHARE-4 gives the same stack again. The same text isn't taken twice when the app is opened again or the phone is turned.
+
+## 10. Settings
 
 - **SET-1** Theme, red for negative values, layout, writing with a finger, and vibration can be set, take effect at once and are kept.

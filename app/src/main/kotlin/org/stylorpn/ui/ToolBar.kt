@@ -76,6 +76,7 @@ private fun Tools(state: AppState, onAction: (Action) -> Unit, modifier: Modifie
     } else {
         Tool(R.drawable.ic_draw, R.string.show_paper) { onAction(Action.SwitchPaper) }
     }
+    Tool(R.drawable.ic_share, R.string.share, state.session.now.stack.isNotEmpty()) { onAction(Action.Open(Page.WORKSHEET)) }
     Tool(R.drawable.ic_settings, R.string.settings) { onAction(Action.Open(Page.SETTINGS)) }
 }
 

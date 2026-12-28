@@ -29,6 +29,9 @@ fun App(state: AppState, onAction: (Action) -> Unit, drag: DragState) {
                         onArrange = { onAction(Action.Open(Page.ARRANGE_KEYS)) },
                         onClose = { onAction(Action.Open(Page.CALCULATOR)) },
                     )
+                    Page.WORKSHEET -> WorksheetPage(state.session.now.stack, settings.redNegatives) {
+                        onAction(Action.Open(Page.CALCULATOR))
+                    }
                     Page.CALCULATOR, Page.ARRANGE_KEYS, Page.EDIT_MACRO -> CalculatorPage(state, onAction)
                 }
             }

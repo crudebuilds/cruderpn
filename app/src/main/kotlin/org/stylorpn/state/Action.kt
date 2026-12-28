@@ -26,6 +26,9 @@ sealed interface Action {
 
     data class Paste(val text: String) : Action
 
+    /** Another app has shared this, whatever page is open. */
+    data class Receive(val text: String) : Action
+
     data class Edit(val level: Int) : Action
 
     data class Duplicate(val level: Int) : Action

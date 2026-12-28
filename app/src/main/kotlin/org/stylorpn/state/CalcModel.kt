@@ -63,6 +63,10 @@ class CalcModel(
             is Action.ClearLine -> if (state.value.typing) step(Notice.Cleared) { press(it, Key.CANCEL) }
             is Action.Write -> step { write(it, action.ink) }
             is Action.Paste -> step { paste(it, action.text) }
+            is Action.Receive -> {
+                open(Page.CALCULATOR)
+                step { paste(it, action.text) }
+            }
             is Action.Edit -> step { open(it, action.level) }
             is Action.Duplicate -> step { s -> s.now.level(action.level)?.let { insert(s, it, 1) } ?: s }
             is Action.Store -> step { store(it, action.name, action.level) }

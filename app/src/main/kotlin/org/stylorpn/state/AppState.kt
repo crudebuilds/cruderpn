@@ -12,6 +12,7 @@ enum class Page {
     CALCULATOR,
     ARRANGE_KEYS,
     EDIT_MACRO,
+    WORKSHEET,
     SETTINGS,
 }
 

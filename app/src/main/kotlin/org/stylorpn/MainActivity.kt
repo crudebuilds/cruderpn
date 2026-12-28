@@ -2,6 +2,7 @@ package org.stylorpn
 
 import android.annotation.SuppressLint
 import android.app.UiModeManager
+import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -15,8 +16,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.stylorpn.state.Action
 import org.stylorpn.state.CalcModel
 import org.stylorpn.state.Page
@@ -44,6 +48,24 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(theme) { startNextTimeIn(theme) }
             }
             App(state, model::on, drag)
+        }
+        // Not when Android brings the app back: it had this one already.
+        val again = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!again) receive(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receive(intent)
+    }
+
+    /** Text that was shared goes on the stack as soon as that is loaded. */
+    private fun receive(intent: Intent) {
+        if (intent.action != Intent.ACTION_SEND) return
+        val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: return
+        lifecycleScope.launch {
+            model.state.first { it.page != Page.LOADING }
+            model.on(Action.Receive(text))
         }
     }
 

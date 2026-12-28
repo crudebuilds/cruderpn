@@ -1,7 +1,10 @@
 # Changelog
 
-## 0.5.2
+## 0.6
 
+- Share the stack as a worksheet: as a picture with fractions and roots as in print, the date and a title of your own, or as text
+- Go on with shared text: pick Stylo RPN when you share it from a chat, a note or a mail, and the values are on the stack again
+- Decimals without an end keep 15 digits when they are edited or shared as text, instead of 12
 - A slim bar shows where there is more to scroll: beside the stack, a long macro and the settings, and below many macros
 - The key for a new macro stays in sight, however many there are
 

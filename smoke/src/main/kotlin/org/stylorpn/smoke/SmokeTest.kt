@@ -6,10 +6,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.TimeUnit
 
 /**
  * The finished app on a real or emulated phone, used from outside like a person would. It only checks what the faster tests can't:
@@ -42,6 +45,15 @@ class SmokeTest {
         }
     }
 
+    /** On an emulator without help from the processor, the first of a kind can hit the time limit that the app has for phones. */
+    private fun algebra(key: String, result: String) {
+        repeat(3) {
+            tap("Functions", key)
+            if (device.wait(Until.hasObject(By.pkg(APP).desc(result)), TIME_LIMIT)) return
+        }
+        see(result)
+    }
+
     @Before
     fun fresh() {
         device.wakeUp()
@@ -72,16 +84,14 @@ class SmokeTest {
         see("x=3")
         see("x=−3")
         // The others, each on what the one before has left.
-        tap("Clear", "x", "Enter", "2", "Power", "Functions", "Integral")
-        see("x^3/3")
-        tap("Functions", "Derivative")
-        see("x^2")
-        tap("9", "Minus", "Functions", "Factor")
-        see("(x−3)(x+3)")
-        tap("Functions", "Expand")
-        see("x^2−9")
-        tap("x", "Enter", "3", "Minus", "Divide", "Functions", "Simplify")
-        see("x+3")
+        tap("Clear", "x", "Enter", "2", "Power")
+        algebra("Integral", "x^3/3")
+        algebra("Derivative", "x^2")
+        tap("9", "Minus")
+        algebra("Factor", "(x−3)(x+3)")
+        algebra("Expand", "x^2−9")
+        tap("x", "Enter", "3", "Minus", "Divide")
+        algebra("Simplify", "x+3")
     }
 
     @Test
@@ -109,8 +119,41 @@ class SmokeTest {
         see("1/16")
     }
 
+    /** Shares the stack with [Receiver], through Android's own page. */
+    private fun share(button: String): Receiver.Received {
+        for (words in listOf(button, "Smoke receiver")) {
+            val target = device.wait(Until.findObject(By.text(words)), PATIENCE)
+            assertNotNull("$words isn't there", target)
+            target.click()
+        }
+        val got = Receiver.received.poll(PATIENCE, TimeUnit.MILLISECONDS)
+        assertNotNull("Nothing came", got)
+        return got!!
+    }
+
+    @Test
+    fun workGoesOnFromWhatWasShared() {
+        tap("1", "Space", "3", "Divide")
+        see("1/3")
+        tap("4", "2", "Enter", "Share")
+        val picture = share("As a picture")
+        assertTrue("${picture.width} × ${picture.height}", picture.width > 300 && picture.height > 100)
+        val text = share("As text").text!!
+        assertEquals("1/3\n42", text)
+
+        // As if it was a new day, or another phone.
+        device.executeShellCommand("pm clear $APP")
+        val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(APP)
+        phone.context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        see("1/3")
+        see("42")
+    }
+
     private companion object {
         const val APP = "org.stylorpn.test"
+
+        /** A little more than the app gives Symja. */
+        const val TIME_LIMIT = 25_000L
 
         /** Without a name it is called by its keys. */
         const val MACRO = "Square, One over x, Sum of the stack"

@@ -129,6 +129,13 @@
     <string name="macro_after">After</string>
     <string name="macro_restore">Bring back</string>
 
+    <!-- Sharing -->
+    <string name="share">Share</string>
+    <string name="worksheet">Worksheet</string>
+    <string name="share_text">As text</string>
+    <string name="share_picture">As a picture</string>
+    <string name="worksheet_title">Title, if you like</string>
+
     <!-- Settings -->
     <string name="settings">Settings</string>
     <string name="back">Back</string>
@@ -154,6 +161,6 @@
     <string name="done">Done</string>
     <string name="about">About</string>
     <string name="version">Stylo RPN %1$s</string>
-    <string name="privacy">Everything stays on this phone, handwriting included. The app has no access to the internet.</string>
+    <string name="privacy">Everything stays on this phone, handwriting included, unless you share it. The app has no access to the internet.</string>
     <string name="licences">Free software under the GNU General Public License, version 3 or later. It uses Symja (LGPL and GPL), latex-renderer (MIT), Jetpack Compose, Kotlin and Material Symbols (Apache 2.0), and the KaTeX fonts (SIL Open Font License).</string>
 </resources>
