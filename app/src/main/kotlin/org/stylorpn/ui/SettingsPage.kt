@@ -24,9 +24,13 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,10 +38,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import org.stylorpn.R
 import org.stylorpn.state.Board
 import org.stylorpn.state.Settings
 import org.stylorpn.state.Theme
+import android.provider.Settings.System as PhoneSettings
 
 @Composable
 fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: () -> Unit, onClose: () -> Unit) {
@@ -60,7 +67,12 @@ fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: ()
             Toggle(R.string.finger_writes, R.string.finger_writes_text, settings.fingerWrites) {
                 onChange(settings.copy(fingerWrites = it))
             }
-            Toggle(R.string.vibrate, null, settings.vibrate) { onChange(settings.copy(vibrate = it)) }
+            val haptic = LocalHapticFeedback.current
+            Toggle(R.string.vibrate, R.string.vibrate_blocked.takeIf { phoneStaysStill() }, settings.vibrate) {
+                onChange(settings.copy(vibrate = it))
+                // To try it at once.
+                if (it) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
 
             Heading(R.string.key_layout)
             Choice(Board.MAIN, settings.layout.main, ::wordsFor) { onChange(settings.copy(layout = settings.layout.copy(main = it))) }
@@ -150,3 +162,12 @@ private fun Paragraph(text: String) = Text(
     MaterialTheme.colorScheme.onSurfaceVariant,
     style = MaterialTheme.typography.bodyMedium,
 )
+
+/** Whether vibration on touch is off for all apps. Looks again when the person comes back from the phone's settings. */
+@Suppress("DEPRECATION") // It is kept up to date all the same, and newer Android versions have no other way to ask.
+@Composable
+private fun phoneStaysStill(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    val now by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    return remember(now) { PhoneSettings.getInt(resolver, PhoneSettings.HAPTIC_FEEDBACK_ENABLED, 1) == 0 }
+}

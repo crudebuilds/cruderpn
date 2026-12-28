@@ -15,6 +15,7 @@ import org.stylorpn.core.Key
 import org.stylorpn.core.Macro
 import org.stylorpn.core.Session
 import org.stylorpn.core.maths.Algebra
+import org.stylorpn.core.maths.Problem
 
 /**
  * The only place where the state changes: [on] takes what happened, [state] shows what came of it. Use it on the main thread.
@@ -60,7 +61,9 @@ class CalcModel(
             is Action.Tap -> tap(action.key)
             is Action.PressAt -> step { pressAt(it, action.level, action.key) }
             is Action.MoveCursor -> step { cursor(it, action.to) }
-            is Action.ClearLine -> if (state.value.typing) step(Notice.Cleared) { press(it, Key.CANCEL) }
+            is Action.ClearLine -> state.value.run {
+                if (typing) step(Notice.Cleared.takeIf { session.now.entry.level == null }) { press(it, Key.CANCEL) }
+            }
             is Action.Write -> step { write(it, action.ink) }
             is Action.Paste -> step { paste(it, action.text) }
             is Action.Receive -> {
@@ -68,12 +71,17 @@ class CalcModel(
                 step { paste(it, action.text) }
             }
             is Action.Edit -> step { open(it, action.level) }
+            is Action.EditInPlace -> step { edit(it, action.level) }
             is Action.Duplicate -> step { s -> s.now.level(action.level)?.let { insert(s, it, 1) } ?: s }
+            is Action.SumTo -> step { sumTo(it, action.level) }
             is Action.Store -> step { store(it, action.name, action.level) }
             is Action.Recall -> step { recall(it, action.name) }
             is Action.Remove -> remove(action.what)
-            is Action.Drop -> drop(action.what, action.at)
-            is Action.Hold -> hold(action.key)
+            is Action.Hover -> hover(action.aim)
+            is Action.Drop -> drop(action.aim)
+            is Action.Show -> change { copy(menu = action.menu) }
+            is Action.Combine -> step { combine(it, action.from, action.onto, action.sign) }
+            is Action.Hold -> hold(action.what)
             is Action.LetGo -> letGo(action.carryOut)
             is Action.RunMacro -> runMacro(action.index)
             is Action.NewMacro -> newMacro()
@@ -112,7 +120,13 @@ class CalcModel(
     private fun step(done: Notice? = null, step: Step) = steps.run(done, step)
 
     private fun show(session: Session, done: Notice?) = change {
-        copy(session = session, notice = session.error?.let(Notice::Problem) ?: done)
+        val notice = when (val error = session.error) {
+            null -> done
+            // Everyone can see that.
+            else -> Notice.Problem(error).takeIf { error.problem != Problem.EMPTY_STACK }
+        }
+        // Its level may not be the same any more.
+        copy(session = session, notice = notice, menu = null)
     }
 
     private fun tap(key: Key) {
@@ -123,17 +137,27 @@ class CalcModel(
     private fun remove(what: Dragged) = when (what) {
         is Dragged.Level -> step(Notice.Removed) { remove(it, what.level) }
         is Dragged.Memory -> step(Notice.Removed) { forget(it, what.name) }
+        is Dragged.Line -> on(Action.ClearLine)
         is Dragged.OfKey -> Unit
     }
 
-    private fun drop(what: Dragged, at: Landing) = when (what) {
-        is Dragged.Level -> when (at) {
-            // Taking the level out moves everything above it down.
-            is Landing.Gap -> step { move(it, what.level, if (what.level < at.level) at.level - 1 else at.level) }
-            is Landing.On -> step { combine(it, what.level, at.level, at.sign) }
+    private fun stepFor(aim: Aim): Step = {
+        val (what, at) = aim
+        when (what) {
+            is Dragged.Level -> move(it, what.level, aim.level)
+            is Dragged.OfKey -> pressAt(it, at.level, what.key)
+            is Dragged.Memory -> it.now.memory[what.name]?.let { v -> insert(it, v, at.level) } ?: it
+            is Dragged.Line -> insertLine(it, at.level)
         }
-        is Dragged.OfKey -> step { pressAt(it, at.level, what.key) }
-        is Dragged.Memory -> step { s -> s.now.memory[what.name]?.let { insert(s, it, at.level) } ?: s }
+    }
+
+    private fun drop(aim: Aim) {
+        hover(null)
+        if (aim.what is Dragged.Level && aim.at is Landing.On) {
+            change { copy(menu = Menu.Combine(aim.what.level, aim.at.level)) }
+        } else {
+            step(step = stepFor(aim))
+        }
     }
 
     // --- Seeing what would happen ---
@@ -156,16 +180,26 @@ class CalcModel(
         change { copy(preview = null) }
     }
 
-    private fun hold(key: Key) {
-        change { copy(held = key) }
-        preview { press(it, key) }
+    private fun hover(aim: Aim?) {
+        if (aim == state.value.aim) return
+        stopPreview()
+        change { copy(aim = aim) }
+        // Only a key changes a value.
+        if (aim?.what is Dragged.OfKey) preview(stepFor(aim))
+    }
+
+    private fun stepFor(held: Held): Step = { if (held.upTo == null) press(it, held.key) else sumTo(it, held.upTo) }
+
+    private fun hold(what: Held) {
+        change { copy(held = what) }
+        preview(stepFor(what))
     }
 
     private fun letGo(carryOut: Boolean) {
-        val key = state.value.held ?: return
+        val what = state.value.held ?: return
         stopPreview()
         change { copy(held = null) }
-        if (carryOut) step { press(it, key) }
+        if (carryOut) step(step = stepFor(what))
     }
 
     // --- Macros ---

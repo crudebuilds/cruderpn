@@ -1,0 +1,6 @@
+# The same line endings on every computer. gradlew doesn't run with those of Windows.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.ttf binary

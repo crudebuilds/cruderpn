@@ -46,7 +46,7 @@ private fun haptic(keys: Boolean): HapticFeedback {
     return remember(phone, keys) {
         object : HapticFeedback {
             override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-                if (keys || hapticFeedbackType != HapticFeedbackType.KeyboardTap) phone.performHapticFeedback(hapticFeedbackType)
+                if (keys || hapticFeedbackType != HapticFeedbackType.VirtualKey) phone.performHapticFeedback(hapticFeedbackType)
             }
         }
     }

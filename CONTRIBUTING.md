@@ -23,7 +23,8 @@ You need JDK 17 or later and the Android SDK with platform 37.1. These are the c
 The interface tests leave pictures of every screen in `app/build/screens`. Look at them after a change to the interface.
 
 `./gradlew :app:assemblePreview` builds the app as it would be released, to try it out. It installs beside a released version. It is signed with the debug key of
-the computer it was built on, so one from another computer only installs after the first was removed.
+the computer it was built on, so one from another computer only installs after the first was removed. To sign alike on several computers, put the same key as `preview.jks` into the
+folder of the project. A copy of `~/.android/debug.keystore` will do. Git ignores the file, and it must never get into the repository.
 
 ## Recipes
 

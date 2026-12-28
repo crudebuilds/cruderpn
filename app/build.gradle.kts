@@ -14,8 +14,8 @@ android {
         // Android 10. Before raising it, see "Which phones" in docs/ARCHITECTURE.md.
         minSdk = 29
         targetSdk = 37
-        versionCode = 10
-        versionName = "0.6"
+        versionCode = 12
+        versionName = "0.7"
     }
     // The key of a real release only exists where releases are made, see docs/RELEASING.md. Without it the release stays unsigned.
     val keystore = providers.environmentVariable("STYLO_KEYSTORE").orNull
@@ -27,6 +27,9 @@ android {
             keyPassword = providers.environmentVariable("STYLO_KEY_PASSWORD").get()
         }
     }
+    // Android only accepts an update signed with the same key. Everyone who has this file, which git ignores, signs the preview alike.
+    val previewKey = rootProject.file("preview.jks")
+    if (previewKey.exists()) signingConfigs.getByName("debug").storeFile = previewKey
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -127,6 +130,7 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test)
     testImplementation(libs.coroutines.test)
+    testImplementation(libs.espresso.core)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     debugImplementation(libs.compose.ui.test.manifest)

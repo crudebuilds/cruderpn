@@ -1,9 +1,16 @@
 package org.stylorpn.ui
 
 import android.view.KeyEvent
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithText
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.stylorpn.UiTest
@@ -134,6 +141,20 @@ class KeysTest : UiTest() {
         assertTrue(box("key ENTER").top > box("key D0").bottom)
         shoot("modern")
         checkSaved()
+    }
+
+    @Spec("SHOW-6")
+    @Test
+    fun anEmptyStackIsJustEmpty() {
+        val words = SemanticsMatcher.keyIsDefined(SemanticsProperties.Text) and hasAnyAncestor(hasTestTag("stack"))
+        ui.onAllNodes(words, useUnmergedTree = true).assertCountEquals(0)
+        for (key in listOf(Key.ADD, Key.SWAP, Key.NEG)) {
+            tap(key)
+            assertNull(state.notice)
+        }
+        // Where something is there but not enough, that is worth a word.
+        tap(Key.D1, Key.ENTER, Key.ADD)
+        assertNotNull(state.notice)
     }
 
     @Spec("CALC-8", "KEY-1")

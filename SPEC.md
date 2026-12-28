@@ -155,6 +155,14 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 | `SUM` | `! EMPTY_STACK` |
 | `1 SPACE 2 SPACE 3 SUM UNDO DROP` | `1 ; 2` |
 
+- **CALC-10** A tap on the number of a level adds up everything from level 1 to there, with the line if something is typed, in one step that undo takes back. Holding the number shows those levels and their sum first, and works as in KEY-6.
+- **MENU-1** A tap on a level, with a finger or the pen, opens its menu: Edit, Copy, Duplicate, Move to level 1, Add up to here and Remove. Nothing has to be aimed at while dragging. What makes no sense on level 1 is missing there.
+- **MENU-2** A tap beside the menu or the back button closes it, and nothing has changed. So does anything else that changes the stack.
+- **EDIT-1** A double-tap on any level, with a finger or the pen, makes it a small field in its place, with its number and its value to edit. Everything else stays where it is. A tap sets the cursor.
+- **EDIT-2** While the field is open, keys write into it, signs, roots and brackets included. Enter puts the new value in the place of the old one, as one step that undo takes back. So does any key that can't be written, before it does its own work.
+- **EDIT-3** Clear, undo, the back button and a line through the field with the pen close it, and the old value stays. So it does when Enter finds the field empty. What can't be read is refused, and the field stays open.
+- **EDIT-4** On paper, what is written takes the place of what is in the field. A double-tap is Enter there as always.
+
 ## 3. Algebra
 
 - **ALG-1** Symja does what plain arithmetic can't: roots together, letters, equations, factors, derivatives and integrals.
@@ -199,6 +207,7 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 
 - **SHOW-4** Negative values on the stack are slightly red. That goes by the value, not the sign: 1 − √5 is, 5 − 1 is not, and what has a letter or is an equation never is. The minus sign always stays, so nothing depends on seeing the colour. It can be switched off.
 - **SHOW-5** Where there is more than fits, a slim bar says so: beside the stack, a long macro and the settings, and below many macros. The key for a new macro stays in sight. The function keys never need one, see SHOW-3.
+- **SHOW-6** An empty stack is just empty: no text takes its place, and a key that finds nothing there does nothing, without a message.
 
 ## 5. Pen
 
@@ -208,12 +217,12 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 - **PEN-2** A line through a level with the pen, or a scribble on it, deletes that level. The line is visible while it is drawn.
 - **PEN-3** The eraser end of a pen deletes the level it touches.
 - **PEN-4** The same on the line being typed, which it clears (a level being edited goes back to the stack), and on a memory, which it empties.
-- **PEN-5** A short slip of the pen does nothing. A tap on level 1 opens it for editing. Whatever the pen deletes, undo brings back.
+- **PEN-5** A short slip of the pen does nothing. A tap opens the menu of a level, as with a finger. Whatever the pen deletes, undo brings back.
 
 ### Writing
 
-- **PEN-6** The pen can write straight across the keys, while a tap with it still presses a key.
-- **PEN-7** The pen button opens a sheet of paper. It reads digits, x, + − × ÷, the point, brackets, fractions with a bar, roots, powers and =.
+- **PEN-6** On the keys a pen is a finger: it presses them, also when it slips a little, and never writes. The hand that holds it presses nothing.
+- **PEN-7** The pen button opens a sheet of paper, the only place to write on. It reads digits, x, + − × ÷, the point, brackets, fractions with a bar, roots, powers and =.
 - **PEN-8** On average at least 95 % of simulated handwriting is read correctly, and no example below 80 %. What isn't writing is refused.
 - **PEN-9** On the paper a double-tap is ENTER, a scribble drops level 1 or erases what is being written, a long stroke left is undo, a long stroke up swaps. Writing is never taken for one of these.
 - **PEN-10** On paper a finger writes too, unless the setting is off, until a pen comes near. Then fingers and the palm are ignored.
@@ -222,13 +231,16 @@ What Stylo RPN does. A change starts here: first the requirement, then its test,
 
 A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
-- **DRAG-1** A level dropped on the middle of another one combines the two with + − × ÷ or xʸ. Dropped between two, it moves there.
+- **DRAG-1** Dragging a level rearranges the stack: a line shows where it would go, and letting go puts it there. Over its own place nothing happens.
 - **DRAG-2** A level dropped on a key uses that key on it alone. A key dropped on a level does the same. Keys that only type take no level.
-- **DRAG-3** A level dropped on the line opens it for editing. Edit, Copy, Duplicate and Remove appear while a level is dragged.
-- **DRAG-4** A level dropped on A, B or C is stored. A memory dropped on the stack inserts its value there, and dropped on Remove it is emptied.
+- **DRAG-3** A level dropped on the line opens it for editing. While a level, a memory or the line is dragged, a wide bin takes the place of the tools.
+- **DRAG-4** A level dropped on A, B or C is stored. A memory dropped on the stack inserts its value there, and dropped on the bin it is emptied.
 - **DRAG-5** Text from another app can be dropped on the stack, and levels can be dropped on other apps.
 - **DRAG-6** What is being typed isn't touched by a drop somewhere else.
 - **DRAG-7** Swiping a level sideways with a finger removes it.
+- **DRAG-8** Resting over another level for half a second marks it. Letting go then opens a menu with both values and + − × ÷ and xʸ between them, and a tap on one combines the two. Closing the menu changes nothing. Moving on rearranges again.
+- **DRAG-9** What is being typed can be dragged from the line into any gap of the stack, which puts it in there. The pen pulls it up at once.
+- **DRAG-10** While something is over the stack, the line below says what letting go would do: which level it becomes, with the same number in the gap, which two levels would be combined, or what the key would make of the level.
 
 ## 7. Keys
 
@@ -238,6 +250,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-4** A hardware keyboard works too, also in the macro editor.
 - **KEY-5** An update may change a layout that was never arranged, but not one that was.
 - **KEY-6** Holding + adds up the whole stack, holding × multiplies it. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
+- **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, the setting here says so.
 
 ## 8. Macros
 

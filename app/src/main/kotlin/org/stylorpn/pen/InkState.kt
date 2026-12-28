@@ -30,18 +30,18 @@ interface PenActions {
 /** What a gesture has just done, shown large for a moment. */
 enum class Done { ENTERED, COPIED, SWAPPED, UNDONE, DROPPED, CLEARED, ERASED }
 
-/** The ink on the pad, in dp. It is read once the pen rests; gestures act at once. */
+/** The ink on the paper, in dp. It is read once the pen rests; gestures act at once. */
 class InkState(private val actions: PenActions, private val scope: CoroutineScope) {
     var strokes by mutableStateOf(emptyList<Stroke>())
         private set
     var done by mutableStateOf<Done?>(null)
         private set
 
-    /** True while the pen is in use, and for a moment after, so that a double-tap isn't taken for a key. */
+    /** True while the pen is in use, and for a moment after, so that the help doesn't flash between two numbers. */
     var active by mutableStateOf(false)
         private set
 
-    /** The size of the pad, which decides what a long stroke is. */
+    /** The size of the paper, which decides what a long stroke is. */
     var width = 0.0
     var height = 0.0
 
@@ -126,7 +126,7 @@ class InkState(private val actions: PenActions, private val scope: CoroutineScop
         }
     }
 
-    /** Takes the ink off the pad and hands over what it says. */
+    /** Takes the ink off the paper and hands over what it says. */
     private fun read(): Ink? {
         reading?.cancel()
         val written = strokes
@@ -143,7 +143,7 @@ class InkState(private val actions: PenActions, private val scope: CoroutineScop
     private fun act(gesture: Gesture) {
         leaveSoon()
         val hadInk = strokes.isNotEmpty()
-        // With ink on the pad, these two only take that away.
+        // With ink on the paper, these two only take that away.
         if (hadInk && (gesture == Gesture.DROP || gesture == Gesture.UNDO)) {
             reading?.cancel()
             strokes = emptyList()

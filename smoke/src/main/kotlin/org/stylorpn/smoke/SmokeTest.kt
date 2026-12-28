@@ -1,6 +1,7 @@
 package org.stylorpn.smoke
 
 import android.content.Intent
+import android.graphics.Point
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -102,6 +103,39 @@ class SmokeTest {
         see("6")
         tap("Undo", "Plus")
         see("5")
+    }
+
+    private fun middle(name: String): Point {
+        see(name)
+        return device.findObject(By.pkg(APP).desc(name)).visibleCenter
+    }
+
+    /** Holds something, and takes it to another place in few steps, because one that ends slowly is resting there. */
+    private fun move(from: Point, to: Point) = device.drag(from.x, from.y, to.x, to.y, 10)
+
+    /** Holds something, takes it to another place and rests there. */
+    private fun rest(from: Point, to: Point) = device.swipe(arrayOf(from, from, from, to, to, to), 100)
+
+    @Test
+    fun levelsHaveAMenuAndCanBeDragged() {
+        // Values that aren't on a key as well.
+        tap("1", "1", "Space", "1", "2", "Space", "1", "3", "Enter")
+        see("13")
+        // Level 3 goes to the bottom, below the middle of level 1.
+        move(middle("11"), middle("13").apply { y += device.displayHeight / 80 })
+        device.waitForIdle()
+        assertTrue("11 is still on top", middle("11").y > middle("13").y)
+        // 13 comes to rest on 12.
+        rest(middle("13"), middle("12"))
+        tap("12−13")
+        see("−1")
+        // A tap opens the menu.
+        tap("11")
+        val remove = device.wait(Until.findObject(By.pkg(APP).text("Remove")), PATIENCE)
+        assertNotNull(remove)
+        remove.click()
+        assertTrue(device.wait(Until.gone(By.pkg(APP).desc("11")), PATIENCE))
+        see("−1")
     }
 
     @Test

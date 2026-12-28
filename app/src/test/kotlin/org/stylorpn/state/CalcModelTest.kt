@@ -157,7 +157,7 @@ class CalcModelTest {
         model.press(Key.D7, Key.ENTER, Key.D5)
         val before = model.state.value.session.now
         for (a in listOf(Action.Edit(9), Action.PressAt(9, Key.SQRT), Action.Duplicate(9), Action.Remove(Dragged.Level(9)))) model.on(a)
-        model.on(Action.Drop(Dragged.Memory('C'), Landing.Gap(1)))
+        model.on(Action.Drop(Aim(Dragged.Memory('C'), Landing.Gap(1))))
         assertEquals(before, model.state.value.session.now)
     }
 
@@ -220,7 +220,7 @@ class CalcModelTest {
         val model = start()
         model.press(Key.D2, Key.ENTER, Key.D3)
         val saves = storage.saves
-        model.on(Action.Hold(Key.PRODUCT))
+        model.on(Action.Hold(Held(Key.PRODUCT)))
         test.runCurrent()
         assertEquals("6", model.state.value.preview?.now?.stack?.joinToString(transform = Format::show))
         model.on(Action.LetGo(carryOut = false))
@@ -228,7 +228,7 @@ class CalcModelTest {
         assertEquals(listOf("2"), model.stack)
         assertEquals(saves, storage.saves)
         // Faster than the preview.
-        model.on(Action.Hold(Key.PRODUCT))
+        model.on(Action.Hold(Held(Key.PRODUCT)))
         model.on(Action.LetGo(carryOut = true))
         test.runCurrent()
         assertEquals(listOf("6"), model.stack)

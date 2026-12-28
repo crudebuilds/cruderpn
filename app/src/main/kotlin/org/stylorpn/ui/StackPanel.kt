@@ -3,16 +3,16 @@ package org.stylorpn.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,43 +41,69 @@ import androidx.compose.ui.draganddrop.DragAndDropEvent
 import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.stylorpn.R
+import org.stylorpn.core.Entry
 import org.stylorpn.core.Key
+import org.stylorpn.core.State
 import org.stylorpn.core.maths.Format
 import org.stylorpn.core.maths.Value
 import org.stylorpn.core.maths.Write
 import org.stylorpn.core.maths.isNegative
 import org.stylorpn.pen.PenOnItem
+import org.stylorpn.pen.crossOut
 import org.stylorpn.pen.inkOf
 import org.stylorpn.state.Action
+import org.stylorpn.state.Aim
 import org.stylorpn.state.Dragged
+import org.stylorpn.state.Held
 import org.stylorpn.state.Landing
+import org.stylorpn.state.Menu
 
-/** With [takingPart], all levels light up, one after the other from the bottom. */
+/** While something is [held], the levels that take part light up, one after the other from the bottom. */
 @Composable
-fun StackPanel(stack: List<Value>, redNegatives: Boolean, takingPart: Boolean, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
+fun StackPanel(
+    now: State,
+    redNegatives: Boolean,
+    held: Held?,
+    aim: Aim?,
+    menu: Menu?,
+    onAction: (Action) -> Unit,
+    onCopy: (level: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val list = rememberLazyListState()
     val drag = LocalDrag.current
     val stackItems = remember { StackItems() }
-    val items = remember(stack) { stackItems.match(stack) }
-    var landing by remember { mutableStateOf<Landing?>(null) }
-    LaunchedEffect(items) { if (drag.dragged == null) list.animateScrollToItem(0) }
+    val items = remember(now.stack) { stackItems.match(now.stack) }
+    val field = now.entry.level
+    // Level 1 comes back into sight after every step, but not after one in a field further up.
+    var stay by remember { mutableStateOf(false) }
+    LaunchedEffect(items, field) {
+        when {
+            field != null -> if (list.layoutInfo.visibleItemsInfo.none { it.index == field - 1 }) list.animateScrollToItem(field - 1)
+            !stay && drag.dragged == null -> list.animateScrollToItem(0)
+        }
+        stay = field != null
+    }
 
-    Box(modifier.stackTarget(list, onAction) { landing = it }.testTag("stack")) {
-        if (items.isEmpty()) Empty(Modifier.align(Alignment.Center))
+    Box(modifier.stackTarget(list, onAction).testTag("stack")) {
         LazyColumn(
             Modifier.fillMaxSize().scrollbar(list.scrollIndicatorState),
             list,
@@ -85,18 +112,19 @@ fun StackPanel(stack: List<Value>, redNegatives: Boolean, takingPart: Boolean, o
         ) {
             itemsIndexed(items.asReversed(), key = { _, item -> item.id }) { i, item ->
                 val level = i + 1
-                val at = landing
+                val at = aim?.at
+                if (level == field) return@itemsIndexed Field(now.entry, level, onAction, Modifier.animateItem())
                 Swipeable({ onAction(Action.Remove(Dragged.Level(level))) }, Modifier.animateItem()) {
                     Level(
                         level,
                         item.value,
                         colorOf(item.value, redNegatives),
-                        back(takingPart, level),
+                        back(held != null && level <= (held.upTo ?: level), level),
                         onAction,
-                        on = (at as? Landing.On)?.takeIf { it.level == level },
-                        gapBelow = at == Landing.Gap(level),
-                        gapAbove = i == items.lastIndex && at == Landing.Gap(level + 1),
-                    )
+                        on = at == Landing.On(level),
+                        gapBelow = aim?.level?.takeIf { at == Landing.Gap(level) },
+                        gapAbove = aim?.level?.takeIf { i == items.lastIndex && at == Landing.Gap(level + 1) },
+                    ) { StackMenu(menu, level, now, onAction, onCopy) }
                 }
             }
         }
@@ -121,36 +149,80 @@ private fun back(takingPart: Boolean, level: Int): Color {
     return back
 }
 
-/** Accepts levels, keys, memories and text, and tells [onLanding] where they would go. */
+/** Accepts levels, keys, memories, what is being typed, and text. */
 @Composable
-private fun Modifier.stackTarget(list: LazyListState, onAction: (Action) -> Unit, onLanding: (Landing?) -> Unit): Modifier {
+private fun Modifier.stackTarget(list: LazyListState, onAction: (Action) -> Unit): Modifier {
     val drag = LocalDrag.current
+    val scope = rememberCoroutineScope()
+    val currentHaptic by rememberUpdatedState(LocalHapticFeedback.current)
     val currentOnAction by rememberUpdatedState(onAction)
-    val target = remember(list, drag) {
+    val slack = with(LocalDensity.current) { RESTING.toPx() }
+    val target = remember(list, drag, slack) {
         object : DragAndDropTarget {
             var origin = Offset.Zero
+            private var at = Offset.Zero
 
-            private fun land(event: DragAndDropEvent) = locate(list, event.position - origin, drag.dragged)
+            /** Waits for the finger to rest, since it came to [restAt]. */
+            private var resting: Job? = null
+            private var restAt = Offset.Unspecified
 
-            override fun onEntered(event: DragAndDropEvent) = onLanding(land(event))
+            /** The level that would be combined with the dragged one. */
+            private var meeting: Int? = null
 
-            override fun onMoved(event: DragAndDropEvent) = onLanding(land(event))
+            private fun aim() = drag.dragged?.let { what -> locate(list, at, what, meeting)?.let { Aim(what, it) } }
 
-            override fun onExited(event: DragAndDropEvent) = onLanding(null)
+            private fun show() = currentOnAction(Action.Hover(aim()))
+
+            private fun follow(event: DragAndDropEvent) {
+                at = event.position - origin
+                if (meeting != null && levelAt(list, at) != meeting) meeting = null
+                val moved = restAt == Offset.Unspecified || (at - restAt).getDistance() > slack
+                if (drag.dragged is Dragged.Level && meeting == null && moved) {
+                    restAt = at
+                    resting?.cancel()
+                    resting = scope.launch {
+                        delay(REST)
+                        meet()
+                    }
+                }
+                show()
+            }
+
+            private fun meet() {
+                val level = levelAt(list, at) ?: return
+                if (drag.dragged == Dragged.Level(level)) return
+                meeting = level
+                currentHaptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                show()
+            }
+
+            private fun leave() {
+                resting?.cancel()
+                restAt = Offset.Unspecified
+                meeting = null
+                currentOnAction(Action.Hover(null))
+            }
+
+            override fun onEntered(event: DragAndDropEvent) = follow(event)
+
+            override fun onMoved(event: DragAndDropEvent) = follow(event)
+
+            override fun onExited(event: DragAndDropEvent) = leave()
 
             override fun onEnded(event: DragAndDropEvent) {
-                onLanding(null)
+                leave()
                 drag.dragged = null
             }
 
             override fun onDrop(event: DragAndDropEvent): Boolean {
-                val at = land(event)
-                val what = drag.dragged
-                onLanding(null)
-                if (what == null) {
+                at = event.position - origin
+                val aim = aim()
+                val fromOutside = drag.dragged == null
+                leave()
+                if (fromOutside) {
                     event.text?.let { currentOnAction(Action.Paste(it)) }
-                } else if (at != null) {
-                    currentOnAction(Action.Drop(what, at))
+                } else if (aim != null) {
+                    currentOnAction(Action.Drop(aim))
                 }
                 return true
             }
@@ -158,6 +230,12 @@ private fun Modifier.stackTarget(list: LazyListState, onAction: (Action) -> Unit
     }
     return onGloballyPositioned { target.origin = it.positionInRoot() }.dragAndDropTarget({ true }, target)
 }
+
+/** So many milliseconds over a level mark it to be combined, */
+private const val REST = 500L
+
+/** and a finger that moves less than this is resting. */
+private val RESTING = 10.dp
 
 /** Swiping sideways removes it. */
 @Composable
@@ -177,6 +255,9 @@ private fun Removing(direction: SwipeToDismissBoxValue) {
     }
 }
 
+/** So much on the left belongs to the number of a level. */
+private val NUMBER_WIDTH = 56.dp
+
 @Composable
 private fun Level(
     level: Int,
@@ -184,29 +265,52 @@ private fun Level(
     color: Color,
     back: Color,
     onAction: (Action) -> Unit,
-    on: Landing.On?,
-    gapBelow: Boolean,
-    gapAbove: Boolean,
+    on: Boolean,
+    gapBelow: Int?,
+    gapAbove: Int?,
+    menu: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val dragged = LocalDrag.current.dragged
     val currentLevel by rememberUpdatedState(level)
     val currentOnAction by rememberUpdatedState(onAction)
     val pen = remember { PenOnItem { currentOnAction(Action.Remove(Dragged.Level(currentLevel))) } }
-    val onTap: (() -> Unit)? = if (level == 1) ({ onAction(Action.Edit(1)) }) else null
+    // The sum of one level would be nothing new.
+    val grip = if (level == 1) {
+        null
+    } else {
+        val hold = Hold(
+            stringResource(R.string.sum_to_here),
+            { onAction(Action.Hold(Held(Key.SUM, level))) },
+            { yes -> onAction(Action.LetGo(yes)) },
+        )
+        Grip(NUMBER_WIDTH, hold) { onAction(Action.SumTo(level)) }
+    }
     Box(
         Modifier
             .fillMaxWidth()
             .background(back)
-            .gaps(colors.primary, below = gapBelow, above = gapAbove)
             .inkOf(pen, colors.error)
             .testTag("row$level")
-            .tapOrDrag(Dragged.Level(level), Format.plain(value), pen = pen, onTap = onTap),
+            .tapOrDrag(
+                Dragged.Level(level),
+                Format.plain(value),
+                pen = pen,
+                grip = grip,
+                onDoubleTap = { onAction(Action.EditInPlace(level)) },
+                onTap = { onAction(Action.Show(Menu.OfLevel(level))) },
+            ),
     ) {
-        val meets = on != null && dragged !is Dragged.OfKey
-        val faded = meets || dragged == Dragged.Level(level)
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 5.dp).alpha(if (faded) .25f else 1f),
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 5.dp).alpha(
+                if (dragged ==
+                    Dragged.Level(level)
+                ) {
+                    .25f
+                } else {
+                    1f
+                },
+            ),
             Arrangement.spacedBy(16.dp),
             Alignment.CenterVertically,
         ) {
@@ -214,76 +318,85 @@ private fun Level(
             val size = if (level == 1) 32.sp else 24.sp
             MathText(Write.tex(value), Format.show(value), size, color, Modifier.weight(1f).testTag("level$level"))
         }
-        if (meets) {
-            Signs(on.sign)
-        } else if (on != null) {
-            Box(Modifier.matchParentSize().background(colors.primary.copy(alpha = .18f)))
-        }
-    }
-}
-
-/** A line where something would be put in. */
-private fun Modifier.gaps(color: Color, below: Boolean, above: Boolean) = drawWithContent {
-    drawContent()
-    val height = 3.dp.toPx()
-    if (below) drawRect(color, Offset(0f, size.height - height), size.copy(height = height))
-    if (above) drawRect(color, Offset.Zero, size.copy(height = height))
-}
-
-/** What two values that meet can do. */
-private val MEETING_SIGNS = listOf(Key.ADD to "+", Key.SUB to "−", Key.MUL to "×", Key.DIV to "÷", Key.POW to "xʸ")
-
-@Composable
-private fun BoxScope.Signs(chosen: Key) {
-    val colors = MaterialTheme.colorScheme
-    Row(Modifier.matchParentSize().padding(vertical = 4.dp)) {
-        for ((key, text) in MEETING_SIGNS) {
-            val (back, front) = if (key ==
-                chosen
-            ) {
-                colors.primary to colors.onPrimary
-            } else {
-                colors.primaryContainer to colors.onPrimaryContainer
-            }
+        if (on) {
             Box(
-                Modifier.weight(1f).fillMaxHeight().padding(horizontal = 3.dp).clip(RoundedCornerShape(14.dp)).background(back),
-                Alignment.Center,
-            ) { Text(text, color = front, fontSize = 24.sp, fontWeight = FontWeight.Medium) }
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        colors.primary.copy(alpha = .18f),
+                    ).border(3.dp, colors.primary, RoundedCornerShape(14.dp)),
+            )
         }
+        if (gapBelow != null) Gap(gapBelow, Alignment.BottomStart)
+        if (gapAbove != null) Gap(gapAbove, Alignment.TopStart)
+        menu()
     }
 }
+
+/** A level that is being edited in its place. */
+@Composable
+private fun Field(entry: Entry, level: Int, onAction: (Action) -> Unit, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val currentOnAction by rememberUpdatedState(onAction)
+    val pen = remember { PenOnItem { currentOnAction(Action.ClearLine) } }
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .crossOut(pen)
+            .inkOf(pen, colors.error)
+            .testTag("field$level")
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        Arrangement.spacedBy(10.dp),
+        Alignment.CenterVertically,
+    ) {
+        Text("$level:", color = colors.primary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Box(
+            Modifier
+                .weight(1f)
+                .clip(shape)
+                .background(colors.surfaceContainerLow)
+                .border(2.dp, colors.primary, shape)
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+        ) { TypedLine(entry, { onAction(Action.MoveCursor(it)) }, 24.sp) }
+    }
+}
+
+/** A line where something would be put in, with the number of the level that it becomes. */
+@Composable
+private fun BoxScope.Gap(level: Int, edge: Alignment) = Box(Modifier.matchParentSize().testTag("gap"), edge) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxWidth().height(4.dp).background(colors.primary))
+    val shape = RoundedCornerShape(11.dp)
+    Box(Modifier.padding(start = 10.dp).height(22.dp).widthIn(min = 30.dp).clip(shape).background(colors.primary), Alignment.Center) {
+        Text("$level", color = colors.onPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** The level at this point, if there is one. The list grows upwards from level 1, so positions count from the bottom. */
+private fun levelAt(list: LazyListState, at: Offset): Int? {
+    val up = list.fromBottom(at)
+    return list.layoutInfo.visibleItemsInfo.find { up >= it.offset && up < it.offset + it.size }?.let { it.index + 1 }
+}
+
+private fun LazyListState.fromBottom(at: Offset) = layoutInfo.run { viewportSize.height - at.y + viewportStartOffset }
 
 /**
- * Where [at] is on the list. The middle of a level takes a value or a key; its edges make room for a value of its own.
- * The list grows upwards from level 1, so positions count from the bottom.
+ * What a drop at this point would do. Keys go to a level, levels and memories between two, unless a level is [meeting] the dragged one.
  */
-private fun locate(list: LazyListState, at: Offset, dragged: Dragged?): Landing? {
-    val info = list.layoutInfo
-    val up = info.viewportSize.height - at.y + info.viewportStartOffset
-    val items = info.visibleItemsInfo
-    if (items.isEmpty() || up < items.first().offset) return Landing.Gap(1)
-    val hit = items.firstOrNull { up < it.offset + it.size } ?: return Landing.Gap(items.last().index + 2)
-    val level = hit.index + 1
-    if (dragged is Dragged.OfKey) return Landing.On(level, dragged.key)
-    if (dragged == Dragged.Level(level)) return null
-    // Only a level can meet another one. Everything else goes above or below.
-    val edge = if (dragged is Dragged.Level) .25f else .5f
-    val part = (up - hit.offset) / hit.size
-    if (part <= edge) return Landing.Gap(level)
-    if (part >= 1 - edge) return Landing.Gap(level + 1)
-    val across = (at.x / info.viewportSize.width * MEETING_SIGNS.size).toInt()
-    return Landing.On(level, MEETING_SIGNS[across.coerceIn(MEETING_SIGNS.indices)].first)
-}
-
-@Composable
-private fun Empty(modifier: Modifier) {
-    Column(modifier.padding(32.dp), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.empty_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Text(
-            stringResource(R.string.empty_text),
-            Modifier.widthIn(max = 340.dp),
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+private fun locate(list: LazyListState, at: Offset, dragged: Dragged, meeting: Int?): Landing? {
+    val up = list.fromBottom(at)
+    val items = list.layoutInfo.visibleItemsInfo
+    val hit = items.find { up >= it.offset && up < it.offset + it.size }
+    val level = hit?.let { it.index + 1 }
+    if (level != null && (level == meeting || dragged is Dragged.OfKey)) return Landing.On(level)
+    val gap = when {
+        hit != null -> if (up < hit.offset + hit.size / 2f) hit.index + 1 else hit.index + 2
+        items.isEmpty() || up < items.first().offset -> 1
+        else -> items.last().index + 2
     }
+    // On both sides of its own place a level would stay where it is.
+    val stays = dragged is Dragged.Level && (gap == dragged.level || gap == dragged.level + 1)
+    return if (stays) null else Landing.Gap(gap)
 }

@@ -19,6 +19,7 @@ import org.stylorpn.state.Action
 import org.stylorpn.state.Board
 import org.stylorpn.state.Dragged
 import org.stylorpn.state.KeyLayout
+import org.stylorpn.state.Menu
 import org.stylorpn.state.Page
 
 /** What it looks like on all kinds of screens. */
@@ -46,7 +47,15 @@ class LooksTest : UiTest() {
     fun ownColours() {
         example()
         shoot("own")
-        drop(Dragged.Level(1), level(3, .3f)) { shoot("drag") }
+        drop(Dragged.Level(1), level(3)) { shoot("move") }
+        drop(Dragged.Level(1), level(3, .3f)) {
+            rest(700)
+            shoot("drag")
+        }
+        drawMenu("menusigns")
+        on(Action.Show(Menu.OfLevel(2)))
+        drawMenu("menu")
+        on(Action.Show(null))
     }
 
     @Spec("SHOW-2")

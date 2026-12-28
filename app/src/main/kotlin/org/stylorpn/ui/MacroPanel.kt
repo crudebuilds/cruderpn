@@ -227,7 +227,7 @@ private fun Caption(text: Int) =
 @Composable
 private fun ColumnScope.Top(session: Session, redNegatives: Boolean) {
     val (stack, entry) = session.now
-    val typing = entry.text.isNotEmpty()
+    val typing = entry.text.isNotEmpty() && entry.level == null
     if (stack.isEmpty() && !typing) return Caption(R.string.macro_empty_result)
     val shown = stack.takeLast(if (typing) 1 else 2)
     Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Bottom, Alignment.End) {

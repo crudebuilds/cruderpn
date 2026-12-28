@@ -149,6 +149,5 @@ class WorksheetTest : UiTest() {
     @Test
     fun thereHasToBeSomethingToShare() {
         ui.onNodeWithContentDescription("Share").assertIsNotEnabled()
-        ui.onNodeWithText("Type a number or write one").assertExists()
     }
 }

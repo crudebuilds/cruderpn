@@ -22,6 +22,7 @@ import org.stylorpn.core.Macro
 import org.stylorpn.state.Action
 import org.stylorpn.state.AppState
 import org.stylorpn.state.Dragged
+import org.stylorpn.state.Held
 import org.stylorpn.state.PAPER_KEYS
 import org.stylorpn.state.Page
 
@@ -88,7 +89,7 @@ fun RecordingKey(key: Key, onAction: (Action) -> Unit, modifier: Modifier) {
 private fun WorkingKey(key: Key, onAction: (Action) -> Unit, tap: Action, modifier: Modifier) {
     var hover by remember { mutableStateOf(false) }
     val held = key.held
-    val hold = held?.let { Hold(nameOf(it.look), { onAction(Action.Hold(it)) }, { yes -> onAction(Action.LetGo(yes)) }) }
+    val hold = held?.let { Hold(nameOf(it.look), { onAction(Action.Hold(Held(it))) }, { yes -> onAction(Action.LetGo(yes)) }) }
     KeyButton(key.look, modifier.testTag("key $key"), hover, hint = (held?.look?.face as? Face.Sign)?.text) { press, name ->
         dropTarget({ d -> (d as? Dragged.Level)?.takeIf { key.usesStack } }, { hover = it }) { onAction(Action.PressAt(it.level, key)) }
             .tapOrDrag(Dragged.OfKey(key).takeIf { key.usesStack }, name, press, hold = hold) { onAction(tap) }

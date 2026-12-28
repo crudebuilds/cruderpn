@@ -10,34 +10,45 @@ import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import org.stylorpn.core.pen.InkPoint
-import kotlin.math.hypot
 
-/**
- * Lets a pen write on top of whatever is here. A pen that only taps still presses the key below, unless there is ink already.
- * On [paper] everything is writing. A [finger] may write too until a pen comes near. Then the resting hand is ignored.
- */
-fun Modifier.handwriting(ink: InkState, paper: Boolean, finger: Boolean) = pointerInput(ink, paper, finger) {
+/** Turns what a pen draws here into [ink]. A [finger] may write too until a pen comes near. Then the resting hand is ignored. */
+fun Modifier.handwriting(ink: InkState, finger: Boolean) = pointerInput(ink, finger) {
     ink.width = (size.width / density).toDouble()
     ink.height = (size.height / density).toDouble()
-    val writer = Writer(ink, paper, finger, density)
+    val writer = Writer(ink, finger, density)
     awaitPointerEventScope {
         while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach(writer::take)
     }
 }
 
+/** Keeps the hand that holds a pen from touching what is here. */
+fun Modifier.ignoreHand() = pointerInput(Unit) {
+    // Fingers have to work again soon after the pen.
+    val pen = PenNear(milliseconds = 700)
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { if (pen.isHand(it)) it.consume() }
+    }
+}
+
+/** For so many [milliseconds] after a pen was near, a touch is the hand that holds it. */
+private class PenNear(private val milliseconds: Long) {
+    private var at = Long.MIN_VALUE / 2
+
+    fun isHand(p: PointerInputChange): Boolean {
+        if (p.isPen) at = p.uptimeMillis
+        return p.type == PointerType.Touch && p.uptimeMillis - at < milliseconds
+    }
+}
+
 /** Decides which touches are writing, and turns them into ink. */
-private class Writer(private val ink: InkState, private val paper: Boolean, private val finger: Boolean, private val density: Float) {
-    /** The pen or finger that is followed, from where and when it came down, and whether that has become writing. */
+private class Writer(private val ink: InkState, private val finger: Boolean, private val density: Float) {
+    /** The pen or finger that is writing. */
     private var id: PointerId? = null
-    private var start = InkPoint(.0, .0)
-    private var startTime = 0L
-    private var writing = false
-    private var penAt = Long.MIN_VALUE / 2
+    private val pen = PenNear(milliseconds = 60_000)
 
     fun take(p: PointerInputChange) {
-        if (p.isPen) penAt = p.uptimeMillis
         when {
-            isPalm(p) -> ignore(p)
+            pen.isHand(p) -> ignore(p)
             p.changedToDownIgnoreConsumed() -> if (id == null && (p.isPen || finger)) down(p)
             p.id != id -> Unit
             p.changedToUpIgnoreConsumed() -> up(p)
@@ -47,67 +58,35 @@ private class Writer(private val ink: InkState, private val paper: Boolean, priv
 
     private fun point(o: Offset) = InkPoint((o.x / density).toDouble(), (o.y / density).toDouble())
 
-    private fun isPalm(p: PointerInputChange) =
-        p.type == PointerType.Touch && p.uptimeMillis - penAt < if (paper) PALM_ON_PAPER else PALM_ON_KEYS
-
     private fun ignore(p: PointerInputChange) {
         // The hand may have come down just before the pen.
         if (p.id == id) {
-            if (writing) ink.cancel()
-            release()
+            ink.cancel()
+            id = null
         }
         p.consume()
     }
 
     private fun down(p: PointerInputChange) {
         id = p.id
-        start = point(p.position)
-        startTime = p.uptimeMillis
-        if (paper || ink.active) {
-            begin()
-            p.consume()
-        }
+        ink.begin(point(p.position), p.uptimeMillis)
+        p.consume()
     }
 
     private fun move(p: PointerInputChange) {
-        val at = point(p.position)
-        if (!writing && hypot(at.x - start.x, at.y - start.y) > TAP_SLACK) begin()
-        if (writing) {
-            p.historical.forEach { ink.add(point(it.position)) }
-            ink.add(at)
-            p.consume()
-        }
+        p.historical.forEach { ink.add(point(it.position)) }
+        ink.add(point(p.position))
+        p.consume()
     }
 
     private fun up(p: PointerInputChange) {
-        if (writing) {
-            if (p.isConsumed) {
-                ink.cancel()
-            } else {
-                ink.add(point(p.position))
-                ink.end(p.uptimeMillis)
-            }
-            p.consume()
+        if (p.isConsumed) {
+            ink.cancel()
+        } else {
+            ink.add(point(p.position))
+            ink.end(p.uptimeMillis)
         }
-        release()
-    }
-
-    private fun begin() {
-        writing = true
-        ink.begin(start, startTime)
-    }
-
-    private fun release() {
+        p.consume()
         id = null
-        writing = false
-    }
-
-    private companion object {
-        /** For so many milliseconds after the pen was near, a touch is the hand that holds it. Keys have to work again sooner. */
-        const val PALM_ON_PAPER = 60_000
-        const val PALM_ON_KEYS = 700
-
-        /** A tap may move this far, in dp. */
-        const val TAP_SLACK = 7
     }
 }

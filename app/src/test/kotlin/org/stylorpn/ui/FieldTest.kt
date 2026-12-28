@@ -1,0 +1,192 @@
+package org.stylorpn.ui
+
+import android.content.ClipboardManager
+import android.view.MotionEvent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.espresso.Espresso
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.stylorpn.UiTest
+import org.stylorpn.core.Key
+import org.stylorpn.core.Spec
+import org.stylorpn.state.Action
+import org.stylorpn.state.Dragged
+import org.stylorpn.state.Held
+import org.stylorpn.state.Menu
+
+/** What a level does in its place: the field, and adding up to its number. */
+class FieldTest : UiTest() {
+    private fun doubleTap(level: Int, tool: Int) {
+        repeat(2) { stroke("row$level", 0, 0, tool = tool) }
+        settle()
+    }
+
+    private fun tapNumber(level: Int) {
+        pen("row$level", 25, 20, tool = MotionEvent.TOOL_TYPE_FINGER)
+        rest(400)
+    }
+
+    @Spec("EDIT-1", "EDIT-2", "GEN-5")
+    @Test
+    fun aDoubleTapEditsALevelInItsPlace() {
+        for (tool in listOf(MotionEvent.TOOL_TYPE_FINGER, MotionEvent.TOOL_TYPE_STYLUS)) {
+            fill()
+            doubleTap(3, tool)
+            assertEquals(3, state.session.now.entry.level)
+            tap(Key.D5, Key.ADD, Key.X)
+            assertEquals("25+x", line())
+            assertEquals("1 | 2 | 3 | 4", stack())
+            checkSaved()
+            // A tap sets the cursor.
+            pen("field3", 60, 26, tool = tool)
+            settle()
+            assertEquals(0, state.session.now.entry.cursor)
+            tap(Key.D1)
+            shoot("field")
+            tap(Key.ENTER)
+            assertEquals("1 | 125+x | 3 | 4" to "", stack() to line())
+            ui.onAllNodesWithTag("field3").assertCountEquals(0)
+            tapNamed("Undo")
+            assertEquals("1 | 2 | 3 | 4" to "", stack() to line())
+        }
+    }
+
+    @Spec("EDIT-3", "PEN-4")
+    @Test
+    fun theFieldCanBeGivenUp() {
+        fill()
+        val ways = listOf<() -> Unit>(
+            { tap(Key.CLEAR) },
+            { tapNamed("Undo") },
+            { ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() } },
+            { stroke("field2", -40, 2, 40, -3) },
+        )
+        for (giveUp in ways) {
+            doubleTap(2, MotionEvent.TOOL_TYPE_FINGER)
+            tap(Key.D9)
+            assertEquals("39", line())
+            giveUp()
+            settle()
+            assertEquals("1 | 2 | 3 | 4" to "", stack() to line())
+            assertNull(state.notice)
+        }
+    }
+
+    @Spec("EDIT-1")
+    @Test
+    fun farUpTheFieldStaysInSight() {
+        for (i in 1..30) on(Action.Paste("$i"))
+        on(Action.EditInPlace(25))
+        val field = box("field25")
+        val stack = box("stack")
+        assertEquals(true, field.top >= stack.top && field.bottom <= stack.bottom)
+        type(Key.D0, Key.ENTER)
+        rest(1000)
+        assertEquals(true, box("row25").top >= stack.top)
+        type(Key.D1, Key.ENTER)
+        rest(1000)
+        assertEquals(true, box("row1").bottom <= stack.bottom)
+    }
+
+    @Spec("CALC-10")
+    @Test
+    fun theNumberOfALevelAddsUpToThere() {
+        fill()
+        tapNumber(3)
+        assertEquals("1 | 9", stack())
+        tapNamed("Undo")
+        assertEquals("1 | 2 | 3 | 4", stack())
+        type(Key.D5)
+        tapNumber(2)
+        assertEquals("1 | 2 | 12" to "", stack() to line())
+        tapNamed("Undo")
+        type(Key.CANCEL)
+        // Level 1 alone has nothing to add up.
+        tapNumber(1)
+        assertEquals(Menu.OfLevel(1), state.menu)
+        assertEquals("1 | 2 | 3 | 4", stack())
+    }
+
+    /** Opens the menu of a level with a tap, and taps something in it. */
+    private fun choose(level: Int, what: String, tool: Int = MotionEvent.TOOL_TYPE_FINGER) {
+        fill()
+        stroke("row$level", 0, 0, tool = tool)
+        rest(400)
+        assertEquals(Menu.OfLevel(level), state.menu)
+        tapText(what)
+        assertNull(state.menu)
+    }
+
+    @Spec("MENU-1", "PEN-5")
+    @Test
+    fun aTapOnALevelOpensItsMenu() {
+        choose(3, "Edit", MotionEvent.TOOL_TYPE_STYLUS)
+        assertEquals("2" to 3, line() to state.session.now.entry.level)
+        choose(3, "Duplicate")
+        assertEquals("1 | 2 | 3 | 4 | 2", stack())
+        choose(3, "Move to level 1")
+        assertEquals("1 | 3 | 4 | 2", stack())
+        choose(3, "Add up to here")
+        assertEquals("1 | 9", stack())
+        choose(3, "Remove")
+        assertEquals("1 | 3 | 4", stack())
+        choose(3, "Copy")
+        assertEquals("1 | 2 | 3 | 4", stack())
+        val clipboard = ui.activity.getSystemService(ClipboardManager::class.java)
+        assertEquals("2", clipboard.primaryClip?.getItemAt(0)?.text.toString())
+    }
+
+    @Spec("MENU-1", "MENU-2")
+    @Test
+    fun aMenuClosesWithoutAChange() {
+        fill()
+        on(Action.Show(Menu.OfLevel(1)))
+        ui.onNodeWithText("Remove").assertExists()
+        ui.onNodeWithText("Move to level 1").assertDoesNotExist()
+        ui.onNodeWithText("Add up to here").assertDoesNotExist()
+        Espresso.pressBack()
+        settle()
+        assertNull(state.menu)
+        assertEquals("1 | 2 | 3 | 4", stack())
+        // The level may be another one after that.
+        on(Action.Show(Menu.OfLevel(2)))
+        type(Key.SWAP)
+        assertNull(state.menu)
+    }
+
+    @Spec("CALC-10")
+    @Test
+    fun holdingTheNumberShowsTheSumFirst() {
+        fill()
+        val row = ui.onNodeWithTag("row3")
+        row.performTouchInput { down(Offset(25 * density, centerY)) }
+        ui.mainClock.advanceTimeBy(700)
+        settle()
+        assertEquals(Held(Key.SUM, 3), state.held)
+        ui.onNode(hasContentDescription("9") and hasAnyAncestor(hasTestTag("result")), useUnmergedTree = true).assertExists()
+        ui.mainClock.advanceTimeBy(1000)
+        draw("sumto")
+        row.performTouchInput { up() }
+        settle()
+        assertEquals("1 | 9", stack())
+        tapNamed("Undo")
+        // Moving away takes the level along instead.
+        row.performTouchInput { down(Offset(25 * density, centerY)) }
+        ui.mainClock.advanceTimeBy(700)
+        settle()
+        row.performTouchInput { moveBy(Offset(60 * density, -60 * density)) }
+        settle()
+        assertNull(state.held)
+        assertEquals(Dragged.Level(3), drag.dragged)
+        assertEquals("1 | 2 | 3 | 4", stack())
+    }
+}

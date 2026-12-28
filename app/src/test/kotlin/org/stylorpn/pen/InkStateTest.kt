@@ -63,7 +63,7 @@ class InkStateTest {
 
     private fun TestScope.scribble(ink: InkState) = stroke(ink, 60, 120, 200, 130, 70, 140, 205, 150, 75, 160, 210, 170)
 
-    @Spec("PEN-6")
+    @Spec("PEN-7")
     @Test
     fun `a number is read once the pen rests`() = runTest {
         val ink = ink()

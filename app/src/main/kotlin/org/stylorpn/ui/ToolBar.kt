@@ -46,11 +46,11 @@ import org.stylorpn.state.AppState
 import org.stylorpn.state.Dragged
 import org.stylorpn.state.Page
 
-/** The memories, and tools. While something is being dragged, what can be done with it takes the tools' place. */
+/** The memories, and tools. While something is dragged that can be removed, a bin takes the tools' place. */
 @Composable
-fun ToolBar(state: AppState, onAction: (Action) -> Unit, onCopy: (level: Int) -> Unit, modifier: Modifier = Modifier) {
+fun ToolBar(state: AppState, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
     val dragged = LocalDrag.current.dragged
-    val removable = dragged is Dragged.Level || dragged is Dragged.Memory
+    val removable = dragged != null && dragged !is Dragged.OfKey
     Row(
         modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp),
         Arrangement.spacedBy(4.dp),
@@ -60,7 +60,7 @@ fun ToolBar(state: AppState, onAction: (Action) -> Unit, onCopy: (level: Int) ->
         // Both are always there, because a drop target has to exist before the drag begins.
         Box(Modifier.weight(1f)) {
             Tools(state, onAction, Modifier.shown(!removable))
-            DropActions(onAction, onCopy, Modifier.shown(removable))
+            Box(Modifier.shown(removable)) { Bin(onAction) }
         }
     }
 }
@@ -93,37 +93,26 @@ private fun RowScope.Tool(
     }
 }
 
+/** One wide target, which is hard to miss. */
 @Composable
-private fun DropActions(onAction: (Action) -> Unit, onCopy: (level: Int) -> Unit, modifier: Modifier) =
-    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
-        val level = { d: Dragged? -> d as? Dragged.Level }
-        DropAction(R.drawable.ic_edit, R.string.edit, level) { onAction(Action.Edit(it.level)) }
-        DropAction(R.drawable.ic_content_copy, R.string.copy, level) { onCopy(it.level) }
-        DropAction(R.drawable.ic_library_add, R.string.duplicate, level) { onAction(Action.Duplicate(it.level)) }
-        DropAction(R.drawable.ic_delete, R.string.remove, { d -> d.takeIf { it !is Dragged.OfKey } }) { onAction(Action.Remove(it)) }
-    }
-
-@Composable
-private fun <T : Dragged> RowScope.DropAction(
-    @DrawableRes icon: Int,
-    @StringRes name: Int,
-    wants: (Dragged?) -> T?,
-    onDrop: (T) -> Unit,
-) {
+private fun Bin(onAction: (Action) -> Unit) {
     val colors = MaterialTheme.colorScheme
     var hover by remember { mutableStateOf(false) }
-    val usable = wants(LocalDrag.current.dragged) != null
-    Box(
+    val front = if (hover) colors.onError else colors.onErrorContainer
+    Row(
         Modifier
-            .weight(1f)
+            .fillMaxWidth()
             .height(48.dp)
-            .alpha(if (usable) 1f else .3f)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (hover) colors.primary else colors.primaryContainer)
-            .dropTarget(wants, { hover = it }, onDrop)
-            .testTag("action ${stringResource(name)}"),
-        Alignment.Center,
-    ) { Icon(painterResource(icon), stringResource(name), tint = if (hover) colors.onPrimary else colors.onPrimaryContainer) }
+            .background(if (hover) colors.error else colors.errorContainer)
+            .dropTarget({ d -> d.takeIf { it !is Dragged.OfKey } }, { hover = it }) { onAction(Action.Remove(it)) }
+            .testTag("bin"),
+        Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_delete), null, tint = front)
+        Text(stringResource(R.string.remove), color = front, fontSize = 16.sp)
+    }
 }
 
 /**

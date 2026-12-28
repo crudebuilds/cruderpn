@@ -8,6 +8,7 @@ import android.view.DragEvent
 import android.view.MotionEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -211,9 +212,19 @@ abstract class UiTest {
         return Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888).also { ui.runOnUiThread { v.draw(Canvas(it)) } }
     }
 
-    protected fun draw(name: String) {
-        val b = picture()
+    protected fun draw(name: String) = save(name, picture())
+
+    private fun save(name: String, b: Bitmap) {
         File("build/screens").apply { mkdirs() }.resolve("$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** A picture of an open menu, which is a window of its own. */
+    protected fun drawMenu(name: String) {
+        ui.waitForIdle()
+        val menu = (ui.onNodeWithTag("menu").fetchSemanticsNode().root as ViewRootForTest).view.rootView
+        val b = Bitmap.createBitmap(menu.width, menu.height, Bitmap.Config.ARGB_8888)
+        ui.runOnUiThread { menu.draw(Canvas(b)) }
+        save(name, b)
     }
 
     /** Takes a picture and checks that every key is on the screen and large enough to hit. */

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7
+
+- Tap a level for its menu: Edit, Copy, Duplicate, Move to level 1, Add up to here, Remove. The small buttons to hit while dragging are gone
+- Edit any level where it is: a double-tap makes it a small field. Enter keeps the change, Clear leaves the old value
+- Dragging a level rearranges the stack, wherever it is dropped. To combine two, rest on one for half a second, let go, and pick 3 + 4, 3 − 4 and so on from the menu
+- Drag what you have typed from the line into any gap of the stack
+- A bin as wide as the tools appears while you drag
+- While you drag, the line says what letting go will do: "to level 2", or "3 & 4: combine"
+- Tap the number of a level to add up everything from there down. Hold it to see the sum first
+- A pen only presses the keys and no longer writes across them. To write, open the paper with the pen button
+- Keys vibrate at the moment they are touched, no longer when they are let go. The setting says so if the phone itself blocks vibration
+- An empty stack is just empty, without a text in its place or a message
+
 ## 0.6
 
 - Share the stack as a worksheet: as a picture with fractions and roots as in print, the date and a title of your own, or as text

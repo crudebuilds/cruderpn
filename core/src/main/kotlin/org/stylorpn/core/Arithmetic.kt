@@ -17,16 +17,25 @@ import org.stylorpn.core.maths.expr
 import org.stylorpn.core.maths.toValue
 import java.math.BigInteger
 
+/** The keys that put two values together as a formula. */
+val SIGNS = listOf(Key.ADD, Key.SUB, Key.MUL, Key.DIV, Key.POW)
+
+/** Two values with one of the [SIGNS] between them, before anything is worked out. */
+fun together(sign: Key, a: Expr, b: Expr): Expr = when (sign) {
+    Key.ADD -> Expr.Add(listOf(a, b))
+    Key.SUB -> Expr.Add(listOf(a, Expr.Neg(b)))
+    Key.MUL -> Expr.Mul(listOf(a, b))
+    Key.DIV -> Expr.Div(a, b)
+    Key.POW -> Expr.Pow(a, b)
+    else -> error("$sign isn't a sign")
+}
+
 /** What the keys do to values: at once and exactly where that is possible, with [algebra] where it takes more. */
 internal class Arithmetic(private val memory: Map<Char, Value>, private val algebra: Algebra?) {
     // --- Two values ---
 
     fun combine(k: Key, a: Value, b: Value): Value = when (k) {
-        Key.ADD -> both(a, b) { p, q -> Expr.Add(listOf(p, q)) }
-        Key.SUB -> both(a, b) { p, q -> Expr.Add(listOf(p, Expr.Neg(q))) }
-        Key.MUL -> both(a, b) { p, q -> Expr.Mul(listOf(p, q)) }
-        Key.DIV -> both(a, b) { p, q -> Expr.Div(p, q) }
-        Key.POW -> both(a, b) { p, q -> Expr.Pow(p, q) }
+        in SIGNS -> both(a, b) { p, q -> together(k, p, q) }
         Key.ROOT -> both(a, b) { p, q -> Expr.Pow(p, Expr.Div(Expr.int(1), q)) }
         Key.EQUATION -> equation(fill(a), fill(b))
         else -> numbers(k, number(a), number(b))

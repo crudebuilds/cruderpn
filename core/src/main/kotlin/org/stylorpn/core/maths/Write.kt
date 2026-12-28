@@ -100,7 +100,9 @@ object Write {
     fun tex(e: Expr): String = when (e) {
         is Expr.Lit -> tex(e.n)
         is Expr.Sym -> if (e.name == "π") "\\pi " else e.name
-        is Expr.Neg -> "-" + if (level(e.a) == ADD || e.a is Expr.Neg) bracketsTex(e.a) else tex(e.a)
+        is Expr.Neg ->
+            "-" +
+                if (level(e.a) == ADD || e.a is Expr.Neg || (e.a is Expr.Lit && e.a.n.isNegative)) bracketsTex(e.a) else tex(e.a)
         is Expr.Add -> joinTerms(e.terms.map { tex(it, MUL) })
         is Expr.Mul -> productTex(e.factors)
         is Expr.Div -> "\\frac{${tex(e.a)}}{${tex(e.b)}}"

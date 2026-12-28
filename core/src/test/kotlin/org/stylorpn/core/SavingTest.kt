@@ -48,14 +48,14 @@ class SavingTest {
             ],
             "now":{"stack":[0,1,2],"line":"12","cursor":1,"origin":0,"memory":{"A":0}},
             "past":[{"stack":[0]},{}],
-            "future":[{"line":"5"}]}
+            "future":[{"line":"5","level":1,"stack":[2]}]}
         """
         val s = load(saved)
         assertEquals("1/3 | 1.41 | 2x-y=x^2/Sin(x)", s.shown())
         assertEquals(Entry("12", 1, s.now.stack[0]), s.now.entry)
         assertEquals(mapOf('A' to s.now.stack[0]), s.now.memory)
         assertEquals(listOf(1, 0), s.past.map { it.stack.size })
-        assertEquals("5", s.future.single().entry.text)
+        assertEquals(Entry("5", level = 1), s.future.single().entry)
         assertEquals(Json.parseToJsonElement(saved), Json.parseToJsonElement(save(s)))
     }
 

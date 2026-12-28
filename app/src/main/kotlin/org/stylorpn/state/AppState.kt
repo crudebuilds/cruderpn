@@ -53,9 +53,12 @@ data class AppState(
     /** On its page, the macro that is being edited. */
     val macroEdit: MacroEdit? = null,
     val deletedMacro: DeletedMacro? = null,
-    /** A key that is being held to see what it would do. */
-    val held: Key? = null,
-    /** What the held key or the edited macro would make of [session]. Null while that is being worked out. */
+    /** What is being held to see what it would do. */
+    val held: Held? = null,
+    /** What is being dragged over the stack, and where it would land. */
+    val aim: Aim? = null,
+    val menu: Menu? = null,
+    /** What the held key, a drop or the edited macro would make of [session]. Null while that is being worked out. */
     val preview: Session? = null,
     val notice: Notice? = null,
     /** Whether something is being worked out in the background. */
@@ -64,7 +67,7 @@ data class AppState(
     val board get() = if (functions) Board.FUNCTIONS else settings.layout.main
 
     /** Whether there is something on the line. */
-    val typing get() = session.now.entry.text.isNotEmpty()
+    val typing get() = session.now.entry.isOpen
     val saved get() = Saved(session, settings, paper, macros)
 }
 

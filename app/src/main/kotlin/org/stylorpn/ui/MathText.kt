@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -16,6 +17,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isFinite
 import androidx.compose.ui.unit.times
@@ -80,17 +82,29 @@ fun MathText(
     smallest: Float = .5f,
 ) {
     BoxWithConstraints(modifier.clearAndSetSemantics { contentDescription = spoken }, contentAlignment = align) {
-        val full = config(size, color)
-        val measurer = rememberLatexMeasurer(full)
-        val width = remember(tex, full) { measurer.measure(tex, full)?.widthPx ?: 0f }
-        val room = with(LocalDensity.current) { if (maxWidth.isFinite) maxWidth.toPx() else Float.MAX_VALUE }
-        val scale = (room / width).coerceIn(smallest, 1f)
-        val fitted = config(scale * size, color)
-        val fits = width * scale <= room + 1
-        if (fits) {
-            Latex(tex, config = fitted)
-        } else {
-            Box(Modifier.horizontalScroll(rememberScrollState())) { Latex(tex, config = fitted) }
-        }
+        Fitted(tex, size, color, maxWidth, smallest)
+    }
+}
+
+/** The same where the width is known. Menus ask what is in them for its size, and [MathText] can't tell before it has been given some. */
+@Composable
+fun MathText(tex: String, spoken: String, size: TextUnit, color: Color, width: Dp, smallest: Float) =
+    Box(Modifier.width(width).clearAndSetSemantics { contentDescription = spoken }, Alignment.CenterStart) {
+        Fitted(tex, size, color, width, smallest)
+    }
+
+@Composable
+private fun Fitted(tex: String, size: TextUnit, color: Color, maxWidth: Dp, smallest: Float) {
+    val full = config(size, color)
+    val measurer = rememberLatexMeasurer(full)
+    val width = remember(tex, full) { measurer.measure(tex, full)?.widthPx ?: 0f }
+    val room = with(LocalDensity.current) { if (maxWidth.isFinite) maxWidth.toPx() else Float.MAX_VALUE }
+    val scale = (room / width).coerceIn(smallest, 1f)
+    val fitted = config(scale * size, color)
+    val fits = width * scale <= room + 1
+    if (fits) {
+        Latex(tex, config = fitted)
+    } else {
+        Box(Modifier.horizontalScroll(rememberScrollState())) { Latex(tex, config = fitted) }
     }
 }

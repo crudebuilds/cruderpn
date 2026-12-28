@@ -29,9 +29,15 @@ sealed interface Action {
     /** Another app has shared this, whatever page is open. */
     data class Receive(val text: String) : Action
 
+    /** Brings a level down to the line. */
     data class Edit(val level: Int) : Action
 
+    data class EditInPlace(val level: Int) : Action
+
     data class Duplicate(val level: Int) : Action
+
+    /** Adds up the levels from 1 to this one. */
+    data class SumTo(val level: Int) : Action
 
     /** Keeps a level, or without one the line or level 1. */
     data class Store(val name: Char, val level: Int? = null) : Action
@@ -40,11 +46,19 @@ sealed interface Action {
 
     data class Remove(val what: Dragged) : Action
 
+    /** Something is held over a place, or, with null, not any more. */
+    data class Hover(val aim: Aim?) : Action
+
     /** Something was let go over the stack. */
-    data class Drop(val what: Dragged, val at: Landing) : Action
+    data class Drop(val aim: Aim) : Action
+
+    /** Opens a menu, or, with null, closes it. */
+    data class Show(val menu: Menu?) : Action
+
+    data class Combine(val from: Int, val onto: Int, val sign: Key) : Action
 
     /** A key is being held to see what it would do. */
-    data class Hold(val key: Key) : Action
+    data class Hold(val what: Held) : Action
 
     /** The held key was let go, or left. */
     data class LetGo(val carryOut: Boolean) : Action

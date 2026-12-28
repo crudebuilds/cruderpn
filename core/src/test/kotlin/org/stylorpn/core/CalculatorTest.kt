@@ -45,6 +45,77 @@ class CalculatorTest {
         assertEquals(four, quick.remove(four, 5))
     }
 
+    @Spec("EDIT-1", "EDIT-2")
+    @Test
+    fun `a level can be edited in its place`() {
+        val open = quick.edit(four, 3)
+        assertEquals("1 | 2 | 3 | 4", open.shown())
+        assertEquals(Entry("2", level = 3), open.now.entry)
+        val written = listOf(Key.BACK, Key.X, Key.ADD, Key.D5).fold(open, quick::press)
+        assertEquals("x+5", written.now.entry.text)
+        val done = quick.press(written, Key.ENTER)
+        assertEquals("1 | x+5 | 3 | 4", done.shown())
+        // One step back, without the field.
+        assertEquals(four.now, quick.press(done, Key.UNDO).now)
+        // A key that can't be written does its own work afterwards.
+        assertEquals("1 | 25 | 4 | 3", quick.press(quick.press(open, Key.D5), Key.SWAP).shown())
+        // What was being typed goes on the stack first.
+        val shifted = quick.edit(quick.type("7", four), 4)
+        assertEquals(5, shifted.now.entry.level)
+        assertEquals("19 | 2 | 3 | 4 | 7", quick.type("9 ENTER", shifted).shown())
+    }
+
+    @Spec("EDIT-3")
+    @Test
+    fun `the old value stays when the field is given up`() {
+        val written = quick.press(quick.edit(four, 3), Key.D5)
+        for (key in listOf(Key.CLEAR, Key.CANCEL, Key.UNDO)) {
+            val closed = quick.press(written, key)
+            assertEquals(four.now, closed.now)
+            assertEquals(four.past, closed.past)
+        }
+        // Emptied. Backspace and Clear never reach the stack from here.
+        val empty = quick.press(quick.press(written, Key.BACK), Key.BACK)
+        assertEquals(Entry("", level = 3), quick.press(empty, Key.BACK).now.entry)
+        assertEquals(four.now, quick.press(empty, Key.CLEAR).now)
+        assertEquals(four.now, quick.press(empty, Key.ENTER).now)
+        val wrong = quick.press(quick.press(written, Key.ADD), Key.ENTER)
+        assertEquals(Problem.UNREADABLE, wrong.error?.problem)
+        assertEquals("25+", wrong.now.entry.text)
+    }
+
+    @Spec("EDIT-2")
+    @Test
+    fun `a field is closed before something else happens to the stack`() {
+        val written = quick.press(quick.edit(four, 3), Key.D5)
+        assertEquals("1 | 25 | 3", quick.remove(written, 1).shown())
+        assertEquals("4 | 1 | 25 | 3", quick.move(written, 1, 4).shown())
+        assertEquals("1 | 5 | 3 | 4", quick.pressAt(written, 3, Key.SQRT).shown())
+        assertEquals("1 | 25 | 3 | 4 | 4", quick.run(written, Macro("", listOf(Key.DUP))).shown())
+        assertEquals("1 | 25 | 7", quick.run(written, Macro("", listOf(Key.ADD))).shown())
+        // Without a level, a memory takes what is in the field.
+        assertEquals("1 | 25 | 3 | 4 | 25", quick.recall(quick.store(written, 'A'), 'A').shown())
+    }
+
+    @Spec("EDIT-4")
+    @Test
+    fun `writing with the pen takes the place of what is in the field`() {
+        val written = quick.write(quick.edit(four, 3), Ink("7/2", null))
+        assertEquals(Entry("7/2", level = 3), written.now.entry)
+        assertEquals("1 | 7/2 | 3 | 4", quick.press(written, Key.ENTER).shown())
+    }
+
+    @Spec("CALC-10", "DRAG-9")
+    @Test
+    fun `levels can be added up to one of them, and the line put between them`() {
+        assertEquals("1 | 9", quick.sumTo(four, 3).shown())
+        assertEquals("1 | 2 | 10", quick.sumTo(quick.type("3", four), 2).shown())
+        assertEquals(four, quick.sumTo(four, 5))
+        assertEquals("1 | 2 | 3 | 7 | 4", quick.insertLine(quick.type("7", four), 2).shown())
+        assertEquals("7 | 1 | 2 | 3 | 4", quick.insertLine(quick.type("7", four), 5).shown())
+        assertEquals(Problem.UNREADABLE, quick.insertLine(quick.type("7 +/− () 2 +", four), 2).error?.problem)
+    }
+
     @Test
     fun `levels can be combined`() {
         assertEquals("1 | 2 | -1", quick.combine(four, 1, 2, Key.SUB).shown())

@@ -2,6 +2,8 @@ package org.stylorpn.ui
 
 import android.content.ClipData
 import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,6 +31,7 @@ import org.stylorpn.core.maths.Value
 import org.stylorpn.core.pen.Ink
 import org.stylorpn.pen.InkState
 import org.stylorpn.pen.PenActions
+import org.stylorpn.pen.ignoreHand
 import org.stylorpn.state.Action
 import org.stylorpn.state.AppState
 import org.stylorpn.state.Notice
@@ -68,22 +72,38 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
     }
     if (state.page == Page.EDIT_MACRO) return MacroPanel(state, onAction, modifier)
     val now = state.session.now
-    val copy = copyToClipboard(now.stack, onAction)
     Column(modifier) {
-        StackPanel(now.stack, state.settings.redNegatives, takingPart = state.held != null, onAction, Modifier.weight(1f).fillMaxWidth())
+        BackHandler(now.entry.level != null) { onAction(Action.ClearLine) }
+        StackPanel(
+            now,
+            state.settings.redNegatives,
+            state.held,
+            state.aim,
+            state.menu,
+            onAction,
+            copyToClipboard(now.stack, onAction),
+            Modifier.weight(1f).fillMaxWidth(),
+        )
         if (state.held != null) {
             ResultLine(state.held, now.entry, state.preview)
         } else {
-            EntryLine(
-                now.entry,
-                state.notice,
-                state.busy,
-                onCursor = { onAction(Action.MoveCursor(it)) },
-                onEdit = { onAction(Action.Edit(it)) },
-                onClear = { onAction(Action.ClearLine) },
-            )
+            // The line stays below, because a drop target has to be there all the time.
+            Box {
+                EntryLine(
+                    now.entry,
+                    state.notice,
+                    state.busy,
+                    onCursor = { onAction(Action.MoveCursor(it)) },
+                    onEdit = { onAction(Action.Edit(it)) },
+                    onClear = { onAction(Action.ClearLine) },
+                )
+                if (state.aim != null) {
+                    // What is tall, such as a fraction, reaches over the stack.
+                    AimLine(state.aim, now, state.preview, Modifier.matchParentSize().wrapContentHeight(Alignment.Bottom, unbounded = true))
+                }
+            }
         }
-        ToolBar(state, onAction, copy)
+        ToolBar(state, onAction)
     }
 }
 
@@ -117,9 +137,9 @@ private fun Input(state: AppState, onAction: (Action) -> Unit, modifier: Modifie
         }
         state.functions -> Column(modifier) {
             MacroRow(state.macros, canRestore = state.deletedMacro != null, onAction)
-            WritableKeys(ink, Modifier.weight(1f)) { KeyPad(state, onAction, it) }
+            KeyPad(state, onAction, Modifier.weight(1f).ignoreHand())
         }
-        else -> WritableKeys(ink, modifier) { KeyPad(state, onAction, it) }
+        else -> KeyPad(state, onAction, modifier.ignoreHand())
     }
 }
 

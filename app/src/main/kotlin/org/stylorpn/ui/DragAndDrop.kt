@@ -7,8 +7,11 @@ import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +34,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
@@ -38,8 +42,11 @@ import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.toSize
 import org.stylorpn.pen.PenOnItem
 import org.stylorpn.pen.follow
@@ -64,8 +71,12 @@ val DragAndDropEvent.text get() = toAndroidDragEvent().clipData?.takeIf { it.ite
 /** What holding something does: [onStart] shows what would happen, and [onEnd] says whether to carry it out. */
 class Hold(val label: String, val onStart: () -> Unit, val onEnd: (carryOut: Boolean) -> Unit)
 
+/** The left end of an item, [width] wide, where a tap and holding do something else. */
+class Grip(val width: Dp, val hold: Hold, val onTap: () -> Unit)
+
 /**
- * Tap to use, hold to drag. With [hold], holding does that first, and only moving away begins the drag. With [pen], a pen picks up without holding, and can delete.
+ * Tap to use, hold to drag. With [onDoubleTap], a tap has to wait for a moment. With [hold], or on the [grip], holding does that first,
+ * and only moving away begins the drag. With [pen], a pen picks up without holding, and can delete.
  * The drag is Android's own, so a value can also be dropped into another app as [text].
  */
 @Composable
@@ -75,6 +86,8 @@ fun Modifier.tapOrDrag(
     press: MutableInteractionSource? = null,
     pen: PenOnItem? = null,
     hold: Hold? = null,
+    grip: Grip? = null,
+    onDoubleTap: (() -> Unit)? = null,
     onTap: (() -> Unit)?,
 ): Modifier {
     val haptic = LocalHapticFeedback.current
@@ -82,8 +95,9 @@ fun Modifier.tapOrDrag(
     val draggable = if (what == null) {
         this
     } else {
-        this then DragElement(what, text, pen, hold, haptic) { drag.dragged = it }
+        this then DragElement(what, text, pen, hold, grip, haptic) { drag.dragged = it }
     }
+    if (onDoubleTap != null) return draggable.doubleTap(onDoubleTap, onTap, grip)
     if (onTap == null) return draggable
     val holdable = if (hold == null) {
         draggable
@@ -97,9 +111,42 @@ fun Modifier.tapOrDrag(
             }
         }
     }
+    if (press != null) {
+        // A key answers when it goes down, as a real one does.
+        LaunchedEffect(press, haptic) {
+            press.interactions.collect { if (it is PressInteraction.Press) haptic.performHapticFeedback(HapticFeedbackType.VirtualKey) }
+        }
+    }
     return holdable.clickable(press, indication = null, role = Role.Button) {
-        haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+        if (press == null) haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
         onTap()
+    }
+}
+
+@Composable
+private fun Modifier.doubleTap(onDoubleTap: () -> Unit, onTap: (() -> Unit)?, grip: Grip?): Modifier {
+    val haptic = LocalHapticFeedback.current
+    val currentOnDoubleTap by rememberUpdatedState(onDoubleTap)
+    val currentOnTap by rememberUpdatedState(onTap)
+    val currentGrip by rememberUpdatedState(grip)
+
+    fun act(what: (() -> Unit)?) {
+        if (what == null) return
+        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+        what()
+    }
+    return semantics {
+        // A screen reader clicks, and the menu that opens has everything else.
+        role = Role.Button
+        onClick {
+            currentOnTap?.invoke()
+            true
+        }
+    }.pointerInput(Unit) {
+        detectTapGestures(
+            onDoubleTap = { act(currentOnDoubleTap) },
+            onTap = { at -> act(currentGrip?.takeIf { at.x < it.width.toPx() }?.onTap ?: currentOnTap) },
+        )
     }
 }
 
@@ -109,6 +156,7 @@ private class DragElement(
     val text: String,
     val pen: PenOnItem?,
     val hold: Hold?,
+    val grip: Grip?,
     val haptic: HapticFeedback,
     val onStart: (Dragged) -> Unit,
 ) : ModifierNodeElement<DragNode>() {
@@ -158,7 +206,7 @@ private class DragNode(var now: DragElement) :
                     val held = if (pen != null) follow(pen, down) else awaitLongPressOrCancellation(down.id) != null
                     if (!held) return@awaitEachGesture
                     now.haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    val hold = now.hold
+                    val hold = now.hold ?: now.grip?.takeIf { down.position.x < it.width.toPx() }?.hold
                     if (hold != null && !leaves(down, hold)) return@awaitEachGesture
                     // Compose ignores a place outside the item, where a pen may be by now.
                     source.requestDragAndDropTransfer(down.position)

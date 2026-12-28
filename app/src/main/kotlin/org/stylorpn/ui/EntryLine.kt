@@ -39,16 +39,17 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.stylorpn.core.Entry
 import org.stylorpn.core.maths.Format
 import org.stylorpn.pen.PenOnItem
-import org.stylorpn.pen.crossOut
 import org.stylorpn.pen.inkOf
+import org.stylorpn.state.Dragged
 import org.stylorpn.state.Notice
 
-/** What is being typed. Tap to place the cursor, or drop a level here to edit it. */
+/** What is being typed. Tap to place the cursor, drag it into the stack, or drop a level here to edit it. */
 @Composable
 fun EntryLine(
     entry: Entry,
@@ -61,6 +62,8 @@ fun EntryLine(
 ) {
     val colors = MaterialTheme.colorScheme
     var hover by remember { mutableStateOf(false) }
+    // A field further up shows its text itself.
+    val typed = entry.text.isNotEmpty() && entry.level == null
     val currentOnClear by rememberUpdatedState(onClear)
     val pen = remember { PenOnItem { currentOnClear() } }
     Box(
@@ -69,13 +72,13 @@ fun EntryLine(
             .height(54.dp)
             .background(if (hover) colors.primaryContainer else colors.surfaceContainerLow)
             .levelTarget({ hover = it }, onEdit)
-            .crossOut(pen)
             .inkOf(pen, colors.error)
             .testTag("entry")
+            .tapOrDrag(Dragged.Line.takeIf { typed }, entry.text, pen = pen, onTap = null)
             .padding(horizontal = 20.dp),
         Alignment.CenterStart,
     ) {
-        if (entry.text.isNotEmpty()) TypedLine(entry, onCursor)
+        if (typed) TypedLine(entry, onCursor)
         Row(Modifier.align(Alignment.CenterEnd), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             if (notice != null) NoticeText(notice, overText = entry.text.isNotEmpty())
             if (busy) CircularProgressIndicator(Modifier.size(24.dp).testTag("busy"), strokeWidth = 3.dp)
@@ -83,8 +86,9 @@ fun EntryLine(
     }
 }
 
+/** Text with a cursor, for the keys of this app instead of the phone's keyboard. */
 @Composable
-private fun TypedLine(entry: Entry, onCursor: (Int) -> Unit) {
+fun TypedLine(entry: Entry, onCursor: (Int) -> Unit, size: TextUnit = 30.sp) {
     val colors = MaterialTheme.colorScheme
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val scroll = rememberScrollState()
@@ -104,7 +108,7 @@ private fun TypedLine(entry: Entry, onCursor: (Int) -> Unit) {
                 val r = layout?.cursor(entry) ?: return@drawBehind
                 drawRect(colors.primary, Offset(r.left, r.top + r.height * .12f), Size(2.5.dp.toPx(), r.height * .76f))
             }.padding(end = 6.dp),
-        TextStyle(colors.onSurface, 30.sp, FontWeight.Normal),
+        TextStyle(colors.onSurface, size, FontWeight.Normal),
         onTextLayout = { layout = it },
         softWrap = false,
         maxLines = 1,

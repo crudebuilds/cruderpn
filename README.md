@@ -27,26 +27,32 @@ Hold an item until it lifts, then drop it:
 
 | Drag | Onto | Does |
 |---|---|---|
-| A stack level | The middle of another level | Offers + − × ÷ xʸ and combines the two |
-| | The edge between two levels | Moves it there |
+| A stack level | Anywhere else on the stack | Moves it there |
+| | Another level, resting for half a second | Opens a menu with + − × ÷ xʸ between the two |
 | | A key, such as √ | Uses that key on this level alone |
 | | The entry line | Opens it for editing |
 | | A, B or C | Stores it |
-| | Edit, Copy, Duplicate, Remove | Just that |
+| | The bin, which appears while you drag | Removes it |
 | | Another app | Inserts it as text |
 | A key | A stack level | Uses the key on that level |
 | A memory | The stack | Inserts its value there |
+| What is being typed | The stack | Inserts it there |
 | Text from another app | The stack | Puts it on the stack |
 
-Swiping a level sideways with a finger removes it.
+The line below the stack says what letting go would do. Swiping a level sideways with a finger removes it.
+
+A tap on a level opens its menu, with Edit, Copy, Duplicate, Move to level 1, Add up to here and Remove.
+
+A double-tap on a level makes it a small field in its place: Enter keeps the change, Clear the old value. A tap on the number of a level adds up everything from there down to level 1,
+and holding it shows the sum first.
 
 ## Pen
 
 On the stack a pen needs no holding: move it up or down on a level to pick that up, and drop it as above. Draw a line through a level, or scribble on it, to delete it. The eraser end
 does the same with a touch. The line being typed and the memories can be crossed out too. To scroll the stack, use a finger.
 
-A pen can write straight across the keys: a stroke is writing, a tap is a key. The pen button in the toolbar opens a sheet of paper instead.
-The pad reads digits, x, `+ − × ÷ /`, a decimal point, brackets, fractions with a bar, roots, raised powers and `=`, once the pen rests.
+On the keys a pen only presses them. The pen button in the toolbar opens a sheet of paper to write on.
+The paper reads digits, x, `+ − × ÷ /`, a decimal point, brackets, fractions with a bar, roots, raised powers and `=`, once the pen rests.
 
 | Stroke | Does |
 |---|---|

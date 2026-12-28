@@ -8,9 +8,15 @@ import org.stylorpn.core.maths.toValue
 
 /**
  * What is being typed: one value, or several with spaces between them. [cursor] is the number of characters before it.
- * [origin] is the value that was opened for editing, if any.
+ * [origin] is the value that was taken off the stack for editing, if any. With a [level], this is a field in the place of that level,
+ * which keeps its value until the field is closed.
  */
-data class Entry(val text: String = "", val cursor: Int = text.length, val origin: Value? = null) {
+data class Entry(val text: String = "", val cursor: Int = text.length, val origin: Value? = null, val level: Int? = null) {
+    /** Whether there is something that Enter would put on the stack, or Clear take away. */
+    val isOpen get() = text.isNotEmpty() || level != null
+
+    /** Whether signs are written. Elsewhere they act on the stack. */
+    private val takesSigns get() = inBrackets || level != null
     private val before get() = text.take(cursor)
     private val after get() = text.drop(cursor)
     private val numberBefore get() = before.takeLastWhile(::inNumber)
@@ -21,12 +27,12 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
 
     /**
      * The entry after this key, or null if the key isn't for typing here.
-     * Between brackets signs are written; elsewhere they act on the stack.
+     * Between brackets and in a field signs are written; elsewhere they act on the stack.
      */
     fun press(k: Key): Entry? {
         k.digit?.let { return type("$it") }
         return when (k) {
-            Key.SPACE -> if (inBrackets || before.isEmpty() || before.last() == ' ' || after.startsWith(" ")) this else type(" ")
+            Key.SPACE -> if (takesSigns || before.isEmpty() || before.last() == ' ' || after.startsWith(" ")) this else type(" ")
             Key.DOT -> if ('.' in number || 'E' in number) this else type(".")
             Key.EEX -> if ('E' in number) this else type(if (numberBefore.any(Char::isDigit)) "E" else "1E")
             Key.X -> type("x")
@@ -34,9 +40,9 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
             Key.PAREN -> if (canLeaveBrackets) at(cursor + 1) else type("()", back = 1)
             Key.LEFT -> at(cursor - 1)
             Key.RIGHT -> at(cursor + 1)
-            Key.BACK -> if (text.isEmpty()) null else erase()
-            Key.NEG -> if (text.isEmpty()) null else flipSign()
-            else -> if (inBrackets) sign(k) else null
+            Key.BACK -> if (isOpen) erase() else null
+            Key.NEG -> if (isOpen) flipSign() else null
+            else -> if (takesSigns) sign(k) else null
         }
     }
 

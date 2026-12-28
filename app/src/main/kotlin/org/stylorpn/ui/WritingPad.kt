@@ -1,7 +1,6 @@
 package org.stylorpn.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,10 +15,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -36,14 +33,6 @@ import org.stylorpn.pen.InkState
 import org.stylorpn.pen.handwriting
 import androidx.compose.ui.graphics.drawscope.Stroke as Outline
 
-/** Keys that a pen can write across. They fade while it does. */
-@Composable
-fun WritableKeys(ink: InkState, modifier: Modifier = Modifier, keys: @Composable (Modifier) -> Unit) = Box(modifier.testTag("pad")) {
-    val visible by animateFloatAsState(if (ink.active) .13f else 1f, label = "keys")
-    keys(Modifier.fillMaxSize().handwriting(ink, paper = false, finger = false).alpha(visible))
-    InkView(ink)
-}
-
 /** A sheet of paper. */
 @Composable
 fun Paper(ink: InkState, finger: Boolean, modifier: Modifier = Modifier) = Box(
@@ -52,7 +41,7 @@ fun Paper(ink: InkState, finger: Boolean, modifier: Modifier = Modifier) = Box(
         .clip(RoundedCornerShape(24.dp))
         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         .testTag("paper")
-        .handwriting(ink, paper = true, finger = finger),
+        .handwriting(ink, finger),
 ) {
     if (!ink.active) PaperHelp(Modifier.align(Alignment.Center))
     InkView(ink)

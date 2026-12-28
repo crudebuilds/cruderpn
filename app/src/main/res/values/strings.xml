@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Stylo RPN</string>
-    <string name="empty_title">Type a number or write one</string>
-    <string name="empty_text">Drag values onto each other, onto a key, or to a new place: hold them with a finger, or just move them with the pen. Cross one out with the pen to delete it.</string>
 
     <!-- Toolbar -->
     <string name="undo">Undo</string>
@@ -41,6 +39,13 @@
     <string name="no_solution">No solution</string>
     <string name="too_slow">That takes too long</string>
     <string name="failed">Can’t work that out</string>
+
+    <!-- While something is dragged over the stack -->
+    <string name="move_to_1">Move to level 1</string>
+    <string name="combine">combine</string>
+    <string name="sum_to_here">Add up to here</string>
+    <string name="to_level">to level %1$d</string>
+    <string name="as_level">as level %1$d</string>
 
     <!-- Pen -->
     <string name="paper">Write here</string>
@@ -151,6 +156,7 @@
     <string name="finger_writes">Write with a finger</string>
     <string name="finger_writes_text">On paper. While a pen is in use, fingers and the palm are ignored.</string>
     <string name="vibrate">Vibrate on key press</string>
+    <string name="vibrate_blocked">Nothing to feel now: vibration on touch is off in the phone’s own settings.</string>
     <string name="key_layout">Key layout</string>
     <string name="layout_modern">Modern</string>
     <string name="layout_classic">Classic RPN</string>
