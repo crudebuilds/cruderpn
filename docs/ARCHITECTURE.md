@@ -1,6 +1,6 @@
 # Architecture
 
-How Stackmath is built, and why. What it does is in [SPEC.md](../SPEC.md).
+How CrudeRPN is built, and why. What it does is in [SPEC.md](../SPEC.md).
 
 ## The parts
 
@@ -14,12 +14,11 @@ Packages only know those further down this list. `ArchitectureTest` fails otherw
 
 | Package | Knows | Holds |
 |---|---|---|
-| `org.stackmath` | everything | `MainActivity`, `StackmathApp`, the hardware keyboard |
+| `io.github.crudebuilds.cruderpn` | everything | `MainActivity`, `CrudeRpnApp`, the hardware keyboard |
 | `….ui` | `state`, `pen`, `core` | Everything that is drawn. The only place with words, colours and icons |
-| `….pen` | `core` | Which touches are writing, and when ink gets read |
+| `….pen` | `core` | What a pen does that a finger doesn't: crossing out, picking up at once, and keeping the hand away |
 | `….state` | `core` | `AppState`, `CalcModel`, saving. No Compose |
-| `….core` | `core.maths`, `core.pen` | `Calculator`, `Session`, `Key`: the stack, the line, undo |
-| `….core.pen` | `core.maths` | Handwriting recognition and gestures |
+| `….core` | `core.maths` | `Calculator`, `Session`, `Key`: the stack, the line, undo |
 | `….core.maths` | nothing | Numbers, expressions, parsing, writing, Symja |
 
 ## State
@@ -47,10 +46,10 @@ What lives where:
 
 | State | Where | How long |
 |---|---|---|
-| Stack, line, cursor, memories, undo steps, settings, paper, macros | `Saved`, in the file | Until the app is removed |
-| Page, function board, which macro is being edited | `SavedStateHandle` | Until the person closes the app |
-| Message, picked key, held key, preview, "working" | `AppState` only | While the app runs |
-| Ink that isn't read yet, what is being dragged, scroll positions | Next to where it is used | While it happens |
+| Stack, line, cursor, memories, undo steps, settings, macros, what was used last | `Saved`, in the file | Until the app is removed |
+| Page, function board, whether the filter is open, which macro is being edited | `SavedStateHandle` | Until the person closes the app |
+| Message, open list, picked key, held key, preview, "working" | `AppState` only | While the app runs |
+| What is being dragged or crossed out, the text of the filter, scroll positions | Next to where it is used | While it happens |
 
 ### Changing what is saved
 
@@ -75,7 +74,7 @@ The interface tests run on both ends, `NEWEST` and `OLDEST` in `UiTest`, and so 
 
 - **Own number type instead of a library.** Exact fractions are the heart of the app: `Rational` is two `BigInteger`s and little else.
 - **Symja only where it is needed.** Everyday arithmetic works without it, at once. It sits behind the interface `Algebra`, on a thread of its own with a large stack and a time limit.
-- **No dependency injection framework.** `StackmathApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.
-- **Own handwriting recognition.** The available libraries send ink to a server or need a proprietary download. $P is a published method and fits in one file.
+- **No dependency injection framework.** `CrudeRpnApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.
+- **No handwriting.** The app could read it, by its own means and on the phone. It didn't work well enough, so 0.8 is without it.
 - **Own drag source.** Compose's can't be combined with a tap or picked up by a pen at once. The rest of drag and drop is Android's own, so it works between apps.
 - **The formatter decides about style**, and warnings are errors, in Kotlin and in lint. Neither is up for discussion in a review.

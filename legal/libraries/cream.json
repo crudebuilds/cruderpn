@@ -1,0 +1,13 @@
+{
+  "uniqueId": "bundled:cream",
+  "name": "Cream, in Symja",
+  "developers": [
+    {
+      "name": "Naoyuki Tamura"
+    }
+  ],
+  "website": "https://cspsat.gitlab.io/cream/",
+  "licenses": [
+    "131de82ab24901e1bc1810987fa374e4"
+  ]
+}

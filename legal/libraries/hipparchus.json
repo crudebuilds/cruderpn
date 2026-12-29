@@ -1,0 +1,6 @@
+{
+  "uniqueId": "^org.hipparchus:.*$::regex",
+  "licenses": [
+    "BSD-3-Clause-hipparchus"
+  ]
+}

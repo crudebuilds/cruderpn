@@ -1,0 +1,13 @@
+{
+  "uniqueId": "bundled:diophantine",
+  "name": "diophantine, in Symja",
+  "developers": [
+    {
+      "name": "Mangara"
+    }
+  ],
+  "website": "https://github.com/Mangara/diophantine",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

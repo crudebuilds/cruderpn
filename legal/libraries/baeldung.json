@@ -1,0 +1,13 @@
+{
+  "uniqueId": "bundled:baeldung",
+  "name": "Tutorials by Baeldung, in Symja",
+  "developers": [
+    {
+      "name": "Eugen Paraschiv"
+    }
+  ],
+  "website": "https://github.com/eugenp/tutorials",
+  "licenses": [
+    "MIT"
+  ]
+}

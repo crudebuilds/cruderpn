@@ -1,6 +1,6 @@
 # Specification
 
-What Stackmath does. A change starts here: first the requirement, then its test, then the code.
+What CrudeRPN does. A change starts here: first the requirement, then its test, then the code.
 
 - Each requirement has a number, and at least one test marked `@Spec("…")` with it. `SpecTest` fails if one is missing, or if a test names a requirement that isn't here.
 - The tables are tests themselves. `SpecTest` types the keys on the left into an empty calculator and compares the stack with the right side, from the highest level to level 1, separated by `;`.
@@ -9,10 +9,10 @@ What Stackmath does. A change starts here: first the requirement, then its test,
 ## 1. Principles
 
 - **GEN-1** RPN: values go on a stack, and a key works on what is there. The stack is on top of the screen, the keys below.
-- **GEN-2** The pen is a full way to use the calculator, not an extra. Writing, moving, combining and deleting all work with the pen alone.
+- **GEN-2** The pen is a full way to use the calculator, not an extra. Pressing keys, moving, combining and deleting all work with the pen alone.
 - **GEN-3** Everything stays on the phone, unless it is shared (SHARE-1). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
-- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, the line with its cursor, the level being edited, every step that undo and redo can reach, whether the paper is open, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
+- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 - **GEN-6** It runs on Android 10 and later, and is made for the newest version. Older phones aren't worth keeping the code back for.
 
 ## 2. Calculating
@@ -80,7 +80,7 @@ What Stackmath does. A change starts here: first the requirement, then its test,
 | `1E5 +/− ENTER` | `0.00001` |
 | `() 5 − 3 +/− ENTER` | `5−(−3)` |
 
-- **CALC-4** The usual stack keys, undo, redo and three memories.
+- **CALC-4** The usual stack keys, undo, redo and three memories, A, B and C.
 
 | Keys | Stack |
 |---|---|
@@ -131,7 +131,7 @@ What Stackmath does. A change starts here: first the requirement, then its test,
 | `() 1 SPACE + 2 ENTER` | `1+2` |
 | `1 SPACE 3 + UNDO ENTER` | `1 ; 3` |
 
-- **CALC-8** Clear empties the line. If that is empty already, it empties the stack. A level being edited goes back to the stack, the memories stay, and undo brings everything back.
+- **CALC-8** Clear empties the line. If that is empty already, it ends a selection, and without one it empties the stack. A level being edited goes back to the stack, the memories stay, and undo brings everything back.
 
 | Keys | Stack |
 |---|---|
@@ -155,13 +155,85 @@ What Stackmath does. A change starts here: first the requirement, then its test,
 | `SUM` | `! EMPTY_STACK` |
 | `1 SPACE 2 SPACE 3 SUM UNDO DROP` | `1 ; 2` |
 
-- **CALC-10** A tap on the number of a level adds up everything from level 1 to there, with the line if something is typed, in one step that undo takes back. Holding the number shows those levels and their sum first, and works as in KEY-6.
-- **MENU-1** A tap on a level, with a finger or the pen, opens its menu: Edit, Copy, Duplicate, Move to level 1, Add up to here and Remove. Nothing has to be aimed at while dragging. What makes no sense on level 1 is missing there.
-- **MENU-2** A tap beside the menu or the back button closes it, and nothing has changed. So does anything else that changes the stack.
+- **CALC-11** sin, cos, tan and their inverses, ln, eˣ, log and 10ˣ. What is a fraction or a simple root is exact. Anything else is a decimal, which ½.5 turns into the function and back. A function of a letter is only written down.
+
+| Keys | Stack |
+|---|---|
+| `30 SIN` | `1/2` |
+| `45 COS` | `√2/2` |
+| `60 TAN` | `√3` |
+| `180 SIN` | `0` |
+| `210 SIN` | `−1/2` |
+| `10 SIN` | `0.173648177667` |
+| `10 SIN ½.5` | `sin(10°)` |
+| `45. SIN` | `0.707106781187` |
+| `90 ENTER TAN` | `! DIVISION_BY_ZERO ; 90` |
+| `1 ENTER 2 ÷ ASIN` | `30` |
+| `0.5 ACOS` | `60` |
+| `45 COS ACOS` | `45` |
+| `0.3 ASIN` | `17.4576031237` |
+| `2 ENTER ASIN` | `! NOT_REAL ; 2` |
+| `1 LN` | `0` |
+| `2 LN` | `0.69314718056` |
+| `0 EXP` | `1` |
+| `2 LN EXP` | `2` |
+| `1000 LOG` | `3` |
+| `3 TEN_POW` | `1000` |
+| `x SIN` | `sin(x°)` |
+
+- **CALC-12** Angles are in degrees until the key that says DEG is tapped. Then it says RAD, and they are in radians. That stays until the key is tapped again, also after a restart, and neither undo nor Clear changes it. What is on the stack keeps its meaning: degrees have their sign, sin(10°), and sin(10) is in radians, also in text from elsewhere.
+
+| Keys | Stack |
+|---|---|
+| `ANGLE_UNIT 1 SIN` | `0.841470984808` |
+| `ANGLE_UNIT 10 SIN ½.5` | `sin(10)` |
+| `ANGLE_UNIT π SIN` | `0` |
+| `ANGLE_UNIT 1 ATAN` | `π/4` |
+| `90 SIN ANGLE_UNIT UNDO CLEAR 1 SIN` | `0.841470984808` |
+| `x SIN ANGLE_UNIT x SIN` | `sin(x°) ; sin(x)` |
+
+- **CALC-13** π and e are constants with a key. They stay as they are until ½.5 makes a decimal of them, and are written between brackets and in a field. One's own values can be kept as A, B and C, see LAST-2.
+
+| Keys | Stack |
+|---|---|
+| `e` | `e` |
+| `e ½.5` | `2.71828182846` |
+| `e LN` | `1` |
+| `() 2 × e ENTER` | `2e` |
+
+- **SEL-1** A tap on a level, with a finger or the pen, selects it at once. Nothing opens. It is marked like a chosen entry in a list, in the colours of the theme, light or dark, and the value stays as easy to read.
+- **SEL-2** Keys then work there as if it were level 1, and what is below it stays as it is. So do macros and the memories. TAP:2 stands for a tap on level 2.
+
+| Keys | Stack |
+|---|---|
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 ⌫` | `1 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 +` | `4 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 4 ×` | `1 ; 12 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 ENTER` | `1 ; 3 ; 3 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:3 +` | `! NEEDS_VALUES 2 ; 1 ; 3 ; 5` |
+
+- **SEL-3** To put something in between, type it and tap the level it should follow. Or select that level first, type, and press Enter. Until then a line below the level shows the place.
+
+| Keys | Stack |
+|---|---|
+| `1 SPACE 2 SPACE 3 ENTER 4 TAP:1` | `1 ; 2 ; 3 ; 4` |
+| `1 SPACE 3 SPACE 5 ENTER 4 TAP:2` | `1 ; 3 ; 4 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER 4 TAP:2 +` | `1 ; 7 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 4 ENTER 6 ENTER` | `1 ; 3 ; 4 ; 6 ; 5` |
+
+- **SEL-4** The result, or what was put in, is selected next. The selection ends when its value is removed, when a key leaves it on level 1, where keys work anyway, with a second tap, with a tap beside it, the back button, or Clear when nothing is typed, and when a level is moved by hand. Undo brings it back with the stack.
+
+| Keys | Stack |
+|---|---|
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 + 2 ×` | `8 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 ⌫ 2 ×` | `1 ; 10` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 + UNDO ×` | `3 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 CLEAR 2 ×` | `1 ; 3 ; 10` |
+
+- **SEL-5** While a level is selected, copy takes the place of share in the tools.
 - **EDIT-1** A double-tap on any level, with a finger or the pen, makes it a small field in its place, with its number and its value to edit. Everything else stays where it is. A tap sets the cursor.
 - **EDIT-2** While the field is open, keys write into it, signs, roots and brackets included. Enter puts the new value in the place of the old one, as one step that undo takes back. So does any key that can't be written, before it does its own work.
-- **EDIT-3** Clear, undo, the back button and a line through the field with the pen close it, and the old value stays. So it does when Enter finds the field empty. What can't be read is refused, and the field stays open.
-- **EDIT-4** On paper, what is written takes the place of what is in the field. A double-tap is Enter there as always.
+- **EDIT-3** Clear, undo, the back button and a line through the field with the pen close it, and the old value stays. So does a tap beside it: on another level, its number, the empty part of the stack or the line. That tap does nothing else. The old value also stays when Enter finds the field empty. What can't be read is refused, and the field stays open.
 
 ## 3. Algebra
 
@@ -192,7 +264,11 @@ What Stackmath does. A change starts here: first the requirement, then its test,
 | `x ENTER 2 xʸ 1 − x ENTER 1 − ÷ SIMPLIFY` | `x+1` |
 | `2 x ENTER y + 3 a=b SOLVE` | `x=(3−y)/2` |
 | `x ENTER 2 xʸ 1 + SOLVE` | `x=−i ; x=i` |
-| `x 1/x ∫dx` | `Log(x)` |
+| `x 1/x ∫dx` | `ln(x)` |
+| `ANGLE_UNIT x SIN d/dx` | `cos(x)` |
+| `ANGLE_UNIT π 6 ÷ SIN` | `1/2` |
+| `45 SIN 2 ×` | `√2` |
+| `10 SIN ½.5 x²` | `sin(π/18)^2` |
 | `x √ d/dx` | `1/(2√x)` |
 | `3 STO:A () RCL:A × 2 =` | `3 ; 6` |
 
@@ -203,29 +279,20 @@ What Stackmath does. A change starts here: first the requirement, then its test,
 
 - **SHOW-1** Values look as they do in print: fractions with a bar, roots with a roof, powers raised.
 - **SHOW-2** Light and dark, chosen in the settings or by the phone, with the phone's own colours where it has them.
-- **SHOW-3** Every key is on the screen and at least 44 × 36 dp, on small phones, tablets and in landscape.
+- **SHOW-3** Every key is on the screen and at least 44 × 36 dp, on small phones, tablets and in landscape. Where a window is too small for that, the keys scroll.
 
 - **SHOW-4** Negative values on the stack are slightly red. That goes by the value, not the sign: 1 − √5 is, 5 − 1 is not, and what has a letter or is an equation never is. The minus sign always stays, so nothing depends on seeing the colour. It can be switched off.
-- **SHOW-5** Where there is more than fits, a slim bar says so: beside the stack, a long macro and the settings, and below many macros. The key for a new macro stays in sight. The function keys never need one, see SHOW-3.
+- **SHOW-5** Where there is more than fits, a slim bar says so: beside the stack, the keys, the lists of C, M and L, a long macro and the settings.
 - **SHOW-6** An empty stack is just empty: no text takes its place, and a key that finds nothing there does nothing, without a message.
 
 ## 5. Pen
 
-### On the stack
-
 - **PEN-1** Moving the pen up or down on a level picks it up at once, without holding. Everything in section 6 can then be done with it.
 - **PEN-2** A line through a level with the pen, or a scribble on it, deletes that level. The line is visible while it is drawn.
 - **PEN-3** The eraser end of a pen deletes the level it touches.
-- **PEN-4** The same on the line being typed, which it clears (a level being edited goes back to the stack), and on a memory, which it empties.
-- **PEN-5** A short slip of the pen does nothing. A tap opens the menu of a level, as with a finger. Whatever the pen deletes, undo brings back.
-
-### Writing
-
-- **PEN-6** On the keys a pen is a finger: it presses them, also when it slips a little, and never writes. The hand that holds it presses nothing.
-- **PEN-7** The pen button opens a sheet of paper, the only place to write on. It reads digits, x, + − × ÷, the point, brackets, fractions with a bar, roots, powers and =.
-- **PEN-8** On average at least 95 % of simulated handwriting is read correctly, and no example below 80 %. What isn't writing is refused.
-- **PEN-9** On the paper a double-tap is ENTER, a scribble drops level 1 or erases what is being written, a long stroke left is undo, a long stroke up swaps. Writing is never taken for one of these.
-- **PEN-10** On paper a finger writes too, unless the setting is off, until a pen comes near. Then fingers and the palm are ignored.
+- **PEN-4** The same on the line being typed, which it clears (a level being edited goes back to the stack).
+- **PEN-5** A short slip of the pen does nothing. A tap selects a level, as with a finger. Whatever the pen deletes, undo brings back.
+- **PEN-6** On the keys a pen is a finger: it presses them, also when it slips a little. The hand that holds it presses nothing.
 
 ## 6. Drag and drop
 
@@ -233,32 +300,40 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 - **DRAG-1** Dragging a level rearranges the stack: a line shows where it would go, and letting go puts it there. Over its own place nothing happens.
 - **DRAG-2** A level dropped on a key uses that key on it alone. A key dropped on a level does the same. Keys that only type take no level.
-- **DRAG-3** A level dropped on the line opens it for editing. While a level, a memory or the line is dragged, a wide bin takes the place of the tools.
-- **DRAG-4** A level dropped on A, B or C is stored. A memory dropped on the stack inserts its value there, and dropped on the bin it is emptied.
+- **DRAG-3** A level dropped on the line opens it for editing. While a level or the line is dragged, a wide bin takes the place of the tools.
+- **DRAG-4** A level dropped on C can be kept as A, B or C, see LAST-2.
 - **DRAG-5** Text from another app can be dropped on the stack, and levels can be dropped on other apps.
 - **DRAG-6** What is being typed isn't touched by a drop somewhere else.
 - **DRAG-7** Swiping a level sideways with a finger removes it.
-- **DRAG-8** Resting over another level for half a second marks it. Letting go then opens a menu with both values and + − × ÷ and xʸ between them, and a tap on one combines the two. Closing the menu changes nothing. Moving on rearranges again.
+- **DRAG-8** Resting over another level for half a second marks it. Letting go then marks both, and opens a menu with the two values and + − × ÷ and xʸ between them, and a tap on one combines the two. Closing the menu changes nothing. Moving on rearranges again.
 - **DRAG-9** What is being typed can be dragged from the line into any gap of the stack, which puts it in there. The pen pulls it up at once.
 - **DRAG-10** While something is over the stack, the line below says what letting go would do: which level it becomes, with the same number in the gap, which two levels would be combined, or what the key would make of the level.
 
 ## 7. Keys
 
-- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space and Clear. The row below the paper has Clear as well.
-- **KEY-2** Every key on both layouts and on the function page can be moved or replaced, by dragging or by tapping. Each of the three can be set back on its own.
+- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space and Clear.
+- **KEY-2** Every key on both layouts and in each group of functions can be moved or replaced, by dragging or by tapping. Each of them can be set back on its own.
 - **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away. While the functions are in front it says 123, and leads back.
 - **KEY-4** A hardware keyboard works too, also in the macro editor.
 - **KEY-5** An update may change a layout that was never arranged, but not one that was.
-- **KEY-6** Holding + adds up the whole stack, holding × multiplies it. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
+- **KEY-6** Holding + adds up the whole stack, holding × multiplies it. With a level selected, that is from there up. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
 - **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, the setting here says so.
+- **KEY-8** The functions come in three groups: angles and logarithms, algebra, and percent with other numbers. Tabs beside the 123 key switch between them, and the group that was used last is in front the next time. The last row is the same in all three.
+- **KEY-9** The magnifier beside the tabs opens a filter over the functions of all groups, and whatever else works on the stack. It leaves those with a name or a sign where a word begins with what is typed, or, if there are none, where it is anywhere. So *sin* finds sin and sin⁻¹, but not cosine, and *asin* finds sin⁻¹. The phone's keyboard doesn't cover them, and what doesn't fit scrolls. Done on that keyboard uses the function if only one is left. The cross, the back button and a function that was used end the filter.
+
+### Constants, macros, the last function
+
+- **LAST-1** Left of the tools are three keys: C for constants, M for macros, L for functions. A tap uses the last one again, and the key shows which one that is. Holding opens the list. So does a tap as long as there is no last one.
+- **LAST-2** The list of C has π, e and what is kept as A, B and C. Below them, what is typed can be kept as one of the three, or else the selected level, or level 1. It takes the place of what was there. Undo takes that back.
+- **LAST-3** The list of L has the last eight functions, the newest first. What is on the layout in front anyway doesn't count. The last ones are still there the next time.
 
 ## 8. Macros
 
 - **MAC-1** A macro is a list of keys that work as if they were pressed one after the other: Dup, Dup, Σ makes 15 out of 5, and Enter, Enter, + makes 10, because Enter without anything typed copies level 1. What is being typed is a value of its own, so a macro that begins with 19 doesn't turn 5 into 519. Undo, redo and the cursor keys can't be in one.
 - **MAC-2** A macro is one step for undo. If one of its keys can't work, nothing changes at all, and the reason is given.
-- **MAC-3** Macros are in a row above the function keys. A tap runs one, holding opens it for editing. A name is optional; without one the keys themselves are shown.
-- **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is. It begins with the digits and signs in front; f(x) and 123 switch between the boards as often as needed. Done leads back to the row of macros.
-- **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after.
+- **MAC-3** Macros are in the list of M, see LAST-1. A tap runs one, the pencil beside it opens it for editing, and new ones begin there. A name is optional; without one the keys themselves are shown.
+- **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is. It begins with the digits and signs in front; f(x) and 123 switch between the boards as often as needed. Done leads back to the calculator, where M has the macro ready.
+- **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after, from the same list.
 
 ## 9. Sharing
 
@@ -270,4 +345,5 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 10. Settings
 
-- **SET-1** Theme, red for negative values, layout, writing with a finger, and vibration can be set, take effect at once and are kept.
+- **SET-1** Theme, red for negative values, layout and vibration can be set, take effect at once and are kept.
+- **SET-2** The settings lead to the source code, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.

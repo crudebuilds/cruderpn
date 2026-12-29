@@ -1,0 +1,90 @@
+package io.github.crudebuilds.cruderpn.ui
+
+import android.view.MotionEvent
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import com.mikepenz.aboutlibraries.Libs
+import com.mikepenz.aboutlibraries.util.withJson
+import io.github.crudebuilds.cruderpn.R
+import io.github.crudebuilds.cruderpn.UiTest
+import io.github.crudebuilds.cruderpn.core.Spec
+import io.github.crudebuilds.cruderpn.state.Action
+import io.github.crudebuilds.cruderpn.state.Page
+import io.github.crudebuilds.cruderpn.state.Settings
+import io.github.crudebuilds.cruderpn.state.Theme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The settings page. */
+class SettingsTest : UiTest() {
+    @Spec("SET-1", "SHOW-2")
+    @Test
+    fun settingsAreKept() {
+        tapNamed("Settings")
+        draw("settings")
+        tapTag("choose DARK")
+        tapText("Negative numbers in red")
+        draw("settingsdark")
+        assertEquals(Settings(theme = Theme.DARK, redNegatives = false), state.settings)
+        checkSaved()
+        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        assertEquals(Page.CALCULATOR, state.page)
+    }
+
+    @Spec("SET-2")
+    @Test
+    fun licencesCanBeRead() {
+        on(Action.Open(Page.SETTINGS))
+        ui.onNodeWithText("Licences").performScrollTo()
+        tapText("Licences")
+        assertEquals(Page.LICENCES, state.page)
+        ui.waitUntil(LOADING) { ui.onAllNodesWithText("Activity").fetchSemanticsNodes().isNotEmpty() }
+        draw("licences")
+        tapText("Activity")
+        ui.onNodeWithText("TERMS AND CONDITIONS FOR USE", substring = true).assertExists()
+        tapText("OK")
+        ui.onNodeWithText("TERMS AND CONDITIONS FOR USE", substring = true).assertDoesNotExist()
+        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        assertEquals(Page.SETTINGS, state.page)
+    }
+
+    /** MIT and BSD want the names of the authors passed on, so what is under them is named in the text, next to its authors. */
+    @Spec("SET-2")
+    @Test
+    fun everythingHasItsLicence() {
+        val libraries = Libs.Builder().withJson(ui.activity, R.raw.aboutlibraries).build().libraries
+        val named = Regex("(MIT|BSD).*")
+        libraries.forEach { library ->
+            assertTrue(library.uniqueId, library.licenses.isNotEmpty())
+            library.licenses.forEach { licence ->
+                val text = licence.licenseContent.orEmpty()
+                assertTrue("${library.uniqueId}: ${licence.name}", text.length > 1000)
+                if (named.matches(
+                        licence.name,
+                    )
+                ) {
+                    assertTrue(library.uniqueId, text.contains(library.uniqueId.substringAfter(':'), ignoreCase = true))
+                }
+            }
+        }
+        // The Apache licence wants a notice that comes with a library passed on.
+        val shown = libraries.flatMap { it.licenses }.joinToString { it.licenseContent.orEmpty() }.words()
+        val files = libraries.map { "/${it.uniqueId.substringAfter(':')}-${it.artifactVersion}.jar!" }
+        val notices =
+            listOf("META-INF/NOTICE", "META-INF/NOTICE.txt")
+                .flatMap { ClassLoader.getSystemResources(it).toList() }
+                .filter { notice -> files.any { it in notice.path } }
+        assertTrue("$notices", notices.size > 5)
+        notices.forEach { assertTrue("$it", it.readText().words() in shown) }
+        val expected = listOf("io.github.crudebuilds.cruderpn", "org.matheclipse:matheclipse-core", "bundled:katex-fonts")
+        assertEquals(expected.toSet(), libraries.map { it.uniqueId }.intersect(expected.toSet()))
+    }
+}
+
+private fun String.words() = trim().replace(Regex("\\s+"), " ")
+
+private const val LOADING = 10_000L

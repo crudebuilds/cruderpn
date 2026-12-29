@@ -1,16 +1,19 @@
+import com.mikepenz.aboutlibraries.plugin.StrictMode
+
 plugins {
+    alias(libs.plugins.aboutlibraries)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "org.stackmath"
+    namespace = "io.github.crudebuilds.cruderpn"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
     defaultConfig {
-        applicationId = "org.stackmath"
+        applicationId = "io.github.crudebuilds.cruderpn"
         // Android 10. Before raising it, see "Which phones" in docs/ARCHITECTURE.md.
         minSdk = 29
         targetSdk = 37
@@ -18,13 +21,13 @@ android {
         versionName = "0.8"
     }
     // The key of a real release only exists where releases are made, see docs/RELEASING.md. Without it the release stays unsigned.
-    val keystore = providers.environmentVariable("STACKMATH_KEYSTORE").orNull
+    val keystore = providers.environmentVariable("CRUDERPN_KEYSTORE").orNull
     if (keystore != null) {
         signingConfigs.create("release") {
             storeFile = file(keystore)
-            storePassword = providers.environmentVariable("STACKMATH_KEYSTORE_PASSWORD").get()
-            keyAlias = providers.environmentVariable("STACKMATH_KEY_ALIAS").get()
-            keyPassword = providers.environmentVariable("STACKMATH_KEY_PASSWORD").get()
+            storePassword = providers.environmentVariable("CRUDERPN_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("CRUDERPN_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("CRUDERPN_KEY_PASSWORD").get()
         }
     }
     // Android only accepts an update signed with the same key. Everyone who has this file, which git ignores, signs the preview alike.
@@ -61,6 +64,9 @@ android {
     }
     // The app is handed out as a file, and compressed that is less than half as large. Google Play would compress it by itself.
     packaging.dex.useLegacyPackaging = true
+    packaging.jniLibs.useLegacyPackaging = true
+    // The licences of what is inside some libraries. For all others see "legal".
+    packaging.resources.merges += setOf("META-INF/NOTICE.md", "META-INF/*-LICENSE")
     packaging.resources.excludes +=
         setOf(
             // A table for random numbers and a style checker's settings. Neither is ever read here.
@@ -111,11 +117,40 @@ android {
 
 kotlin.compilerOptions.allWarningsAsErrors = true
 
+// Everything the app is built from, for its page of licences. What a library doesn't say about itself is in the folder "legal".
+aboutLibraries {
+    // The texts are in "legal" too, so that every build has them, and has the same.
+    offlineMode = true
+    collect.configPath = rootProject.file("legal")
+    export.excludeFields.addAll("Library.description", "Library.scm", "Library.funding", "Library.tag")
+    license {
+        // The app is under the GPL 3. A library whose licence doesn't go with that stops the build.
+        strictMode = StrictMode.FAIL
+        allowedLicenses.addAll(
+            "Apache License 2.0",
+            "BSD 3-Clause License",
+            "GNU General Public License v3.0 or later",
+            "GNU Lesser General Public License v2.1",
+            "GNU Lesser General Public License v3.0",
+            "MIT License",
+            "SIL Open Font License 1.1",
+        )
+        // These can be had under another licence as well, which does go with it.
+        allowedLicensesMap =
+            mapOf(
+                "EPL-1.0" to listOf("org.organicdesign:Paguro"),
+                "EPL-2.0" to listOf("jakarta.annotation:jakarta.annotation-api", "org.jgrapht"),
+                "GPL-2.0-CPE" to listOf("jakarta.annotation:jakarta.annotation-api"),
+            )
+    }
+}
+
 dependencies {
     coreLibraryDesugaring(libs.desugar)
     implementation(project(":core"))
     implementation(platform(libs.compose.bom))
     implementation(libs.bundles.compose)
+    implementation(libs.aboutlibraries)
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
     implementation(libs.coroutines.android)

@@ -1,0 +1,13 @@
+{
+  "uniqueId": "bundled:katex-fonts",
+  "name": "KaTeX fonts",
+  "developers": [
+    {
+      "name": "Design Science, Khan Academy"
+    }
+  ],
+  "website": "https://katex.org",
+  "licenses": [
+    "OFL-1.1"
+  ]
+}
