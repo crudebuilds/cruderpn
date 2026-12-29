@@ -7,8 +7,13 @@ import kotlinx.serialization.Serializable
 /** The names of the memories. */
 const val MEMORIES = "ABC"
 
-/** Everything that undo can bring back. [stack] has level 1 last. */
-data class State(val stack: List<Value> = emptyList(), val entry: Entry = Entry(), val memory: Map<Char, Value> = emptyMap()) {
+/** Everything that undo can bring back. [stack] has level 1 last. [selected] is the level where keys work in the place of level 1. */
+data class State(
+    val stack: List<Value> = emptyList(),
+    val entry: Entry = Entry(),
+    val memory: Map<Char, Value> = emptyMap(),
+    val selected: Int? = null,
+) {
     fun level(n: Int): Value? = stack.getOrNull(stack.size - n)
 
     /** As it was before a level became a field, which undo shouldn't open again. */

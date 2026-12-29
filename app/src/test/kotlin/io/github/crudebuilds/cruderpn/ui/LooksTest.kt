@@ -16,7 +16,6 @@ import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Board
 import io.github.crudebuilds.cruderpn.state.Dragged
 import io.github.crudebuilds.cruderpn.state.KeyLayout
-import io.github.crudebuilds.cruderpn.state.Menu
 import io.github.crudebuilds.cruderpn.state.Page
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -54,9 +53,7 @@ class LooksTest : UiTest() {
             shoot("drag")
         }
         drawMenu("menusigns")
-        on(Action.Show(Menu.OfLevel(2)))
-        drawMenu("menu")
-        on(Action.Show(null))
+        on(Action.CloseMenu)
     }
 
     @Spec("SHOW-2")
@@ -140,21 +137,21 @@ class LooksTest : UiTest() {
         return points("level$level").any { Color.red(it) - maxOf(Color.green(it), Color.blue(it)) > 30 }
     }
 
-    @Spec("MENU-3", "SHOW-2")
+    @Spec("SEL-1", "SHOW-2")
     @Test
     fun aChosenLevelStandsOut() = checkChosen("chosen")
 
-    @Spec("MENU-3", "SHOW-2")
+    @Spec("SEL-1", "SHOW-2")
     @Test
     @Config(qualifiers = PHONE_AT_NIGHT, sdk = [NEWEST])
     fun aChosenLevelStandsOutAtNight() = checkChosen("chosennight")
 
-    @Spec("MENU-3", "SHOW-2")
+    @Spec("SEL-1", "SHOW-2")
     @Test
     @Config(qualifiers = PHONE, sdk = [OLDEST])
     fun aChosenLevelStandsOutInOwnColours() = checkChosen("chosenown")
 
-    @Spec("MENU-3", "SHOW-2")
+    @Spec("SEL-1", "SHOW-2")
     @Test
     @Config(qualifiers = PHONE_AT_NIGHT, sdk = [OLDEST])
     fun aChosenLevelStandsOutInOwnColoursAtNight() = checkChosen("chosenownnight")
@@ -163,10 +160,10 @@ class LooksTest : UiTest() {
         for (text in listOf("42", "1/3", "-19.99", "7")) on(Action.Paste(text))
         // One that is black or white, and a red one.
         for (level in 2..3) {
-            on(Action.Show(null))
+            on(Action.Select(null))
             rest(400)
             val plain = back(level)
-            on(Action.Show(Menu.OfLevel(level)))
+            on(Action.Select(level))
             rest(400)
             draw("$name$level")
             val chosen = back(level)

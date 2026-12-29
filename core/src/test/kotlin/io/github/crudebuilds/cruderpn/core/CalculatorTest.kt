@@ -105,15 +105,73 @@ class CalculatorTest {
         assertEquals("1 | 7/2 | 3 | 4", quick.press(written, Key.ENTER).shown())
     }
 
-    @Spec("CALC-10", "DRAG-9")
+    @Spec("DRAG-9")
     @Test
-    fun `levels can be added up to one of them, and the line put between them`() {
-        assertEquals("1 | 9", quick.sumTo(four, 3).shown())
-        assertEquals("1 | 2 | 10", quick.sumTo(quick.type("3", four), 2).shown())
-        assertEquals(four, quick.sumTo(four, 5))
+    fun `the line can be put between levels`() {
         assertEquals("1 | 2 | 3 | 7 | 4", quick.insertLine(quick.type("7", four), 2).shown())
         assertEquals("7 | 1 | 2 | 3 | 4", quick.insertLine(quick.type("7", four), 5).shown())
         assertEquals(Problem.UNREADABLE, quick.insertLine(quick.type("7 +/− () 2 +", four), 2).error?.problem)
+    }
+
+    private fun Session.shownSelected() = shown() to now.selected
+
+    @Spec("SEL-2")
+    @Test
+    fun `macros, memories and the paper work at the selected level`() {
+        val at3 = quick.select(four, 3)
+        assertEquals("1 | 4 | 3 | 4" to 3, quick.run(at3, Macro("", listOf(Key.DUP, Key.ADD))).shownSelected())
+        // One that removes the value goes on with what is above, not with level 1.
+        assertEquals("2 | 3 | 4" to null, quick.run(at3, Macro("", listOf(Key.DROP, Key.DUP, Key.ADD))).shownSelected())
+        val stored = quick.store(at3, 'A')
+        assertEquals("1 | 2 | 3 | 4" to 3, stored.shownSelected())
+        assertEquals("2", stored.now.memory['A']?.let(Format::show))
+        assertEquals("1 | 2 | 2 | 3 | 4" to 3, quick.recall(stored, 'A').shownSelected())
+        assertEquals("1 | 14 | 3 | 4" to 3, quick.write(at3, Ink("7", '*')).shownSelected())
+        // What fails changes nothing, the selection included.
+        val failed = quick.type("0 ÷", at3)
+        assertEquals("1 | 2 | 3 | 4" to 3, failed.shownSelected())
+        assertEquals(Problem.DIVISION_BY_ZERO, failed.error?.problem)
+    }
+
+    @Spec("SEL-3", "SEL-4")
+    @Test
+    fun `what comes of a step is selected, until that ends`() {
+        assertEquals("1 | 2 | 7 | 3 | 4" to 3, quick.select(quick.type("7", four), 3).shownSelected())
+        assertEquals("1 | 2 | 3 | 4 | 7" to null, quick.select(quick.type("7", four), 1).shownSelected())
+        val at3 = quick.select(four, 3)
+        assertEquals("3 | 3 | 4" to 3, quick.press(at3, Key.ADD).shownSelected())
+        assertEquals("1 | 2 | 3 | 4" to 3, quick.press(quick.press(at3, Key.ADD), Key.UNDO).shownSelected())
+        assertEquals("2 | 1 | 3 | 4" to 3, quick.press(at3, Key.SWAP).shownSelected())
+        val ends = listOf(
+            quick.select(at3, 3),
+            quick.select(at3, null),
+            quick.press(at3, Key.CLEAR),
+            quick.press(at3, Key.CANCEL),
+            quick.move(at3, 1, 1),
+        )
+        for (s in ends) assertEquals("1 | 2 | 3 | 4" to null, s.shownSelected())
+        // The line goes first, then the selection.
+        val typed = quick.press(quick.type("7", at3), Key.CLEAR)
+        assertEquals("" to 3, typed.now.entry.text to typed.now.selected)
+        // The last one of the levels above is gone, and a level that isn't there can't be selected.
+        assertEquals("2 | 3 | 4" to null, quick.press(quick.select(four, 4), Key.DROP).shownSelected())
+        assertEquals(null, quick.select(four, 5).now.selected)
+    }
+
+    @Spec("KEY-6")
+    @Test
+    fun `everything from the selected level up can be added up`() {
+        assertEquals("6 | 4" to 2, quick.press(quick.select(four, 2), Key.SUM).shownSelected())
+    }
+
+    @Spec("EDIT-3")
+    @Test
+    fun `a tap beside a field only gives it up`() {
+        for (level in listOf(1, null)) {
+            val s = quick.select(quick.type("9", quick.edit(four, 3)), level)
+            assertEquals("1 | 2 | 3 | 4" to null, s.shownSelected())
+            assertEquals(Entry(), s.now.entry)
+        }
     }
 
     @Test

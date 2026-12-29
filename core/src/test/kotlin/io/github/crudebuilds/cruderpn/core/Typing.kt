@@ -43,6 +43,7 @@ fun Calculator.type(keys: String, start: Session = Session()): Session = keys.sp
         word[0].isDigit() -> word.fold(s) { t, c -> press(t, DIGITS.getValue(c)) }
         word.startsWith("STO:") -> store(s, word.last())
         word.startsWith("RCL:") -> recall(s, word.last())
+        word.startsWith("TAP:") -> select(s, word.last().digitToInt())
         else -> press(s, Key.valueOf(word))
     }
 }

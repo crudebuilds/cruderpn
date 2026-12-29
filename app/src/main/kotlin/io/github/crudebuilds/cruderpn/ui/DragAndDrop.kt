@@ -7,7 +7,7 @@ import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
@@ -72,8 +72,8 @@ val DragAndDropEvent.text get() = toAndroidDragEvent().clipData?.takeIf { it.ite
 class Hold(val label: String, val onStart: () -> Unit, val onEnd: (carryOut: Boolean) -> Unit)
 
 /**
- * Tap to use, hold to drag. With [onDoubleTap], a tap has to wait for a moment. With [hold], holding does that first,
- * and only moving away begins the drag. With [pen], a pen picks up without holding, and can delete.
+ * Tap to use, hold to drag. The first half of an [onDoubleTap] counts as a tap, so that none has to wait. With [hold], holding does
+ * that first, and only moving away begins the drag. With [pen], a pen picks up without holding, and can delete.
  * The drag is Android's own, so a value can also be dropped into another app as [text].
  */
 @Composable
@@ -131,18 +131,27 @@ private fun Modifier.doubleTap(onDoubleTap: () -> Unit, onTap: (() -> Unit)?): M
         what()
     }
     return semantics {
-        // A screen reader clicks, and the menu that opens has everything else.
         role = Role.Button
         onClick {
             currentOnTap?.invoke()
             true
         }
     }.pointerInput(Unit) {
-        detectTapGestures(
-            onDoubleTap = { act(currentOnDoubleTap) },
-            onTap = { act(currentOnTap) },
-        )
+        awaitEachGesture {
+            if (!tapped(awaitFirstDown())) return@awaitEachGesture
+            act(currentOnTap)
+            val second = withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) { awaitFirstDown() }
+            if (second != null && tapped(second)) act(currentOnDoubleTap)
+        }
     }
+}
+
+/** Whether the finger is lifted where it came down. */
+private suspend fun AwaitPointerEventScope.tapped(down: PointerInputChange): Boolean {
+    down.consume()
+    val up = waitForUpOrCancellation() ?: return false
+    up.consume()
+    return true
 }
 
 /** Compose's own dragAndDropSource can't be combined with a tap, and its picture misses what was drawn late. */

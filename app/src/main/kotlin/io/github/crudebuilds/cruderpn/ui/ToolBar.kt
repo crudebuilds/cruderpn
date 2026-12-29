@@ -1,5 +1,7 @@
 package io.github.crudebuilds.cruderpn.ui
 
+import android.content.ClipData
+import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -20,12 +22,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -44,7 +49,9 @@ import io.github.crudebuilds.cruderpn.pen.PenOnItem
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
 import io.github.crudebuilds.cruderpn.state.Dragged
+import io.github.crudebuilds.cruderpn.state.Notice
 import io.github.crudebuilds.cruderpn.state.Page
+import kotlinx.coroutines.launch
 
 /** The memories, and tools. While something is dragged that can be removed, a bin takes the tools' place. */
 @Composable
@@ -76,8 +83,27 @@ private fun Tools(state: AppState, onAction: (Action) -> Unit, modifier: Modifie
     } else {
         Tool(R.drawable.ic_draw, R.string.show_paper) { onAction(Action.SwitchPaper) }
     }
-    Tool(R.drawable.ic_share, R.string.share, state.session.now.stack.isNotEmpty()) { onAction(Action.Open(Page.WORKSHEET)) }
+    val selected = state.session.now.run { selected?.let(::level) }
+    val copy = copyToClipboard(onAction)
+    if (selected == null) {
+        Tool(R.drawable.ic_share, R.string.share, state.session.now.stack.isNotEmpty()) { onAction(Action.Open(Page.WORKSHEET)) }
+    } else {
+        Tool(R.drawable.ic_content_copy, R.string.copy) { copy(selected) }
+    }
     Tool(R.drawable.ic_settings, R.string.settings) { onAction(Action.Open(Page.SETTINGS)) }
+}
+
+@Composable
+private fun copyToClipboard(onAction: (Action) -> Unit): (Value) -> Unit {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    return { value ->
+        scope.launch {
+            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("", Format.plain(value))))
+            // Android 13 and later show their own confirmation.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) onAction(Action.Say(Notice.Copied))
+        }
+    }
 }
 
 @Composable

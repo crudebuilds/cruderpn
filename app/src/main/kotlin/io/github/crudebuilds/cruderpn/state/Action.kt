@@ -34,10 +34,8 @@ sealed interface Action {
 
     data class EditInPlace(val level: Int) : Action
 
-    data class Duplicate(val level: Int) : Action
-
-    /** Adds up the levels from 1 to this one. */
-    data class SumTo(val level: Int) : Action
+    /** A tap on a level, or, with null, beside them. What that does depends on what is typed and selected. */
+    data class Select(val level: Int?) : Action
 
     /** Keeps a level, or without one the line or level 1. */
     data class Store(val name: Char, val level: Int? = null) : Action
@@ -52,8 +50,7 @@ sealed interface Action {
     /** Something was let go over the stack. */
     data class Drop(val aim: Aim) : Action
 
-    /** Opens a menu, or, with null, closes it. */
-    data class Show(val menu: Menu?) : Action
+    data object CloseMenu : Action
 
     data class Combine(val from: Int, val onto: Int, val sign: Key) : Action
 

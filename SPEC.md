@@ -131,7 +131,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `() 1 SPACE + 2 ENTER` | `1+2` |
 | `1 SPACE 3 + UNDO ENTER` | `1 ; 3` |
 
-- **CALC-8** Clear empties the line. If that is empty already, it empties the stack. A level being edited goes back to the stack, the memories stay, and undo brings everything back.
+- **CALC-8** Clear empties the line. If that is empty already, it ends a selection, and without one it empties the stack. A level being edited goes back to the stack, the memories stay, and undo brings everything back.
 
 | Keys | Stack |
 |---|---|
@@ -155,7 +155,6 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `SUM` | `! EMPTY_STACK` |
 | `1 SPACE 2 SPACE 3 SUM UNDO DROP` | `1 ; 2` |
 
-- **CALC-10** *Add up to here* in the menu of a level adds up everything from level 1 to there, with the line if something is typed, in one step that undo takes back. Nothing is added up by a tap or by holding alone: the number of a level belongs to its row and does what the row does.
 - **CALC-11** sin, cos, tan and their inverses, ln, eˣ, log and 10ˣ. What is a fraction or a simple root is exact. Anything else is a decimal, which ½.5 turns into the function and back. A function of a letter is only written down.
 
 | Keys | Stack |
@@ -202,9 +201,36 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `e LN` | `1` |
 | `() 2 × e ENTER` | `2e` |
 
-- **MENU-1** A tap on a level, with a finger or the pen, opens its menu: Edit, Copy, Duplicate, Move to level 1, Add up to here and Remove. Nothing has to be aimed at while dragging. What makes no sense on level 1 is missing there.
-- **MENU-2** A tap beside the menu or the back button closes it, and nothing has changed. So does anything else that changes the stack.
-- **MENU-3** As long as a menu is open, the level it is about is marked like a chosen entry in a list, and so are both levels when two are combined. The mark takes its colours from the theme, light or dark, and the value stays as easy to read on it.
+- **SEL-1** A tap on a level, with a finger or the pen, selects it at once. Nothing opens. It is marked like a chosen entry in a list, in the colours of the theme, light or dark, and the value stays as easy to read.
+- **SEL-2** Keys then work there as if it were level 1, and what is below it stays as it is. So do macros, the memories and the paper. TAP:2 stands for a tap on level 2.
+
+| Keys | Stack |
+|---|---|
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 ⌫` | `1 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 +` | `4 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 4 ×` | `1 ; 12 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 ENTER` | `1 ; 3 ; 3 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:3 +` | `! NEEDS_VALUES 2 ; 1 ; 3 ; 5` |
+
+- **SEL-3** To put something in between, type it and tap the level it should follow. Or select that level first, type, and press Enter. Until then a line below the level shows the place.
+
+| Keys | Stack |
+|---|---|
+| `1 SPACE 2 SPACE 3 ENTER 4 TAP:1` | `1 ; 2 ; 3 ; 4` |
+| `1 SPACE 3 SPACE 5 ENTER 4 TAP:2` | `1 ; 3 ; 4 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER 4 TAP:2 +` | `1 ; 7 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 4 ENTER 6 ENTER` | `1 ; 3 ; 4 ; 6 ; 5` |
+
+- **SEL-4** The result, or what was put in, is selected next. The selection ends when its value is removed, when a key leaves it on level 1, where keys work anyway, with a second tap, with a tap beside it, the back button, or Clear when nothing is typed, and when a level is moved by hand. Undo brings it back with the stack.
+
+| Keys | Stack |
+|---|---|
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 + 2 ×` | `8 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 ⌫ 2 ×` | `1 ; 10` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 + UNDO ×` | `3 ; 5` |
+| `1 SPACE 3 SPACE 5 ENTER TAP:2 CLEAR 2 ×` | `1 ; 3 ; 10` |
+
+- **SEL-5** While a level is selected, copy takes the place of share in the tools.
 - **EDIT-1** A double-tap on any level, with a finger or the pen, makes it a small field in its place, with its number and its value to edit. Everything else stays where it is. A tap sets the cursor.
 - **EDIT-2** While the field is open, keys write into it, signs, roots and brackets included. Enter puts the new value in the place of the old one, as one step that undo takes back. So does any key that can't be written, before it does its own work.
 - **EDIT-3** Clear, undo, the back button and a line through the field with the pen close it, and the old value stays. So does a tap beside it: on another level, its number, the empty part of the stack or the line. That tap does nothing else. The old value also stays when Enter finds the field empty. What can't be read is refused, and the field stays open.
@@ -268,7 +294,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 - **PEN-2** A line through a level with the pen, or a scribble on it, deletes that level. The line is visible while it is drawn.
 - **PEN-3** The eraser end of a pen deletes the level it touches.
 - **PEN-4** The same on the line being typed, which it clears (a level being edited goes back to the stack), and on a memory, which it empties.
-- **PEN-5** A short slip of the pen does nothing. A tap opens the menu of a level, as with a finger. Whatever the pen deletes, undo brings back.
+- **PEN-5** A short slip of the pen does nothing. A tap selects a level, as with a finger. Whatever the pen deletes, undo brings back.
 
 ### Writing
 
@@ -289,7 +315,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **DRAG-5** Text from another app can be dropped on the stack, and levels can be dropped on other apps.
 - **DRAG-6** What is being typed isn't touched by a drop somewhere else.
 - **DRAG-7** Swiping a level sideways with a finger removes it.
-- **DRAG-8** Resting over another level for half a second marks it. Letting go then opens a menu with both values and + − × ÷ and xʸ between them, and a tap on one combines the two. Closing the menu changes nothing. Moving on rearranges again.
+- **DRAG-8** Resting over another level for half a second marks it. Letting go then marks both, and opens a menu with the two values and + − × ÷ and xʸ between them, and a tap on one combines the two. Closing the menu changes nothing. Moving on rearranges again.
 - **DRAG-9** What is being typed can be dragged from the line into any gap of the stack, which puts it in there. The pen pulls it up at once.
 - **DRAG-10** While something is over the stack, the line below says what letting go would do: which level it becomes, with the same number in the gap, which two levels would be combined, or what the key would make of the level.
 
@@ -300,7 +326,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away. While the functions are in front it says 123, and leads back.
 - **KEY-4** A hardware keyboard works too, also in the macro editor.
 - **KEY-5** An update may change a layout that was never arranged, but not one that was.
-- **KEY-6** Holding + adds up the whole stack, holding × multiplies it. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
+- **KEY-6** Holding + adds up the whole stack, holding × multiplies it. With a level selected, that is from there up. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
 - **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, the setting here says so.
 - **KEY-8** The functions come in three groups: angles and logarithms, algebra, and percent with other numbers. Tabs beside the 123 key switch between them, and the group that was used last is in front the next time. The last row is the same in all three.
 

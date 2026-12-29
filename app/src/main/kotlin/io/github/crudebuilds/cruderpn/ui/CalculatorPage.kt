@@ -1,7 +1,5 @@
 package io.github.crudebuilds.cruderpn.ui
 
-import android.content.ClipData
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -23,12 +21,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
 import io.github.crudebuilds.cruderpn.core.Key
-import io.github.crudebuilds.cruderpn.core.maths.Format
-import io.github.crudebuilds.cruderpn.core.maths.Value
 import io.github.crudebuilds.cruderpn.core.pen.Ink
 import io.github.crudebuilds.cruderpn.pen.InkState
 import io.github.crudebuilds.cruderpn.pen.PenActions
@@ -37,7 +31,6 @@ import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
 import io.github.crudebuilds.cruderpn.state.Notice
 import io.github.crudebuilds.cruderpn.state.Page
-import kotlinx.coroutines.launch
 
 /** The stack on top, the keys or the paper below; side by side if the screen is wide. */
 @Composable
@@ -74,9 +67,10 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
     }
     if (state.page == Page.EDIT_MACRO) return MacroPanel(state, onAction, modifier)
     val now = state.session.now
-    val editing = now.entry.level != null
-    Column(if (editing) modifier.onTapBeside { onAction(Action.ClearLine) } else modifier) {
-        BackHandler(editing) { onAction(Action.ClearLine) }
+    val focused = now.entry.level != null || now.selected != null
+    val leave = { onAction(Action.Select(null)) }
+    Column(if (focused) modifier.onTapBeside(leave) else modifier) {
+        BackHandler(focused, leave)
         StackPanel(
             now,
             state.settings.redNegatives,
@@ -84,7 +78,6 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
             state.aim,
             state.menu,
             onAction,
-            copyToClipboard(now.stack, onAction),
             Modifier.weight(1f).fillMaxWidth(),
         )
         if (state.held != null) {
@@ -115,22 +108,6 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
 private fun Modifier.onTapBeside(onTap: () -> Unit): Modifier {
     val currentOnTap by rememberUpdatedState(onTap)
     return pointerInput(Unit) { detectTapGestures { currentOnTap() } }
-}
-
-/** Puts a level on the clipboard. */
-@Composable
-private fun copyToClipboard(stack: List<Value>, onAction: (Action) -> Unit): (level: Int) -> Unit {
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    return { level ->
-        stack.getOrNull(stack.size - level)?.let { value ->
-            scope.launch {
-                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("", Format.plain(value))))
-                // Android 13 and later show their own confirmation.
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) onAction(Action.Say(Notice.Copied))
-            }
-        }
-    }
 }
 
 @Composable

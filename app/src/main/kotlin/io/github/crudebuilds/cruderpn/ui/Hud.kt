@@ -60,7 +60,7 @@ fun ResultLine(held: Key, entry: Entry, result: Session?, modifier: Modifier = M
     // A field shows its own text.
     val typed = if (entry.level == null) Format.pretty(entry.text) else ""
     Text(typed, color = color.copy(alpha = .7f), fontSize = 20.sp, maxLines = 1)
-    AnimatedContent(result, Modifier.weight(1f), contentAlignment = Alignment.CenterEnd, label = "result") { Result(it, level = 1) }
+    AnimatedContent(result, Modifier.weight(1f), contentAlignment = Alignment.CenterEnd, label = "result") { Result(it) }
 }
 
 /** While something is held over the stack: where it would go, or what would come out. */
@@ -106,9 +106,9 @@ private fun Maths(value: Value, modifier: Modifier = Modifier) = MathText(
     smallest = .3f,
 )
 
-/** What ends up on this level, or why nothing does. */
+/** What ends up on this level, which is where keys work if nothing else is said, or why nothing does. */
 @Composable
-private fun Result(result: Session?, level: Int) {
+private fun Result(result: Session?, level: Int = result?.now?.selected ?: 1) {
     val color = MaterialTheme.colorScheme.onPrimary
     Row(Modifier.fillMaxWidth(), Arrangement.End, Alignment.CenterVertically) {
         val error = result?.error

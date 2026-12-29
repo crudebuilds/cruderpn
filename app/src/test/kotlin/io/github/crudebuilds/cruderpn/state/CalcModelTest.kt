@@ -156,7 +156,7 @@ class CalcModelTest {
         val model = start()
         model.press(Key.D7, Key.ENTER, Key.D5)
         val before = model.state.value.session.now
-        for (a in listOf(Action.Edit(9), Action.PressAt(9, Key.SQRT), Action.Duplicate(9), Action.Remove(Dragged.Level(9)))) model.on(a)
+        for (a in listOf(Action.Edit(9), Action.PressAt(9, Key.SQRT), Action.Select(9), Action.Remove(Dragged.Level(9)))) model.on(a)
         model.on(Action.Drop(Aim(Dragged.Memory('C'), Landing.Gap(1))))
         assertEquals(before, model.state.value.session.now)
     }

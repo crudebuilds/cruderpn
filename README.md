@@ -42,7 +42,8 @@ Hold an item until it lifts, then drop it:
 
 The line below the stack says what letting go would do. Swiping a level sideways with a finger removes it.
 
-A tap on a level opens its menu, with Edit, Copy, Duplicate, Move to level 1, Add up to here and Remove.
+A tap on a level selects it, and keys then work there as if it were the bottom of the stack. With 1, 3 and 5 on the stack and 3 selected, ⌫ leaves 1 and 5, and + leaves 4 and 5.
+To put a value in between, type it and tap the level it should follow. A second tap, a tap beside it or Clear ends the selection.
 
 A double-tap on a level makes it a small field in its place: Enter keeps the change, and Clear or a tap beside it brings the old value back.
 

@@ -7,8 +7,9 @@
 - The settings lead to the source code and to the licences of everything the app is built from
 - sin, cos, tan and their inverses, ln, eˣ, log, 10ˣ and the constant e. 30 sin is ½ and 45 sin is √2/2; ½.5 shows where a decimal came from. DEG switches to radians
 - The functions are in three groups with tabs: sin and ln, algebra, percent and numbers
-- A tap on the number of a level opens the menu as well, and doesn't add anything up. Add up to here is in that menu
-- The level whose menu is open is marked, like a chosen entry in a list
+- A tap on a level selects it, without a menu. Keys then work there as if it were level 1: with 1, 3 and 5 on the stack and 3 selected, ⌫ leaves 1 and 5, and + leaves 4 and 5
+- To put a value in between, type it and tap the level it should follow
+- While a level is selected, there is a button to copy it. A tap on the number of a level doesn't add anything up any more; holding + does, from the selected level up
 - While a level is being edited, a tap beside the field gives up the change
 
 ## 0.7

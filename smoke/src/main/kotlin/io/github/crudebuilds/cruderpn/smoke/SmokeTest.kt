@@ -120,7 +120,7 @@ class SmokeTest {
     private fun rest(from: Point, to: Point) = device.swipe(arrayOf(from, from, from, to, to, to), 100)
 
     @Test
-    fun levelsHaveAMenuAndCanBeDragged() {
+    fun levelsCanBeDraggedAndSelected() {
         // Values that aren't on a key as well.
         tap("1", "1", "Space", "1", "2", "Space", "1", "3", "Enter")
         see("13")
@@ -132,13 +132,10 @@ class SmokeTest {
         rest(middle("13"), middle("12"))
         tap("12−13")
         see("−1")
-        // A tap opens the menu.
-        tap("11")
-        val remove = device.wait(Until.findObject(By.pkg(APP).text("Remove")), PATIENCE)
-        assertNotNull(remove)
-        remove.click()
-        assertTrue(device.wait(Until.gone(By.pkg(APP).desc("11")), PATIENCE))
-        see("−1")
+        // A tap selects it for the keys, although 11 is below.
+        tap("−1", "Delete")
+        assertTrue(device.wait(Until.gone(By.pkg(APP).desc("−1")), PATIENCE))
+        see("11")
     }
 
     @Test

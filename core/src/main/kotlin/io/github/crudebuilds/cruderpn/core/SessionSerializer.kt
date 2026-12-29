@@ -28,6 +28,7 @@ private class SavedState(
     val origin: Int? = null,
     val memory: Map<Char, Int> = emptyMap(),
     val level: Int? = null,
+    val selected: Int? = null,
 )
 
 internal object SessionSerializer : KSerializer<Session> {
@@ -45,6 +46,7 @@ internal object SessionSerializer : KSerializer<Session> {
             s.entry.origin?.let(::place),
             s.memory.mapValues { place(it.value) },
             s.entry.level,
+            s.selected,
         )
         val now = save(value.now)
         val past = value.past.map(::save)
@@ -62,6 +64,7 @@ internal object SessionSerializer : KSerializer<Session> {
             s.stack.map(::value),
             Entry(s.line, origin = s.origin?.let(::value), level = s.level?.takeIf { it in 1..s.stack.size }).at(s.cursor),
             s.memory.filterKeys { it in MEMORIES }.mapValues { value(it.value) },
+            s.selected?.takeIf { s.level == null && it in 1..s.stack.size },
         )
         return Session(load(saved.now), saved.past.map(::load), saved.future.map(::load), degrees = saved.degrees)
     }

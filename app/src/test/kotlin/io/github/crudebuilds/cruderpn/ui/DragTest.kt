@@ -62,7 +62,7 @@ class DragTest : UiTest() {
         }
         // Nothing happens before a sign is chosen.
         assertEquals("1 | 2 | 3 | 4", stack())
-        assertEquals(Menu.Combine(1, 2), state.menu)
+        assertEquals(Menu(1, 2), state.menu)
         ui.onNode(hasContentDescription("3−4"), useUnmergedTree = true).assertExists()
         tapTag("sign SUB")
         assertEquals("1 | 2 | -1", stack())
@@ -73,7 +73,7 @@ class DragTest : UiTest() {
         assertEquals("1 | 3 | 8", stack())
         fill()
         drop(Dragged.Level(3), level(1)) { rest(700) }
-        on(Action.Show(null))
+        on(Action.CloseMenu)
         assertEquals("1 | 2 | 3 | 4", stack())
     }
 

@@ -73,14 +73,13 @@ class CalcModel(
             }
             is Action.Edit -> step { open(it, action.level) }
             is Action.EditInPlace -> step { edit(it, action.level) }
-            is Action.Duplicate -> step { s -> s.now.level(action.level)?.let { insert(s, it, 1) } ?: s }
-            is Action.SumTo -> step { sumTo(it, action.level) }
+            is Action.Select -> step { select(it, action.level) }
             is Action.Store -> step { store(it, action.name, action.level) }
             is Action.Recall -> step { recall(it, action.name) }
             is Action.Remove -> remove(action.what)
             is Action.Hover -> hover(action.aim)
             is Action.Drop -> drop(action.aim)
-            is Action.Show -> change { copy(menu = action.menu) }
+            is Action.CloseMenu -> change { copy(menu = null) }
             is Action.Combine -> step { combine(it, action.from, action.onto, action.sign) }
             is Action.Hold -> hold(action.key)
             is Action.LetGo -> letGo(action.carryOut)
@@ -157,7 +156,7 @@ class CalcModel(
     private fun drop(aim: Aim) {
         hover(null)
         if (aim.what is Dragged.Level && aim.at is Landing.On) {
-            change { copy(menu = Menu.Combine(aim.what.level, aim.at.level)) }
+            change { copy(menu = Menu(aim.what.level, aim.at.level)) }
         } else {
             step(step = stepFor(aim))
         }

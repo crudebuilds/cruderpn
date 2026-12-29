@@ -54,6 +54,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -79,7 +81,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** While something is [held], the levels that take part light up, one after the other from the bottom. */
+/**
+ * A tap on a level selects it, a double-tap edits it. While something is [held], the levels that take part light up, one after the
+ * other from the bottom.
+ */
 @Composable
 fun StackPanel(
     now: State,
@@ -88,7 +93,6 @@ fun StackPanel(
     aim: Aim?,
     menu: Menu?,
     onAction: (Action) -> Unit,
-    onCopy: (level: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val list = rememberLazyListState()
@@ -96,14 +100,15 @@ fun StackPanel(
     val stackItems = remember { StackItems() }
     val items = remember(now.stack) { stackItems.match(now.stack) }
     val field = now.entry.level
-    // Level 1 comes back into sight after every step, but not after one in a field further up.
+    // Level 1 comes back into sight after every step, but not after one further up.
+    val focus = field ?: now.selected
     var stay by remember { mutableStateOf(false) }
-    LaunchedEffect(items, field) {
+    LaunchedEffect(items, focus) {
         when {
-            field != null -> if (list.layoutInfo.visibleItemsInfo.none { it.index == field - 1 }) list.animateScrollToItem(field - 1)
+            focus != null -> if (list.layoutInfo.visibleItemsInfo.none { it.index == focus - 1 }) list.animateScrollToItem(focus - 1)
             !stay && drag.dragged == null -> list.animateScrollToItem(0)
         }
-        stay = field != null
+        stay = focus != null
     }
 
     Box(modifier.stackTarget(list, onAction).testTag("stack")) {
@@ -119,8 +124,8 @@ fun StackPanel(
                 if (level == field) return@itemsIndexed Field(now.entry, level, onAction, Modifier.animateItem())
                 Swipeable({ onAction(Action.Remove(Dragged.Level(level))) }, Modifier.animateItem()) {
                     val mark = when {
-                        held != null -> Mark.TAKES_PART
-                        menu != null && level in menu.levels -> Mark.CHOSEN
+                        held != null -> if (level >= (now.selected ?: 1)) Mark.TAKES_PART else Mark.NONE
+                        level == now.selected || menu?.contains(level) == true -> Mark.CHOSEN
                         else -> Mark.NONE
                     }
                     Level(
@@ -128,12 +133,12 @@ fun StackPanel(
                         item.value,
                         redNegatives,
                         mark,
-                        besideField = field != null,
                         onAction,
                         on = at == Landing.On(level),
+                        typedBelow = level == now.selected && now.entry.isOpen && aim == null,
                         gapBelow = aim?.level?.takeIf { at == Landing.Gap(level) },
                         gapAbove = aim?.level?.takeIf { i == items.lastIndex && at == Landing.Gap(level + 1) },
-                    ) { StackMenu(menu, level, now, onAction, onCopy) }
+                    ) { if (menu?.onto == level) CombineMenu(menu, now, onAction) }
                 }
             }
         }
@@ -156,7 +161,7 @@ private enum class Mark {
     /** In what a held key would do. */
     TAKES_PART,
 
-    /** For the menu that is open. */
+    /** Selected, or about to be combined. */
     CHOSEN,
 }
 
@@ -285,9 +290,9 @@ private fun Level(
     value: Value,
     redNegatives: Boolean,
     mark: Mark,
-    besideField: Boolean,
     onAction: (Action) -> Unit,
     on: Boolean,
+    typedBelow: Boolean,
     gapBelow: Int?,
     gapAbove: Int?,
     menu: @Composable () -> Unit,
@@ -298,22 +303,28 @@ private fun Level(
     val currentOnAction by rememberUpdatedState(onAction)
     val pen = remember { PenOnItem { currentOnAction(Action.Remove(Dragged.Level(currentLevel))) } }
     val chosen = mark == Mark.CHOSEN
+    val edit = stringResource(R.string.edit)
     Box(
         Modifier
             .fillMaxWidth()
             .background(back(mark, level))
             .inkOf(pen, colors.error)
             .testTag("row$level")
-            .semantics { if (chosen) selected = true }
-            .tapOrDrag(
+            .semantics {
+                if (chosen) selected = true
+                // A screen reader has no other double-tap than its own.
+                customActions = listOf(
+                    CustomAccessibilityAction(edit) {
+                        currentOnAction(Action.EditInPlace(currentLevel))
+                        true
+                    },
+                )
+            }.tapOrDrag(
                 Dragged.Level(level),
                 Format.plain(value),
                 pen = pen,
-                onDoubleTap = {
-                    if (besideField) onAction(Action.ClearLine)
-                    onAction(Action.EditInPlace(level))
-                },
-                onTap = { onAction(if (besideField) Action.ClearLine else Action.Show(Menu.OfLevel(level))) },
+                onDoubleTap = { onAction(Action.EditInPlace(level)) },
+                onTap = { onAction(Action.Select(level)) },
             ),
     ) {
         Row(
@@ -344,6 +355,7 @@ private fun Level(
                     ).border(3.dp, colors.primary, RoundedCornerShape(14.dp)),
             )
         }
+        if (typedBelow) Gap(null, Alignment.BottomStart)
         if (gapBelow != null) Gap(gapBelow, Alignment.BottomStart)
         if (gapAbove != null) Gap(gapAbove, Alignment.TopStart)
         menu()
@@ -382,11 +394,12 @@ private fun Field(entry: Entry, level: Int, onAction: (Action) -> Unit, modifier
     }
 }
 
-/** A line where something would be put in, with the number of the level that it becomes. */
+/** A line where something would be put in, with the number of the level that it becomes while it is in the air. */
 @Composable
-private fun BoxScope.Gap(level: Int, edge: Alignment) = Box(Modifier.matchParentSize().testTag("gap"), edge) {
+private fun BoxScope.Gap(level: Int?, edge: Alignment) = Box(Modifier.matchParentSize().testTag("gap"), edge) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth().height(4.dp).background(colors.primary))
+    if (level == null) return@Box
     val shape = RoundedCornerShape(11.dp)
     Box(Modifier.padding(start = 10.dp).height(22.dp).widthIn(min = 30.dp).clip(shape).background(colors.primary), Alignment.Center) {
         Text("$level", color = colors.onPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)

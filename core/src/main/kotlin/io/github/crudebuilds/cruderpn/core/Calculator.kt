@@ -20,31 +20,15 @@ class Calculator(private val algebra: Algebra? = null) {
         Key.UNDO -> undo(s)
         Key.REDO -> redo(s)
         Key.ANGLE_UNIT -> s.copy(degrees = !s.degrees, error = null)
-        else -> step(s) { press(key) }
+        else -> stepThere(s) { press(key) }
     }
 
     /** Presses all keys of a macro as one step. If one of them can't work, none has. */
-    fun run(s: Session, macro: Macro): Session {
+    fun run(s: Session, macro: Macro) = stepThere(s) {
         // As if a new line began: 5 and a macro that starts with 19 are two numbers.
         // In a field its signs would be written.
-        val start = if (macro.keys.firstOrNull() in Macro.WRITING ||
-            s.now.entry.level != null
-        ) {
-            step(s) { enter() }
-        } else {
-            s.copy(error = null)
-        }
-        var at = start
-        for (key in macro.keys) {
-            if (at.error != null) break
-            at = press(at, key)
-        }
-        return when {
-            at.error != null -> s.copy(error = at.error)
-            // Something was done, and not only typed.
-            at.past !== s.past -> s.next(at.now)
-            else -> at
-        }
+        if (macro.keys.firstOrNull() in Macro.WRITING || entry.level != null) enter()
+        macro.keys.forEach(::press)
     }
 
     private fun undo(s: Session): Session {
@@ -61,13 +45,10 @@ class Calculator(private val algebra: Algebra? = null) {
     /** Uses a key as if [level] were level 1. The levels below it and the entry stay as they are. */
     fun pressAt(s: Session, level: Int, key: Key): Session {
         if (!key.usesStack) return s
-        return stepAt(s, level) { at ->
-            val below = stack.drop(at + 1)
+        return stepAt(s, level) {
             val typed = entry
-            stack.subList(at + 1, stack.size).clear()
             entry = Entry()
-            act(key)
-            stack += below
+            seenFrom(level) { act(key) }
             entry = typed
         }
     }
@@ -117,28 +98,35 @@ class Calculator(private val algebra: Algebra? = null) {
         entry = Entry(Write.text(v)).copy(origin = v)
     }
 
-    /** Adds up the levels from 1 to [level], and what is being typed. */
-    fun sumTo(s: Session, level: Int) = stepAt(s, level) { at ->
-        enter()
-        val all = stack.drop(at)
-        while (stack.size > at) stack.removeAt(stack.lastIndex)
-        stack += all.reduce { a, b -> arithmetic.combine(Key.ADD, a, b) }
+    // --- The selected level ---
+
+    /**
+     * A tap on a level selects it, so that keys work there. What is typed goes in below it. A second tap, or null for one beside
+     * it, ends that. While there is a field, a tap gives that up and does nothing else.
+     */
+    fun select(s: Session, level: Int?): Session {
+        val there = level?.takeIf { s.now.level(it) != null }
+        return when {
+            s.now.entry.level != null -> press(s, Key.CANCEL)
+            there != null && s.now.entry.isOpen -> stepThere(s, there) { enter() }
+            else -> s.copy(now = s.now.copy(selected = there.takeIf { it != s.now.selected }), error = null)
+        }
     }
 
     // --- Memories ---
 
     /** Keeps a level in a memory. Without a [level] it is what was just typed, or level 1. */
-    fun store(s: Session, name: Char, level: Int? = null) = step(s) {
+    fun store(s: Session, name: Char, level: Int? = null) = stepThere(s, if (level == null) s.now.selected else null) {
         val from = level ?: entry.level ?: 1
         if (level == null) enter()
         memory[name] = stack.getOrNull(stack.size - from) ?: throw CalcError(Problem.NOTHING_TO_STORE)
     }
 
     /** Empties a memory. */
-    fun forget(s: Session, name: Char) = step(s) { memory -= name }
+    fun forget(s: Session, name: Char) = stepThere(s) { memory -= name }
 
     /** Puts a memory on the stack, or its letter into a formula. */
-    fun recall(s: Session, name: Char) = step(s) {
+    fun recall(s: Session, name: Char) = stepThere(s) {
         if (entry.inBrackets) {
             entry = entry.type("$name")
         } else {
@@ -159,7 +147,7 @@ class Calculator(private val algebra: Algebra? = null) {
     }
 
     /** Takes something written with the pen, then carries out its sign if there is one. */
-    fun write(s: Session, ink: Ink) = step(s) {
+    fun write(s: Session, ink: Ink) = stepThere(s) {
         if (ink.text != null) {
             val field = entry.level
             if (field == null) enter()
@@ -183,6 +171,17 @@ class Calculator(private val algebra: Algebra? = null) {
     private fun Session.next(new: State) =
         copy(now = new, past = (past + now.withoutField()).takeLast(MAX_UNDO), future = emptyList(), error = null)
 
+    /** A step that sees the [selected] level as level 1, and nothing of what is below it. */
+    private fun stepThere(s: Session, selected: Int? = s.now.selected, f: Step.() -> Unit) = step(s) {
+        this.selected = selected
+        seenFrom(selected ?: 1) {
+            f()
+            if (stack.isEmpty()) this.selected = null
+        }
+        // Level 1 is where keys work anyway.
+        if (this.selected == 1 && stack != s.now.stack) this.selected = null
+    }
+
     private fun step(s: Session, f: Step.() -> Unit): Session = try {
         val step = Step(s.now, s.degrees).apply(f)
         val next = step.result()
@@ -202,12 +201,24 @@ class Calculator(private val algebra: Algebra? = null) {
         val memory = state.memory.toMutableMap()
         var entry = state.entry
 
+        /** What is selected afterwards. That is nothing where a step finds the levels itself, because the numbers may not fit any more. */
+        var selected: Int? = null
+
         /** Whether typed characters were given up, which undo has to bring back. */
         var cleared = false
             private set
         val arithmetic get() = Arithmetic(memory, algebra, degrees)
 
-        fun result() = State(stack.toList(), entry, memory.toMap())
+        fun result() = State(stack.toList(), entry, memory.toMap(), selected)
+
+        /** Does [f] as if [level] were level 1. */
+        fun seenFrom(level: Int, f: () -> Unit) {
+            val hidden = stack.subList(stack.size - minOf(level - 1, stack.size), stack.size)
+            val below = hidden.toList()
+            hidden.clear()
+            f()
+            stack += below
+        }
 
         fun press(k: Key) {
             val typed = entry.press(k)
@@ -256,15 +267,18 @@ class Calculator(private val algebra: Algebra? = null) {
             when (k) {
                 Key.ENTER -> if (entry.isOpen) enter() else act(Key.DUP)
                 Key.CANCEL -> cancel()
-                // First what is being typed, then the stack, so that one press never takes more than what is in front.
-                Key.CLEAR -> if (entry.isOpen) cancel() else stack.clear()
+                // First what is being typed, then the selection, then the stack, so that one press never takes more than what is in front.
+                Key.CLEAR -> if (entry.isOpen || selected != null) cancel() else stack.clear()
                 Key.PI -> constant("π")
                 Key.EULER -> constant("e")
                 Key.DUP -> replace(1) { (a) -> listOf(a, a) }
                 Key.OVER -> replace(2) { (a, b) -> listOf(a, b, a) }
                 Key.ROT -> replace(3) { (a, b, c) -> listOf(b, c, a) }
                 Key.SWAP -> replace(2) { (a, b) -> listOf(b, a) }
-                Key.DROP, Key.BACK -> replace(1) { emptyList() }
+                Key.DROP, Key.BACK -> {
+                    replace(1) { emptyList() }
+                    selected = null
+                }
                 Key.SUM -> replaceAll(Key.ADD)
                 Key.PRODUCT -> replaceAll(Key.MUL)
                 Key.SOLVE -> replace(1) { (a) -> arithmetic.solve(a) }
@@ -281,8 +295,9 @@ class Calculator(private val algebra: Algebra? = null) {
             stack += Form(Expr.Sym(name))
         }
 
-        /** Empties the line, or closes the field. A level that was being edited goes back. */
+        /** Empties the line, or closes the field, where a level that was being edited goes back. Without either it ends the selection. */
         private fun cancel() {
+            if (!entry.isOpen) selected = null
             cleared = entry.text.isNotEmpty() && entry.level == null
             entry.origin?.let { stack += it }
             entry = Entry()
