@@ -7,7 +7,6 @@ import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Rational
 import io.github.crudebuilds.cruderpn.core.maths.Symja
 import io.github.crudebuilds.cruderpn.core.maths.Write
-import io.github.crudebuilds.cruderpn.core.pen.Ink
 import java.util.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -96,14 +95,6 @@ class CalculatorTest {
         assertEquals("1 | 25 | 3 | 4 | 25", quick.recall(quick.store(written, 'A'), 'A').shown())
     }
 
-    @Spec("EDIT-4")
-    @Test
-    fun `writing with the pen takes the place of what is in the field`() {
-        val written = quick.write(quick.edit(four, 3), Ink("7/2", null))
-        assertEquals(Entry("7/2", level = 3), written.now.entry)
-        assertEquals("1 | 7/2 | 3 | 4", quick.press(written, Key.ENTER).shown())
-    }
-
     @Spec("DRAG-9")
     @Test
     fun `the line can be put between levels`() {
@@ -116,7 +107,7 @@ class CalculatorTest {
 
     @Spec("SEL-2")
     @Test
-    fun `macros, memories and the paper work at the selected level`() {
+    fun `macros and memories work at the selected level`() {
         val at3 = quick.select(four, 3)
         assertEquals("1 | 4 | 3 | 4" to 3, quick.run(at3, Macro("", listOf(Key.DUP, Key.ADD))).shownSelected())
         // One that removes the value goes on with what is above, not with level 1.
@@ -125,7 +116,6 @@ class CalculatorTest {
         assertEquals("1 | 2 | 3 | 4" to 3, stored.shownSelected())
         assertEquals("2", stored.now.memory['A']?.let(Format::show))
         assertEquals("1 | 2 | 2 | 3 | 4" to 3, quick.recall(stored, 'A').shownSelected())
-        assertEquals("1 | 14 | 3 | 4" to 3, quick.write(at3, Ink("7", '*')).shownSelected())
         // What fails changes nothing, the selection included.
         val failed = quick.type("0 ÷", at3)
         assertEquals("1 | 2 | 3 | 4" to 3, failed.shownSelected())
@@ -235,18 +225,6 @@ class CalculatorTest {
         assertEquals("1234567.5", paste("1\u202F234\u00A0567,5"))
         assertEquals("UNREADABLE", paste("hello, world!"))
         assertEquals("UNREADABLE", paste("1".repeat(10_001)))
-    }
-
-    @Spec("PEN-7")
-    @Test
-    fun `handwriting goes to the line, and its sign is carried out`() {
-        fun write(vararg ink: Ink) = ink.fold(Session(), calculator::write)
-        assertEquals("12", write(Ink("12")).now.entry.text)
-        assertEquals("42", write(Ink("12"), Ink("30", '+')).shown())
-        assertEquals("7/12", write(Ink("1/3+1/4", '=')).shown())
-        assertEquals("2√2", write(Ink("√(8)", '=')).shown())
-        assertEquals("5", write(Ink("12"), Ink("7"), Ink(null, '-')).shown())
-        assertEquals("x=2 | x=3", calculator.type("SOLVE", write(Ink("x^2-5x+6=0"))).shown())
     }
 
     @Spec("GEN-4")

@@ -74,7 +74,7 @@ fun FilteredKeys(degrees: Boolean, onAction: (Action) -> Unit, modifier: Modifie
             Rows(scrolls = true) {
                 for (row in found.chunked(COLUMNS)) {
                     KeyRow(Modifier.height(height)) {
-                        for (key in row) WorkingKey(key, onAction, Modifier.weight(1f), look = lookOf(key, degrees))
+                        for (key in row) WorkingKey(key, lookOf(key, degrees), onAction, Modifier.weight(1f))
                         if (row.size < COLUMNS) Spacer(Modifier.weight(COLUMNS - row.size.toFloat()))
                     }
                 }

@@ -9,9 +9,8 @@ class ArchitectureTest {
     /** A package, and the packages of the project that it may import from besides itself. */
     private val allowed = mapOf(
         "io.github.crudebuilds.cruderpn.core.maths" to emptySet(),
-        "io.github.crudebuilds.cruderpn.core.pen" to setOf("io.github.crudebuilds.cruderpn.core.maths"),
         "io.github.crudebuilds.cruderpn.core" to
-            setOf("io.github.crudebuilds.cruderpn.core.maths", "io.github.crudebuilds.cruderpn.core.pen"),
+            setOf("io.github.crudebuilds.cruderpn.core.maths"),
         "io.github.crudebuilds.cruderpn.state" to CORE,
         "io.github.crudebuilds.cruderpn.pen" to CORE,
         "io.github.crudebuilds.cruderpn.ui" to CORE + setOf(
@@ -29,7 +28,7 @@ class ArchitectureTest {
             val text = file.readText()
             val from = Regex("^package (\\S+)").find(text)!!.groupValues[1]
             val known = allowed[from] ?: error("$file is in a package that isn't listed here")
-            Regex("^import (org\\.cruderpn\\S*)", RegexOption.MULTILINE)
+            Regex("^import (io\\.github\\.crudebuilds\\.cruderpn\\S*)", RegexOption.MULTILINE)
                 .findAll(text)
                 .map { it.groupValues[1] }
                 // The names of texts and pictures.
@@ -68,7 +67,6 @@ class ArchitectureTest {
             setOf(
                 "io.github.crudebuilds.cruderpn.core",
                 "io.github.crudebuilds.cruderpn.core.maths",
-                "io.github.crudebuilds.cruderpn.core.pen",
             )
     }
 }

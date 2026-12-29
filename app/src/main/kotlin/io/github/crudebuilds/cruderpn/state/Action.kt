@@ -1,7 +1,6 @@
 package io.github.crudebuilds.cruderpn.state
 
 import io.github.crudebuilds.cruderpn.core.Key
-import io.github.crudebuilds.cruderpn.core.pen.Ink
 
 /**
  * Everything that can happen on the screen. Actions go up to [CalcModel], a new [AppState] comes down.
@@ -10,7 +9,7 @@ import io.github.crudebuilds.cruderpn.core.pen.Ink
 sealed interface Action {
     // --- Calculating ---
 
-    /** A key was pressed, wherever that was: on a keyboard, with a gesture or on the paper's row. */
+    /** A key was pressed that isn't on a board, such as undo in the tools or one on a real keyboard. */
     data class Press(val key: Key) : Action
 
     /** A key on the pad was tapped. That puts the functions away again. */
@@ -21,8 +20,6 @@ sealed interface Action {
     data class MoveCursor(val to: Int) : Action
 
     data object ClearLine : Action
-
-    data class Write(val ink: Ink) : Action
 
     data class Paste(val text: String) : Action
 
@@ -94,8 +91,6 @@ sealed interface Action {
 
     /** Opens or closes the filter over all functions. */
     data class Filter(val on: Boolean) : Action
-
-    data object SwitchPaper : Action
 
     data class Change(val settings: Settings) : Action
 

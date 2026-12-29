@@ -19,8 +19,9 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -126,10 +127,10 @@ private fun Title(name: String, onAction: (Action) -> Unit) {
 
 @Composable
 private fun Rename(before: String, onCancel: () -> Unit, onName: (String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf(before) }
+    val name = rememberTextFieldState(before)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    val done = { onName(name.trim()) }
+    val done = { onName(name.text.trim().toString()) }
     AlertDialog(
         onCancel,
         confirmButton = { TextButton(done, Modifier.testTag("name done")) { Text(stringResource(R.string.done)) } },
@@ -138,11 +139,11 @@ private fun Rename(before: String, onCancel: () -> Unit, onName: (String) -> Uni
         text = {
             OutlinedTextField(
                 name,
-                { name = it.take(MAX_NAME) },
                 Modifier.focusRequester(focus).testTag("name field"),
-                singleLine = true,
+                inputTransformation = atMost(MAX_NAME),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions { done() },
+                onKeyboardAction = { done() },
             )
         },
     )

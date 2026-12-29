@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.core.maths.Problem
-import io.github.crudebuilds.cruderpn.pen.Done
 import io.github.crudebuilds.cruderpn.state.Board
 import io.github.crudebuilds.cruderpn.state.Notice
 import io.github.crudebuilds.cruderpn.state.Theme
@@ -15,11 +14,10 @@ fun wordsFor(notice: Notice): String = when (notice) {
     Notice.Removed -> stringResource(R.string.removed)
     Notice.Cleared -> stringResource(R.string.cleared)
     Notice.Copied -> stringResource(R.string.copied)
-    Notice.UnreadablePen -> stringResource(R.string.pen_unread)
     is Notice.Problem -> stringResource(wordsFor(notice.error.problem), notice.error.detail)
 }
 
-val Notice.isError get() = this is Notice.Problem || this == Notice.UnreadablePen
+val Notice.isError get() = this is Notice.Problem
 
 @StringRes
 private fun wordsFor(problem: Problem): Int = when (problem) {
@@ -42,17 +40,6 @@ private fun wordsFor(problem: Problem): Int = when (problem) {
     Problem.NO_SOLUTION -> R.string.no_solution
     Problem.TOO_SLOW -> R.string.too_slow
     Problem.FAILED -> R.string.failed
-}
-
-@StringRes
-fun wordsFor(done: Done): Int = when (done) {
-    Done.ENTERED -> R.string.enter
-    Done.COPIED -> R.string.copy
-    Done.SWAPPED -> R.string.key_swap
-    Done.UNDONE -> R.string.undo
-    Done.DROPPED -> R.string.key_drop
-    Done.CLEARED -> R.string.cleared
-    Done.ERASED -> R.string.erased
 }
 
 @StringRes

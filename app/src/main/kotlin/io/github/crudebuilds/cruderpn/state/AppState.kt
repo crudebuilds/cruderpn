@@ -26,8 +26,6 @@ sealed interface Notice {
 
     data object Copied : Notice
 
-    data object UnreadablePen : Notice
-
     data class Problem(val error: CalcError) : Notice
 }
 
@@ -46,8 +44,6 @@ data class AppState(
     val settings: Settings = Settings(),
     val macros: List<Macro> = emptyList(),
     val used: Used = Used(),
-    /** Whether there is paper in place of the keys. */
-    val paper: Boolean = false,
     val page: Page = Page.LOADING,
     /** Whether the function keys are in front. */
     val functions: Boolean = false,
@@ -75,7 +71,7 @@ data class AppState(
 
     /** Whether there is something on the line. */
     val typing get() = session.now.entry.isOpen
-    val saved get() = Saved(session, settings, paper, macros, used)
+    val saved get() = Saved(session, settings, macros, used)
 
     /** What C, M and L would use: the last one, if it is still there. The macro is its place in the list. */
     val lastConstant get() = used.constant?.takeIf { it in CONSTANTS || it in session.now.memory }
@@ -88,7 +84,6 @@ data class AppState(
 data class Saved(
     val session: Session = Session(),
     val settings: Settings = Settings(),
-    val paper: Boolean = false,
     val macros: List<Macro> = emptyList(),
     val used: Used = Used(),
 )

@@ -62,17 +62,17 @@ class CalcModelTest {
     @Spec("GEN-5")
     @Test
     fun `nothing is saved over what hasn't been loaded yet`() = test.runTest {
-        storage.saved = Saved(paper = true)
+        storage.saved = Saved(settings = Settings(Theme.DARK))
         val model = CalcModel(storage, SavedStateHandle(), Symja(), dispatcher)
         runCurrent()
         assertEquals(Page.LOADING, model.state.value.page)
         model.press(Key.D1)
-        model.on(Action.SwitchPaper)
+        model.on(Action.Change(Settings()))
         assertEquals(0, storage.saves)
         storage.ready.complete(Unit)
         runCurrent()
         assertEquals(Page.CALCULATOR, model.state.value.page)
-        assertTrue(model.state.value.paper)
+        assertEquals(Theme.DARK, model.state.value.settings.theme)
         assertEquals("", model.state.value.session.now.entry.text)
     }
 
@@ -83,7 +83,6 @@ class CalcModelTest {
         first.press(Key.D1, Key.ENTER, Key.D2)
         first.on(Action.Store('A', 1))
         first.press(Key.D5, Key.LEFT)
-        first.on(Action.SwitchPaper)
         first.on(Action.Change(Settings(Theme.DARK)))
         assertEquals(first.state.value.saved, storage.saved)
 

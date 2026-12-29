@@ -203,9 +203,5 @@ class KeysTest : UiTest() {
         assertEquals("", stack())
         tapNamed("Undo")
         assertEquals("1", stack())
-        on(Action.SwitchPaper)
-        tap(Key.CLEAR)
-        assertEquals("", stack())
-        shoot("paperkeys")
     }
 }

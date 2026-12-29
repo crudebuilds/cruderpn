@@ -5,8 +5,6 @@
     <!-- Toolbar -->
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
-    <string name="show_paper">Show paper</string>
-    <string name="show_keys">Show keys</string>
     <string name="edit">Edit</string>
     <string name="copy">Copy</string>
     <string name="duplicate">Duplicate</string>
@@ -24,7 +22,6 @@
     <!-- Short notes -->
     <string name="removed">Removed. Undo brings it back.</string>
     <string name="copied">Copied</string>
-    <string name="pen_unread">Couldn’t read that. Try it a little larger.</string>
 
     <!-- What can go wrong -->
     <string name="nothing_to_undo">Nothing to undo</string>
@@ -36,6 +33,7 @@
     <string name="needs_letter">Needs a letter such as x</string>
     <string name="empty_memory">%1$s is empty</string>
     <string name="nothing_to_store">Nothing to store</string>
+    <string name="cleared">Cleared</string>
     <string name="unreadable">Can’t read that formula</string>
     <string name="already_equation">That is an equation already</string>
     <string name="no_fraction">No simple fraction</string>
@@ -51,15 +49,6 @@
     <string name="combine">combine</string>
     <string name="to_level">to level %1$d</string>
     <string name="as_level">as level %1$d</string>
-
-    <!-- Pen -->
-    <string name="paper">Write here</string>
-    <string name="double_tap">Double-tap</string>
-    <string name="scribble">Scribble</string>
-    <string name="swipe_left">Swipe left</string>
-    <string name="swipe_up">Swipe up</string>
-    <string name="erased">Erased</string>
-    <string name="cleared">Cleared</string>
 
     <!-- Words on keys -->
     <string name="enter">Enter</string>
@@ -181,8 +170,6 @@
     <string name="red_negatives">Negative numbers in red</string>
     <string name="red_negatives_text">A slight tint on the stack</string>
     <string name="input">Input</string>
-    <string name="finger_writes">Write with a finger</string>
-    <string name="finger_writes_text">On paper. While a pen is in use, fingers and the palm are ignored.</string>
     <string name="vibrate">Vibrate on key press</string>
     <string name="vibrate_blocked">Nothing to feel now: vibration on touch is off in the phone’s own settings.</string>
     <string name="key_layout">Key layout</string>
@@ -195,7 +182,7 @@
     <string name="done">Done</string>
     <string name="about">About</string>
     <string name="version">CrudeRPN %1$s</string>
-    <string name="privacy">Everything stays on this phone, handwriting included, unless you share it. The app has no access to the internet.</string>
+    <string name="privacy">Everything stays on this phone, unless you share it. The app has no access to the internet.</string>
     <string name="free_software">Free software under the GNU General Public License, version 3 or later.</string>
     <string name="source">Source code</string>
     <string name="source_text">On GitHub, in the browser</string>

@@ -71,11 +71,6 @@ private fun Modifier.shown(yes: Boolean) = if (yes) this else alpha(0f).clearAnd
 private fun Tools(state: AppState, onAction: (Action) -> Unit, modifier: Modifier) = Row(modifier.fillMaxWidth()) {
     Tool(R.drawable.ic_undo, R.string.undo, state.session.past.isNotEmpty()) { onAction(Action.Press(Key.UNDO)) }
     Tool(R.drawable.ic_redo, R.string.redo, state.session.future.isNotEmpty()) { onAction(Action.Press(Key.REDO)) }
-    if (state.paper) {
-        Tool(R.drawable.ic_dialpad, R.string.show_keys) { onAction(Action.SwitchPaper) }
-    } else {
-        Tool(R.drawable.ic_draw, R.string.show_paper) { onAction(Action.SwitchPaper) }
-    }
     val selected = state.session.now.run { selected?.let(::level) }
     val copy = copyToClipboard(onAction)
     if (selected == null) {

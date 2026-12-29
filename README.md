@@ -1,6 +1,6 @@
 # CrudeRPN
 
-A daily RPN calculator for Android with a modern interface, real fractions and roots, and handwriting.
+A daily RPN calculator for Android with a modern interface, real fractions and roots, and a stack to work on with finger or pen.
 
 - The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised
 - Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key switches level 1 between exact and decimal
@@ -21,9 +21,9 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Several numbers on one line, with Space between them: 1 Space 3 + is 4
 - Two key layouts, Classic RPN (a wide Enter on the left above the digits) and Modern (Enter at the bottom), and both can be changed: drag any key to any place, or swap in others
 - Negative numbers are slightly red, if you like
-- Settings for the theme, red for negative numbers, the layout, writing with a finger, and vibration
+- Settings for the theme, red for negative numbers, the layout, and vibration
 - Android 10 or later
-- No permissions, no ads, and no internet access: handwriting is read on the phone and never leaves it
+- No permissions, no ads, and no internet access
 
 ## Drag and drop
 
@@ -54,18 +54,7 @@ A double-tap on a level makes it a small field in its place: Enter keeps the cha
 On the stack a pen needs no holding: move it up or down on a level to pick that up, and drop it as above. Draw a line through a level, or scribble on it, to delete it. The eraser end
 does the same with a touch. The line being typed can be crossed out too. To scroll the stack, use a finger.
 
-On the keys a pen only presses them. The pen button in the toolbar opens a sheet of paper to write on.
-The paper reads digits, x, `+ − × ÷ /`, a decimal point, brackets, fractions with a bar, roots, raised powers and `=`, once the pen rests.
-
-| Stroke | Does |
-|---|---|
-| Double-tap | ENTER, or a copy of level 1 when nothing is typed |
-| Scribble | Drop; erases the ink or the entry line first if there is any |
-| Long swipe left | Undo |
-| Long swipe up | Swap |
-
-On paper a finger writes too, unless that is switched off in the settings, until a pen comes near. From then on fingers and the palm are ignored. Symbols are matched with the
-$P method (Vatavu, Anthony and Wobbrock, 2012), entirely on the device.
+On the keys a pen presses them like a finger, and the hand that holds it presses nothing.
 
 ## Numbers
 

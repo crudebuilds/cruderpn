@@ -50,7 +50,6 @@ class CalcModel(
                 saved.settings,
                 saved.macros,
                 saved.used,
-                saved.paper,
                 Page.CALCULATOR,
                 functions = handle[FUNCTIONS] ?: false,
                 filtering = handle[FILTERING] ?: false,
@@ -78,7 +77,6 @@ class CalcModel(
             is Action.ClearLine -> state.value.run {
                 if (typing) step(Notice.Cleared.takeIf { session.now.entry.level == null }) { press(it, Key.CANCEL) }
             }
-            is Action.Write -> step { write(it, action.ink) }
             is Action.Paste -> step { paste(it, action.text) }
             is Action.Receive -> {
                 open(Page.CALCULATOR)
@@ -112,7 +110,6 @@ class CalcModel(
             is Action.SwitchFunctions -> change { copy(functions = !functions, filtering = false) }
             is Action.ShowGroup -> change { copy(functions = true, group = action.group, filtering = false) }
             is Action.Filter -> change { copy(functions = true, filtering = action.on) }
-            is Action.SwitchPaper -> change { copy(paper = !paper) }
             is Action.Change -> change { copy(settings = action.settings) }
             is Action.Pick -> pick(action.key)
             is Action.Place -> place(action.key, action.at)
@@ -132,7 +129,6 @@ class CalcModel(
         handle[MACRO] = after.macroEdit?.index
         val worthKeeping = after.session !== before.session ||
             after.settings != before.settings ||
-            after.paper != before.paper ||
             after.macros != before.macros ||
             after.used != before.used
         if (worthKeeping) storage.save(after.saved)

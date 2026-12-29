@@ -9,10 +9,10 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 ## 1. Principles
 
 - **GEN-1** RPN: values go on a stack, and a key works on what is there. The stack is on top of the screen, the keys below.
-- **GEN-2** The pen is a full way to use the calculator, not an extra. Writing, moving, combining and deleting all work with the pen alone.
+- **GEN-2** The pen is a full way to use the calculator, not an extra. Pressing keys, moving, combining and deleting all work with the pen alone.
 - **GEN-3** Everything stays on the phone, unless it is shared (SHARE-1). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
-- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, whether the paper is open, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
+- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 - **GEN-6** It runs on Android 10 and later, and is made for the newest version. Older phones aren't worth keeping the code back for.
 
 ## 2. Calculating
@@ -202,7 +202,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `() 2 × e ENTER` | `2e` |
 
 - **SEL-1** A tap on a level, with a finger or the pen, selects it at once. Nothing opens. It is marked like a chosen entry in a list, in the colours of the theme, light or dark, and the value stays as easy to read.
-- **SEL-2** Keys then work there as if it were level 1, and what is below it stays as it is. So do macros, the memories and the paper. TAP:2 stands for a tap on level 2.
+- **SEL-2** Keys then work there as if it were level 1, and what is below it stays as it is. So do macros and the memories. TAP:2 stands for a tap on level 2.
 
 | Keys | Stack |
 |---|---|
@@ -234,7 +234,6 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 - **EDIT-1** A double-tap on any level, with a finger or the pen, makes it a small field in its place, with its number and its value to edit. Everything else stays where it is. A tap sets the cursor.
 - **EDIT-2** While the field is open, keys write into it, signs, roots and brackets included. Enter puts the new value in the place of the old one, as one step that undo takes back. So does any key that can't be written, before it does its own work.
 - **EDIT-3** Clear, undo, the back button and a line through the field with the pen close it, and the old value stays. So does a tap beside it: on another level, its number, the empty part of the stack or the line. That tap does nothing else. The old value also stays when Enter finds the field empty. What can't be read is refused, and the field stays open.
-- **EDIT-4** On paper, what is written takes the place of what is in the field. A double-tap is Enter there as always.
 
 ## 3. Algebra
 
@@ -288,21 +287,12 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 
 ## 5. Pen
 
-### On the stack
-
 - **PEN-1** Moving the pen up or down on a level picks it up at once, without holding. Everything in section 6 can then be done with it.
 - **PEN-2** A line through a level with the pen, or a scribble on it, deletes that level. The line is visible while it is drawn.
 - **PEN-3** The eraser end of a pen deletes the level it touches.
 - **PEN-4** The same on the line being typed, which it clears (a level being edited goes back to the stack).
 - **PEN-5** A short slip of the pen does nothing. A tap selects a level, as with a finger. Whatever the pen deletes, undo brings back.
-
-### Writing
-
-- **PEN-6** On the keys a pen is a finger: it presses them, also when it slips a little, and never writes. The hand that holds it presses nothing.
-- **PEN-7** The pen button opens a sheet of paper, the only place to write on. It reads digits, x, + − × ÷, the point, brackets, fractions with a bar, roots, powers and =.
-- **PEN-8** On average at least 95 % of simulated handwriting is read correctly, and no example below 80 %. What isn't writing is refused.
-- **PEN-9** On the paper a double-tap is ENTER, a scribble drops level 1 or erases what is being written, a long stroke left is undo, a long stroke up swaps. Writing is never taken for one of these.
-- **PEN-10** On paper a finger writes too, unless the setting is off, until a pen comes near. Then fingers and the palm are ignored.
+- **PEN-6** On the keys a pen is a finger: it presses them, also when it slips a little. The hand that holds it presses nothing.
 
 ## 6. Drag and drop
 
@@ -321,7 +311,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 7. Keys
 
-- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space and Clear. The row below the paper has Clear as well.
+- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space and Clear.
 - **KEY-2** Every key on both layouts and in each group of functions can be moved or replaced, by dragging or by tapping. Each of them can be set back on its own.
 - **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away. While the functions are in front it says 123, and leads back.
 - **KEY-4** A hardware keyboard works too, also in the macro editor.
@@ -355,5 +345,5 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 10. Settings
 
-- **SET-1** Theme, red for negative values, layout, writing with a finger, and vibration can be set, take effect at once and are kept.
+- **SET-1** Theme, red for negative values, layout and vibration can be set, take effect at once and are kept.
 - **SET-2** The settings lead to the source code, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.

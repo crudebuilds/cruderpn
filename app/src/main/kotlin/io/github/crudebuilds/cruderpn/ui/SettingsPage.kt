@@ -60,9 +60,6 @@ fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: ()
             }
 
             Heading(R.string.input)
-            Toggle(R.string.finger_writes, R.string.finger_writes_text, settings.fingerWrites) {
-                onChange(settings.copy(fingerWrites = it))
-            }
             val haptic = LocalHapticFeedback.current
             Toggle(R.string.vibrate, R.string.vibrate_blocked.takeIf { phoneStaysStill() }, settings.vibrate) {
                 onChange(settings.copy(vibrate = it))

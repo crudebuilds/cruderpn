@@ -26,25 +26,12 @@ class SettingsTest : UiTest() {
         draw("settings")
         tapTag("choose DARK")
         tapText("Negative numbers in red")
-        tapText("Write with a finger")
         draw("settingsdark")
-        assertEquals(Settings(theme = Theme.DARK, redNegatives = false, fingerWrites = false), state.settings)
+        assertEquals(Settings(theme = Theme.DARK, redNegatives = false), state.settings)
         checkSaved()
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
         settle()
         assertEquals(Page.CALCULATOR, state.page)
-    }
-
-    @Spec("SET-1", "PEN-10")
-    @Test
-    fun fingersCanBeKeptFromWriting() {
-        on(Action.Change(Settings(fingerWrites = false)), Action.SwitchPaper)
-        pen("paper", 60, 120, 60, 200, tool = MotionEvent.TOOL_TYPE_FINGER)
-        rest()
-        assertEquals("", line())
-        pen("paper", 60, 120, 60, 200)
-        rest()
-        assertEquals("1", line())
     }
 
     @Spec("SET-2")

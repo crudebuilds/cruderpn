@@ -57,7 +57,6 @@ class StorageTest {
     private val example = Saved(
         Session().press(Key.D1, Key.ENTER, Key.D3, Key.DIV, Key.D2, Key.SQRT, Key.D4, Key.D2, Key.LEFT),
         Settings(Theme.DARK, redNegatives = false, vibrate = false, layout = KeyLayout(Board.MODERN).put(Board.CLASSIC, Key.SQUARE, 0)),
-        paper = true,
         macros = listOf(Macro("Triple", listOf(Key.DUP, Key.DUP, Key.SUM)), Macro(keys = listOf(Key.MAX, Key.NEG))),
         used = Used('A', Macro(keys = listOf(Key.NEG)), listOf(Key.SIN, Key.LN)),
     )
@@ -114,14 +113,16 @@ class StorageTest {
             example.copy(macros = example.macros.take(1)),
             SavedSerializer.decode(bytes.toString().replace("\"MAX\"", "\"LATER\"")),
         )
-        assertEquals(example.copy(paper = false), with("paper", "?"))
         assertEquals(example.copy(used = Used()), with("used", "?"))
     }
 
     @Spec("GEN-5")
     @Test
     fun `settings from another version`() {
-        val decoded = SavedSerializer.decode("""{"settings":{"theme":"purple","vibrate":false,"sound":true},"weather":"fine"}""")
+        // What an older one had, such as handwriting, and what a newer one may have.
+        val decoded = SavedSerializer.decode(
+            """{"settings":{"theme":"purple","fingerWrites":false,"vibrate":false,"sound":true},"paper":true,"weather":"fine"}""",
+        )
         assertEquals(Saved(settings = Settings(vibrate = false)), decoded)
     }
 }

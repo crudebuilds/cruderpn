@@ -82,9 +82,6 @@ private fun even(places: Int) = List(places) { 1f }
 
 private val LAST_ROW = listOf(Key.ROT, Key.OVER, Key.DUP, Key.EEX, Key.ENTER)
 
-/** The keys below the paper. */
-val PAPER_KEYS = listOf(Key.CLEAR, Key.BACK, Key.APPROX, Key.ENTER, Key.EQUALS)
-
 /** Every key that can be put on a board. CANCEL is for the Escape key and the pen. */
 val PLACEABLE_KEYS = Key.entries - Key.CANCEL
 

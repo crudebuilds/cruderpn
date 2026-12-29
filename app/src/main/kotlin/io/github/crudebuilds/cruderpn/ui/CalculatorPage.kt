@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.safeDrawing
@@ -20,26 +19,19 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import io.github.crudebuilds.cruderpn.core.Key
-import io.github.crudebuilds.cruderpn.core.pen.Ink
-import io.github.crudebuilds.cruderpn.pen.InkState
-import io.github.crudebuilds.cruderpn.pen.PenActions
 import io.github.crudebuilds.cruderpn.pen.ignoreHand
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
 import io.github.crudebuilds.cruderpn.state.Menu
-import io.github.crudebuilds.cruderpn.state.Notice
 import io.github.crudebuilds.cruderpn.state.Page
 
 /**
- * The stack on top, the keys or the paper below; side by side if the screen is wide.
+ * The stack on top, the keys below; side by side if the screen is wide.
  * The phone's own keyboard leaves less room, but doesn't change the arrangement.
  */
 @Composable
@@ -122,28 +114,8 @@ private fun Modifier.onTapBeside(onTap: () -> Unit): Modifier {
 }
 
 @Composable
-private fun Input(state: AppState, onAction: (Action) -> Unit, modifier: Modifier) {
-    val scope = rememberCoroutineScope()
-    val typing by rememberUpdatedState(state.typing)
-    val currentOnAction by rememberUpdatedState(onAction)
-    val ink = remember { InkState(penActions({ typing }, { currentOnAction(it) }), scope) }
-    when {
-        state.page != Page.CALCULATOR -> KeyPad(state, onAction, modifier)
-        state.paper -> Column(modifier) {
-            Paper(ink, state.settings.fingerWrites, Modifier.weight(1f).fillMaxWidth())
-            PaperKeys(onAction, Modifier.height(74.dp))
-        }
-        state.functions && state.filtering -> FilteredKeys(state.session.degrees, onAction, modifier.ignoreHand())
-        else -> KeyPad(state, onAction, modifier.ignoreHand())
-    }
-}
-
-private fun penActions(isTyping: () -> Boolean, onAction: (Action) -> Unit) = object : PenActions {
-    override val typing get() = isTyping()
-
-    override fun write(ink: Ink) = onAction(Action.Write(ink))
-
-    override fun press(key: Key) = onAction(Action.Press(key))
-
-    override fun unreadable() = onAction(Action.Say(Notice.UnreadablePen))
+private fun Input(state: AppState, onAction: (Action) -> Unit, modifier: Modifier) = when {
+    state.page != Page.CALCULATOR -> KeyPad(state, onAction, modifier)
+    state.functions && state.filtering -> FilteredKeys(state.session.degrees, onAction, modifier.ignoreHand())
+    else -> KeyPad(state, onAction, modifier.ignoreHand())
 }

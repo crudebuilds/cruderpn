@@ -35,8 +35,6 @@ Everyone can put it on their board from "Arrange the keys"; to have it there fro
 
 **A new action.** Add it to `Action`. `CalcModel.on` then doesn't compile until it is handled.
 
-**A new word for the pen.** Shapes are in `core/pen/Shapes.kt`. `PenReaderTest` prints how often each example is read correctly.
-
 **A new library.** The page of licences finds it by itself, and a licence that isn't allowed in `app/build.gradle.kts` stops the build. If the licence is MIT or BSD, add the text from
 the library's own repository, with the names of its authors, to `legal/licenses/MIT.json` or `BSD-3-Clause.json`. If it brings a `NOTICE` file, that goes to `Apache-2.0.json`. A test asks for both. Code, fonts or pictures copied in from elsewhere get a file in
 `legal/libraries`.

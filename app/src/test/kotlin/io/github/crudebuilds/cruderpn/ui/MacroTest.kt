@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import io.github.crudebuilds.cruderpn.PHONE_AT_NIGHT
 import io.github.crudebuilds.cruderpn.UiTest
@@ -127,6 +128,16 @@ class MacroTest : UiTest() {
         tapTag("name done")
         assertEquals(listOf(Macro("Triple", listOf(Key.DUP, Key.DUP, Key.SUM))), state.macros)
         checkSaved()
+        // A long text, such as a pasted one, loses its end.
+        tapTag("macro name")
+        ui.onNodeWithTag("name field").performTextReplacement("Triple and then some more")
+        settle()
+        tapTag("name done")
+        assertEquals("Triple and then some", state.macros.single().name)
+        tapTag("macro name")
+        ui.onNodeWithTag("name field").performTextReplacement("Triple")
+        settle()
+        tapTag("name done")
         tapText("Done")
         assertEquals(Page.CALCULATOR, state.page)
         shoot("macros")

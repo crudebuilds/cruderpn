@@ -13,6 +13,7 @@
 - While a level is being edited, a tap beside the field gives up the change
 - C, M and L take the place of A, B and C: a tap uses the last constant, macro or function again, and holding opens the list. A, B and C are in the list of C, with π and e
 - The macros moved into the list of M, so the function keys have their space
+- No handwriting any more: it didn't work well enough. The pen still moves levels, crosses them out and erases them
 - A filter over all functions: tap the magnifier and type, for example, asin
 - Keys keep a size that is easy to hit in a small window, such as half of a split screen, and scroll there
 

@@ -22,7 +22,6 @@ import io.github.crudebuilds.cruderpn.core.maths.Format
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Dragged
 import io.github.crudebuilds.cruderpn.state.FileStorage
-import io.github.crudebuilds.cruderpn.state.PAPER_KEYS
 import io.github.crudebuilds.cruderpn.state.Page
 import io.github.crudebuilds.cruderpn.state.SavedSerializer
 import org.junit.Assert.assertEquals
@@ -231,7 +230,7 @@ abstract class UiTest {
     protected fun shoot(name: String) {
         draw(name)
         val screen = ui.activity.window.decorView
-        for (k in if (state.paper) PAPER_KEYS else state.settings.layout[state.board]) {
+        for (k in state.settings.layout[state.board]) {
             val r = ui.onAllNodesWithTag("key $k").fetchSemanticsNodes().first().boundsInRoot
             val inside = r.left >= 0 && r.top >= 0 && r.right <= screen.width && r.bottom <= screen.height
             assertTrue("$name $k $r", inside && r.width / d >= 44 && r.height / d >= 36)

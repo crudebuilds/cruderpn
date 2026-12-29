@@ -7,7 +7,6 @@ import io.github.crudebuilds.cruderpn.core.maths.Form
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Value
 import io.github.crudebuilds.cruderpn.core.maths.Write
-import io.github.crudebuilds.cruderpn.core.pen.Ink
 
 /**
  * The rules of the stack. Every function takes a session and returns the next one; what fails changes nothing but the error.
@@ -136,16 +135,6 @@ class Calculator(private val algebra: Algebra? = null) {
         enter()
         entry = Entry.of(text)
         enter()
-    }
-
-    /** Takes something written with the pen, then carries out its sign if there is one. */
-    fun write(s: Session, ink: Ink) = stepThere(s) {
-        if (ink.text != null) {
-            val field = entry.level
-            if (field == null) enter()
-            entry = Entry.of(ink.text).copy(level = field)
-        }
-        ink.sign?.let { act(WRITTEN_SIGNS.getValue(it)) }
     }
 
     // --- Steps ---
@@ -298,6 +287,5 @@ class Calculator(private val algebra: Algebra? = null) {
 
     private companion object {
         const val MAX_UNDO = 100
-        val WRITTEN_SIGNS = mapOf('+' to Key.ADD, '-' to Key.SUB, '*' to Key.MUL, '/' to Key.DIV, '=' to Key.EQUALS)
     }
 }

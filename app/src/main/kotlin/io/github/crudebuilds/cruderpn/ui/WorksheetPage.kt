@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -30,7 +32,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,19 +61,20 @@ import kotlin.math.sqrt
 @Composable
 fun WorksheetPage(stack: List<Value>, redNegatives: Boolean, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
-    var title by rememberSaveable { mutableStateOf("") }
+    val titleField = rememberTextFieldState()
+    val title = titleField.text.trim().toString()
     val camera = remember { Camera() }
     val activity = LocalActivity.current
     LaunchedEffect(camera.picture) {
         val picture = camera.picture ?: return@LaunchedEffect
-        activity?.share(picture, title.trim())
+        activity?.share(picture, title)
         camera.picture = null
     }
     Scaffold(
         topBar = { TopBar(R.string.worksheet, onClose) },
         bottomBar = {
             Buttons(
-                onText = { activity?.share(stack.joinToString("\n", transform = Write::text), title.trim()) },
+                onText = { activity?.share(stack.joinToString("\n", transform = Write::text), title) },
                 onPicture = { camera.wanted = true },
             )
         },
@@ -93,15 +95,15 @@ fun WorksheetPage(stack: List<Value>, redNegatives: Boolean, onClose: () -> Unit
             Alignment.CenterHorizontally,
         ) {
             OutlinedTextField(
-                title,
-                { title = it.take(MAX_TITLE) },
+                titleField,
                 Modifier.widthIn(max = SHEET).fillMaxWidth().testTag("title field"),
                 label = { Text(stringResource(R.string.worksheet_title)) },
-                singleLine = true,
+                inputTransformation = atMost(MAX_TITLE),
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
             // Paper is white, also at night.
             AppTheme(night = false, phoneColours = false) {
-                Sheet(stack, title.trim(), redNegatives, Modifier.widthIn(max = SHEET).photographed(camera))
+                Sheet(stack, title, redNegatives, Modifier.widthIn(max = SHEET).photographed(camera))
             }
         }
     }

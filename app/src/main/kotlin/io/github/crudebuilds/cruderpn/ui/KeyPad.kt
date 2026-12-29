@@ -39,7 +39,6 @@ import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
 import io.github.crudebuilds.cruderpn.state.Board
 import io.github.crudebuilds.cruderpn.state.Dragged
-import io.github.crudebuilds.cruderpn.state.PAPER_KEYS
 import io.github.crudebuilds.cruderpn.state.Page
 
 /** Between two keys. */
@@ -77,7 +76,7 @@ fun KeyPad(state: AppState, onAction: (Action) -> Unit, modifier: Modifier = Mod
                                     Modifier.weight(width),
                                 )
                                 Page.EDIT_MACRO -> RecordingKey(key, onAction, Modifier.weight(width).testTag("key $key"))
-                                else -> WorkingKey(key, onAction, Modifier.weight(width), look = lookOf(key, state.session.degrees))
+                                else -> WorkingKey(key, lookOf(key, state.session.degrees), onAction, Modifier.weight(width))
                             }
                         }
                     }
@@ -133,14 +132,6 @@ private fun Groups(shown: Board, onShow: (Board) -> Unit, modifier: Modifier) = 
     }
 }
 
-/** The few keys that are kept at hand below the paper. */
-@Composable
-fun PaperKeys(onAction: (Action) -> Unit, modifier: Modifier = Modifier) = KeyRow(modifier.padding(GAP)) {
-    for (key in PAPER_KEYS) {
-        WorkingKey(key, onAction, Modifier.weight(if (key == Key.ENTER) 1.5f else 1f), Action.Press(key))
-    }
-}
-
 @Composable
 fun KeyRow(modifier: Modifier, content: @Composable RowScope.() -> Unit) =
     Row(modifier.fillMaxWidth(), Arrangement.spacedBy(GAP), content = content)
@@ -162,13 +153,13 @@ fun RecordingKey(key: Key, onAction: (Action) -> Unit, modifier: Modifier) {
 
 /** A key that also accepts a stack level, and can be dropped on one itself. Some do more when they are held. */
 @Composable
-fun WorkingKey(key: Key, onAction: (Action) -> Unit, modifier: Modifier, tap: Action = Action.Tap(key), look: Look = key.look) {
+fun WorkingKey(key: Key, look: Look, onAction: (Action) -> Unit, modifier: Modifier) {
     var hover by remember { mutableStateOf(false) }
     val held = key.held
     val hold = held?.let { Hold(nameOf(it.look), { onAction(Action.Hold(it)) }, { yes -> onAction(Action.LetGo(yes)) }) }
     KeyButton(look, modifier.testTag("key $key"), hover, hint = (held?.look?.face as? Face.Sign)?.text) { press, name ->
         dropTarget({ d -> (d as? Dragged.Level)?.takeIf { key.usesStack } }, { hover = it }) { onAction(Action.PressAt(it.level, key)) }
-            .tapOrDrag(Dragged.OfKey(key).takeIf { key.usesStack }, name, press, hold = hold) { onAction(tap) }
+            .tapOrDrag(Dragged.OfKey(key).takeIf { key.usesStack }, name, press, hold = hold) { onAction(Action.Tap(key)) }
     }
 }
 

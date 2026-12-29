@@ -21,7 +21,6 @@ data class Settings(
     val theme: Theme = Theme.SYSTEM,
     val phoneColours: Boolean = true,
     val redNegatives: Boolean = true,
-    val fingerWrites: Boolean = true,
     val vibrate: Boolean = true,
     val layout: KeyLayout = KeyLayout(),
 )
