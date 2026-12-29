@@ -1,5 +1,8 @@
 package io.github.crudebuilds.cruderpn.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -27,13 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.crudebuilds.cruderpn.R
@@ -75,16 +78,23 @@ fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: ()
             Paragraph(stringResource(R.string.version, versionName()))
             Paragraph(stringResource(R.string.privacy))
             Paragraph(stringResource(R.string.free_software))
-            val browser = LocalUriHandler.current
-            val source = stringResource(R.string.source_url)
-            Link(R.string.source, R.string.source_text) { browser.openUri(source) }
+            val context = LocalContext.current
+            Link(R.string.source, R.string.source_text) { context.openSource() }
             Link(R.string.licences, R.string.licences_text, onLicences)
         }
     }
 }
 
 @Composable
-private fun versionName(): String = LocalContext.current.run { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() }
+private fun versionName(): String = LocalContext.current.let { context ->
+    remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+}
+
+private fun Context.openSource() = try {
+    startActivity(Intent(Intent.ACTION_VIEW, getString(R.string.source_url).toUri()))
+} catch (_: ActivityNotFoundException) {
+    say(R.string.no_browser)
+}
 
 @Composable
 private fun Heading(

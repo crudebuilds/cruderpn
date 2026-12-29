@@ -2,6 +2,7 @@ package io.github.crudebuilds.cruderpn.ui
 
 import android.content.ClipboardManager
 import android.view.MotionEvent
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import io.github.crudebuilds.cruderpn.UiTest
 import io.github.crudebuilds.cruderpn.core.Key
@@ -17,6 +19,7 @@ import io.github.crudebuilds.cruderpn.core.Spec
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Dragged
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -49,6 +52,23 @@ class SelectTest : UiTest() {
         assertEquals(listOf(3) to "1 | 2 | 3 | 4", marked() to stack())
     }
 
+    @Spec("GEN-9")
+    @Test
+    fun aScreenReaderFindsEachLevelAsOne() {
+        for (text in listOf("1/3", "2√2")) on(Action.Paste(text))
+        tapLevel(2)
+
+        fun level() = ui.onNodeWithTag("row2").fetchSemanticsNode().config
+        val level = level()
+        assertEquals(listOf("2"), level[SemanticsProperties.Text].map { it.text })
+        assertEquals(listOf("1/3"), level[SemanticsProperties.ContentDescription])
+        assertEquals(true, level[SemanticsProperties.Selected])
+        assertEquals(listOf("Edit"), level[SemanticsActions.CustomActions].map { it.label })
+        ui.onNodeWithTag("row2").performSemanticsAction(SemanticsActions.OnClick)
+        settle()
+        assertFalse(SemanticsProperties.Selected in level())
+    }
+
     @Spec("SEL-3")
     @Test
     fun whatIsTypedGoesInBelowTheLevel() {
@@ -59,13 +79,13 @@ class SelectTest : UiTest() {
         // The other way round, where a line shows the place.
         fill()
         tapLevel(2)
-        ui.onAllNodesWithTag("gap").assertCountEquals(0)
+        ui.onAllNodesWithTag("gap", useUnmergedTree = true).assertCountEquals(0)
         tap(Key.D7)
-        val gap = ui.onNodeWithTag("gap").fetchSemanticsNode().boundsInRoot
+        val gap = ui.onNodeWithTag("gap", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assertEquals(box("row2"), gap)
         draw("between")
         tap(Key.ENTER)
-        ui.onAllNodesWithTag("gap").assertCountEquals(0)
+        ui.onAllNodesWithTag("gap", useUnmergedTree = true).assertCountEquals(0)
         assertEquals("1 | 2 | 3 | 7 | 4", stack())
     }
 

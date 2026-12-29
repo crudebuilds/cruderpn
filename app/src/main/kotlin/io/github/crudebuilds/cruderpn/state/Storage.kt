@@ -49,11 +49,15 @@ class FileStorage(context: Context, private val scope: CoroutineScope) : Storage
     /** Only the newest state is worth writing, however fast they come. */
     private val waiting = Channel<Saved>(Channel.CONFLATED)
 
+    /** The last one, which may not be written yet when the screen is opened again. */
+    @Volatile
+    private var newest: Saved? = null
+
     init {
         scope.launch { for (saved in waiting) write(saved) }
     }
 
-    override suspend fun load(): Saved = try {
+    override suspend fun load(): Saved = newest ?: try {
         store.data.first()
     } catch (e: IOException) {
         Log.e(TAG, "Couldn't load", e)
@@ -61,6 +65,7 @@ class FileStorage(context: Context, private val scope: CoroutineScope) : Storage
     }
 
     override fun save(saved: Saved) {
+        newest = saved
         waiting.trySend(saved)
     }
 

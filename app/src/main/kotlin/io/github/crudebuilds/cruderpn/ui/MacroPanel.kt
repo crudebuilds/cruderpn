@@ -163,14 +163,8 @@ private fun Keys(keys: List<Key>, cursor: Int, onCursor: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         for (i in 0..keys.size) {
-            val here = if (i ==
-                cursor
-            ) {
-                Modifier.bringIntoViewRequester(sight).background(colors.primary).testTag("macro cursor")
-            } else {
-                Modifier
-            }
-            Box(Modifier.width(3.dp).height(40.dp).then(here))
+            val gap = Modifier.width(3.dp).height(40.dp)
+            Box(if (i != cursor) gap else gap.bringIntoViewRequester(sight).background(colors.primary).testTag("macro cursor"))
             val key = keys.getOrNull(i) ?: break
             val name = nameOf(key.look)
             Box(
@@ -232,11 +226,8 @@ private fun ColumnScope.Top(session: Session, redNegatives: Boolean) {
     if (stack.isEmpty() && !typing) return Caption(R.string.macro_empty_result)
     val shown = stack.takeLast(if (typing) 1 else 2)
     Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Bottom, Alignment.End) {
-        if (stack.size >
-            shown.size
-        ) {
-            Text("+${stack.size - shown.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-        }
+        val hidden = stack.size - shown.size
+        if (hidden > 0) Text("+$hidden", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         for (value in shown) MathText(Write.tex(value), Format.show(value), 20.sp, colorOf(value, redNegatives), Modifier.fillMaxWidth())
         if (typing) Text(Format.pretty(entry.text) + "_", color = MaterialTheme.colorScheme.primary, fontSize = 20.sp, maxLines = 1)
     }

@@ -6,15 +6,14 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.net.toUri
 import io.github.crudebuilds.cruderpn.ui.AppTheme
 import io.github.crudebuilds.cruderpn.ui.ReportPage
+import io.github.crudebuilds.cruderpn.ui.say
 
 /** Shows the [CrashReport]. It has a process of its own, because the one with the fault is about to end, and touches nothing that is saved. */
 class ReportActivity : ComponentActivity() {
@@ -49,10 +48,6 @@ class ReportActivity : ComponentActivity() {
             say(R.string.report_no_mail)
         }
     }
-
-    private fun say(
-        @StringRes words: Int,
-    ) = Toast.makeText(this, words, Toast.LENGTH_LONG).show()
 
     private fun goOn() {
         report.delete()

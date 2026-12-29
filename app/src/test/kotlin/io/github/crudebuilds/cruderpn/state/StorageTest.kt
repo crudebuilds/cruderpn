@@ -86,6 +86,14 @@ class StorageTest {
 
     @Spec("GEN-5")
     @Test
+    fun `what was just saved is there at once, written or not`() = run { storage ->
+        assertEquals(Saved(), storage.load())
+        storage.save(example)
+        assertEquals(example, storage.load())
+    }
+
+    @Spec("GEN-5")
+    @Test
     fun `a file that can't be read doesn't stop the app`() {
         for (damaged in listOf("", "{", "[]", "null", "\u0000\u0001", "[".repeat(100_000))) {
             file.parentFile!!.mkdirs()

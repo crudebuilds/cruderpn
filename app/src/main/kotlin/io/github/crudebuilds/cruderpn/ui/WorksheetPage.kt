@@ -52,6 +52,7 @@ import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.core.maths.Format
 import io.github.crudebuilds.cruderpn.core.maths.Value
 import io.github.crudebuilds.cruderpn.core.maths.Write
+import java.io.IOException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -67,7 +68,11 @@ fun WorksheetPage(stack: List<Value>, redNegatives: Boolean, onClose: () -> Unit
     val activity = LocalActivity.current
     LaunchedEffect(camera.picture) {
         val picture = camera.picture ?: return@LaunchedEffect
-        activity?.share(picture, title)
+        try {
+            activity?.share(picture, title)
+        } catch (_: IOException) {
+            activity?.say(R.string.no_space)
+        }
         camera.picture = null
     }
     Scaffold(
@@ -82,11 +87,9 @@ fun WorksheetPage(stack: List<Value>, redNegatives: Boolean, onClose: () -> Unit
         val scroll = rememberScrollState()
         Column(
             Modifier
-                .padding(
-                    inner,
-                ).consumeWindowInsets(
-                    inner,
-                ).imePadding()
+                .padding(inner)
+                .consumeWindowInsets(inner)
+                .imePadding()
                 .fillMaxSize()
                 .scrollbar(scroll.scrollIndicatorState)
                 .verticalScroll(scroll)

@@ -22,11 +22,13 @@ import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Page
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 import org.robolectric.util.ReflectionHelpers
 import java.io.File
 
@@ -143,6 +145,20 @@ class WorksheetTest : UiTest() {
         val p = sharedPicture("sharedwide")
         val right = p.width - (20 * d).toInt()
         for (y in 0 until p.height) for (x in right until p.width) assertEquals(Color.WHITE, p.getPixel(x, y))
+    }
+
+    @Spec("SHARE-1")
+    @Test
+    fun aFullPhoneIsNoFault() {
+        on(Action.Paste("1/3"))
+        tapNamed("Share")
+        // Where the folder should be, there is no place for one.
+        ui.activity.cacheDir.apply { mkdirs() }.resolve("shared").writeText("")
+        tapText("As a picture")
+        picture()
+        ui.waitUntil(10_000) { ShadowToast.getTextOfLatestToast() != null }
+        assertTrue("no space" in ShadowToast.getTextOfLatestToast())
+        assertNull(shadowOf(ui.activity).nextStartedActivity)
     }
 
     @Spec("SHARE-1")

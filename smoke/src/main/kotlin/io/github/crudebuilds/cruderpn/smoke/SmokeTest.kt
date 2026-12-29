@@ -250,10 +250,27 @@ class SmokeTest {
 
         // As if it was a new day, or another phone.
         clear()
-        val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(APP)
-        phone.context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        send(text)
         see("1/3")
         see("42")
+    }
+
+    private fun send(text: String) {
+        val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(APP)
+        phone.context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Drawing, saving and reading it takes the most memory for calls, of which Android has less than a computer. */
+    @Test
+    fun theDeepestValueIsKept() {
+        val deepest = "1/(1+".repeat(DEEPEST) + "x" + ")".repeat(DEEPEST)
+        send(deepest)
+        see(deepest)
+        kill()
+        start()
+        see(deepest)
+        tap("Undo")
+        assertTrue(device.wait(Until.gone(By.pkg(APP).desc(deepest)), PATIENCE))
     }
 
     @Test
@@ -273,6 +290,9 @@ class SmokeTest {
 
         /** A little more than the app gives Symja. */
         const val TIME_LIMIT = 25_000L
+
+        /** So many fractions inside each other fit into one value. */
+        const val DEEPEST = 49
 
         /** Without a name it is called by its keys. */
         const val MACRO = "Square, One over x, Sum of the stack"

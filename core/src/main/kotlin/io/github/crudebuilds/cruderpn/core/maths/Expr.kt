@@ -95,7 +95,20 @@ sealed interface Expr {
     /** Whether [p] is true of the expression or of anything in it. */
     fun any(p: (Expr) -> Boolean): Boolean = p(this) || parts.any { it.any(p) }
 
+    /** What it is made of all the way down, also what a decimal remembers. */
+    private val inside get() = if (this is Lit) listOfNotNull(n.exact?.e) else parts
+    private val depth: Int get() = 1 + (inside.maxOfOrNull { it.depth } ?: 0)
+    private val size: Int get() = 1 + inside.sumOf { it.size }
+
+    /**
+     * Whether it can still be drawn and saved, which goes through it level by level, on threads with little memory for calls.
+     * The JSON library gives up on what is much deeper, and then nothing in the file could be read any more.
+     */
+    val fits get() = depth <= MAX_DEPTH && size <= MAX_SIZE
+
     companion object {
+        private const val MAX_DEPTH = 100
+        private const val MAX_SIZE = 10_000
         private val CONSTANTS = setOf("π", "e", "i", "°")
 
         fun int(n: Long) = Lit(Num(Rational.of(n)))

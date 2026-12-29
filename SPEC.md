@@ -15,6 +15,8 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 - **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 - **GEN-6** It runs on Android 10 and later, and is made for the newest version. Older phones aren't worth keeping the code back for.
 - **GEN-7** If the app fails all the same, it doesn't just disappear: a page says so and shows a report of what went wrong, with the version, the phone and the place in the program. One button copies it, for a bug report, and one puts it into an e-mail to the makers, which the person can read and change before sending it. Nothing is sent by itself. From there the work goes on where it stopped. A fault while the app isn't on the screen is shown the next time it is opened.
+- **GEN-8** No value gets so large that it couldn't be drawn or saved any more: one with more than 10,000 parts, or with more than 100 inside each other, such as the sine of x taken fifty times, is called too large, and everything stays as it was.
+- **GEN-9** With a screen reader, each level is one item: its number, its value, whether it is selected, and what can be done with it.
 
 ## 2. Calculating
 
@@ -179,6 +181,9 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `0 EXP` | `1` |
 | `2 LN EXP` | `2` |
 | `1000 LOG` | `3` |
+| `10 ENTER 400 xʸ LOG` | `400` |
+| `10 ENTER 400 +/− xʸ LOG` | `−400` |
+| `2 ENTER 2000 xʸ LN` | `1386.29436112` |
 | `3 TEN_POW` | `1000` |
 | `x SIN` | `sin(x°)` |
 
@@ -338,13 +343,13 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 9. Sharing
 
-- **SHARE-1** The stack can be handed to another app as a worksheet: a picture of the whole stack as in print, in the order of the screen. The person picks the app, and only that one can read the picture.
+- **SHARE-1** The stack can be handed to another app as a worksheet: a picture of the whole stack as in print, in the order of the screen. The person picks the app, and only that one can read the picture. If there is no space for the picture, the app says so.
 - **SHARE-2** The worksheet is shown before anything is sent. It is always dark on white, whatever the screen looks like, and carries the date and, if one is typed, a title.
 - **SHARE-3** Values too wide for the sheet become smaller until they fit. Nothing is cut off.
 - **SHARE-4** The stack can also be shared as text to go on with, one value on each line, so that a table gets a column. Fractions, roots and formulas stay what they are. Decimals that don't end have 15 digits, three more than the screen.
-- **SHARE-5** Text that is shared with the app goes on the stack, below what is there, in one step that undo takes back. What was shared by SHARE-4 gives the same stack again. The same text isn't taken twice when the app is opened again or the phone is turned.
+- **SHARE-5** Text that is shared with the app goes on the stack, below what is there, in one step that undo takes back. What was shared by SHARE-4 gives the same stack again. The same text isn't taken twice when the app is opened again or the phone is turned, and none is lost while the app is still starting.
 
 ## 10. Settings
 
 - **SET-1** Theme, red for negative values, layout and vibration can be set, take effect at once and are kept.
-- **SET-2** The settings lead to the source code, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.
+- **SET-2** The settings lead to the source code, or say where it is if the phone has no browser, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.

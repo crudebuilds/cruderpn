@@ -298,7 +298,7 @@ private fun Level(
     menu: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val dragged = LocalDrag.current.dragged
+    val away = LocalDrag.current.dragged == Dragged.Level(level)
     val currentLevel by rememberUpdatedState(level)
     val currentOnAction by rememberUpdatedState(onAction)
     val pen = remember { PenOnItem { currentOnAction(Action.Remove(Dragged.Level(currentLevel))) } }
@@ -328,15 +328,7 @@ private fun Level(
             ),
     ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 5.dp).alpha(
-                if (dragged ==
-                    Dragged.Level(level)
-                ) {
-                    .25f
-                } else {
-                    1f
-                },
-            ),
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 5.dp).alpha(if (away) .25f else 1f),
             Arrangement.spacedBy(16.dp),
             Alignment.CenterVertically,
         ) {
@@ -347,13 +339,8 @@ private fun Level(
             MathText(Write.tex(value), Format.show(value), size, color, Modifier.weight(1f).testTag("level$level"))
         }
         if (on) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(
-                        colors.primary.copy(alpha = .18f),
-                    ).border(3.dp, colors.primary, RoundedCornerShape(14.dp)),
-            )
+            val frame = RoundedCornerShape(14.dp)
+            Box(Modifier.matchParentSize().background(colors.primary.copy(alpha = .18f)).border(3.dp, colors.primary, frame))
         }
         if (typedBelow) Gap(null, Alignment.BottomStart)
         if (gapBelow != null) Gap(gapBelow, Alignment.BottomStart)
