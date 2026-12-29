@@ -18,7 +18,7 @@ android {
         minSdk = 29
         targetSdk = 37
         versionCode = 13
-        versionName = "0.8"
+        versionName = "0.8-rc1"
     }
     // The key of a real release only exists where releases are made, see docs/RELEASING.md. Without it the release stays unsigned.
     val keystore = providers.environmentVariable("CRUDERPN_KEYSTORE").orNull
