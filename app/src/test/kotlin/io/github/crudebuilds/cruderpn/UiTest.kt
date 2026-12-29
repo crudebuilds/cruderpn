@@ -122,7 +122,7 @@ abstract class UiTest {
 
     // --- Pen ---
 
-    private fun touch(start: Long, action: Int, at: Offset, tool: Int): MotionEvent {
+    protected fun touch(start: Long, action: Int, at: Offset, tool: Int): MotionEvent {
         val pointer = MotionEvent.PointerProperties().apply {
             id = 0
             toolType = tool
@@ -187,7 +187,7 @@ abstract class UiTest {
 
     // --- Drag and drop ---
 
-    private fun send(action: Int, at: Offset, clip: ClipData) = ui.runOnUiThread {
+    protected fun send(action: Int, at: Offset, clip: ClipData) = ui.runOnUiThread {
         val e = ReflectionHelpers.callConstructor(DragEvent::class.java)
         val fields = mapOf(
             "mAction" to action,

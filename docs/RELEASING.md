@@ -2,7 +2,8 @@
 
 1. Raise `versionName` and `versionCode` in `app/build.gradle.kts`.
 2. Give `CHANGELOG.md` a section `## 0.5` with what changed for the people who use the app. It becomes the text of the release.
-3. Merge that, then tag it: `git tag v0.5 && git push origin v0.5`.
+3. If the app looks different now, make the film in the README anew with `docs/film.sh`. What happens in it is in `FilmTest.kt`.
+4. Merge that, then tag it: `git tag v0.5 && git push origin v0.5`.
 
 The Release workflow runs every check, builds the signed app and publishes it with its SHA-256 sum. It stops if the tag, the version and the changelog don't agree.
 

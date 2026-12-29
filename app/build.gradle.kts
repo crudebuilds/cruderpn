@@ -111,6 +111,8 @@ android {
             it.maxHeapSize = "3g"
             it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
             it.testLogging.events("failed")
+            // Keeps the pictures of the film for the README, see docs/film.sh.
+            it.systemProperty("film", providers.gradleProperty("film").isPresent)
         }
     }
 }
