@@ -17,6 +17,7 @@
 - In the lists of C, M and L, what was used last is on top. Σ and Π are not in the list of L, because holding + and × has them at hand
 - Giving a macro a name no longer ends the app on phones where the keyboard leaves little room
 - If the app should ever fail, it says so and shows a report, which you can copy or send by e-mail. Your stack stays, and nothing is sent by itself
+- The app needs less than half the memory for algebra. Only the first integral after a start takes a moment longer
 - A filter over all functions: tap the magnifier and type, for example, asin
 - Keys keep a size that is easy to hit in a small window, such as half of a split screen, and scroll there
 

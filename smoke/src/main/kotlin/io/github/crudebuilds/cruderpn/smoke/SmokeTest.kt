@@ -38,9 +38,15 @@ class SmokeTest {
     }
 
     /** No goodbye, as when the battery is taken out. */
-    private fun kill() {
-        device.executeShellCommand("am force-stop $APP")
-        assertNotNull(device.wait(Until.gone(By.pkg(APP)), PATIENCE))
+    private fun kill() = end("am force-stop $APP")
+
+    /** As if it had just been installed. */
+    private fun clear() = end("pm clear $APP")
+
+    /** What is opened while Android is still closing the app goes away with it. */
+    private fun end(command: String) {
+        device.executeShellCommand(command)
+        assertTrue("$APP is still there", device.wait(Until.gone(By.pkg(APP)), PATIENCE))
     }
 
     private fun see(name: String) {
@@ -81,7 +87,7 @@ class SmokeTest {
     @Before
     fun fresh() {
         device.wakeUp()
-        device.executeShellCommand("pm clear $APP")
+        clear()
         start()
     }
 
@@ -243,7 +249,7 @@ class SmokeTest {
         assertEquals("1/3\n42", text)
 
         // As if it was a new day, or another phone.
-        device.executeShellCommand("pm clear $APP")
+        clear()
         val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(APP)
         phone.context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         see("1/3")
