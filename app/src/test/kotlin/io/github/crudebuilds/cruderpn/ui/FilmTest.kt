@@ -4,22 +4,15 @@ import android.content.ClipData
 import android.graphics.Bitmap
 import android.graphics.BlendMode
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Typeface
 import android.os.Looper
 import android.os.SystemClock
-import android.text.Layout
-import android.text.StaticLayout
-import android.text.TextPaint
 import android.view.DragEvent
 import android.view.MotionEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.core.graphics.createBitmap
 import androidx.core.graphics.toColorInt
-import androidx.core.graphics.withClip
 import androidx.core.graphics.withRotation
 import androidx.core.graphics.withTranslation
 import io.github.crudebuilds.cruderpn.UiTest
@@ -216,32 +209,15 @@ class FilmTest : UiTest() {
 
     private fun keepPicture() {
         val screen = picture()
-        val picture = createBitmap(screen.width + (2 * SIDE * d).toInt(), screen.height + ((TOP + SIDE) * d).toInt())
-        Canvas(picture).apply {
-            drawColor(BEHIND)
-            val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                textSize = 20 * d
-                typeface = Typeface.DEFAULT_BOLD
-                alpha = (255 * ((SystemClock.uptimeMillis() - since) / 300f).coerceAtMost(1f)).toInt()
-            }
-            val lines = StaticLayout.Builder
-                .obtain(words, 0, words.length, text, width)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setLineSpacing(4 * d, 1f)
-                .build()
-            withTranslation(0f, (TOP * d - lines.height) / 2) { lines.draw(this) }
-            withTranslation(SIDE * d, TOP * d) {
-                val glass = Path().apply {
-                    addRoundRect(0f, 0f, screen.width.toFloat(), screen.height.toFloat(), 26 * d, 26 * d, Path.Direction.CW)
-                }
-                withClip(glass) {
-                    drawBitmap(screen, 0f, 0f, null)
-                    carried?.let { drawBitmap(it, at.x - it.width / 2, at.y - it.height / 2, CARRIED) }
-                }
-                if (tool == MotionEvent.TOOL_TYPE_STYLUS) drawPen() else drawFinger()
-            }
-        }
+        val picture = framed(
+            screen,
+            Words(words, seen = ((SystemClock.uptimeMillis() - since) / 300f).coerceAtMost(1f)),
+            width = screen.width + (2 * SIDE * d).toInt(),
+            height = screen.height + ((TOP + SIDE) * d).toInt(),
+            d,
+            inside = { carried?.let { drawBitmap(it, at.x - it.width / 2, at.y - it.height / 2, CARRIED) } },
+            over = { if (tool == MotionEvent.TOOL_TYPE_STYLUS) drawPen() else drawFinger() },
+        )
         val folder = File("build/film").apply { mkdirs() }
         folder.resolve("%05d.png".format(pictures++)).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -279,10 +255,8 @@ class FilmTest : UiTest() {
         /** Milliseconds from one picture to the next. */
         const val STEP = 40
 
-        // Around the phone, in dp.
+        /** The space for the words above the phone, in dp. */
         const val TOP = 84f
-        const val SIDE = 16f
-        val BEHIND = "#1C2A6B".toColorInt()
 
         /** As Android does, a little see-through, and without the light background of the item. */
         val CARRIED = Paint().apply {

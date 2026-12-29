@@ -97,19 +97,11 @@ data class KeyLayout(val main: Board = Board.CLASSIC, private val arranged: Map<
 
     /** Puts a key in a place. If it was elsewhere on the board, the two swap. */
     fun put(board: Board, key: Key, place: Int): KeyLayout {
-        val before = this[board]
-        return with(
-            board,
-            before.mapIndexed { i, k ->
-                if (i == place) {
-                    key
-                } else if (k == key) {
-                    before[place]
-                } else {
-                    k
-                }
-            },
-        )
+        val keys = this[board].toMutableList()
+        val from = keys.indexOf(key)
+        if (from >= 0) keys[from] = keys[place]
+        keys[place] = key
+        return with(board, keys)
     }
 
     fun reset(board: Board) = copy(arranged = arranged - board)

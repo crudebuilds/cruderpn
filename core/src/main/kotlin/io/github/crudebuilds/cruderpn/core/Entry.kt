@@ -125,7 +125,7 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
         private fun open(s: String) = s.count { it == '(' } - s.count { it == ')' }
 
         /**
-         * Text from the pen or another app, which may use printed signs. White space separates values as it does when typing, but means
+         * Text from another app, which may use printed signs. White space separates values as it does when typing, but means
          * nothing next to a sign or between brackets, so that x + 1 stays one value.
          */
         fun of(text: String): Entry {

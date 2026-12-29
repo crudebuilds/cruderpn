@@ -3,10 +3,14 @@ package io.github.crudebuilds.cruderpn.state
 import androidx.lifecycle.SavedStateHandle
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Macro
+import io.github.crudebuilds.cruderpn.core.Session
 import io.github.crudebuilds.cruderpn.core.Spec
+import io.github.crudebuilds.cruderpn.core.State
 import io.github.crudebuilds.cruderpn.core.maths.Algebra
 import io.github.crudebuilds.cruderpn.core.maths.Format
+import io.github.crudebuilds.cruderpn.core.maths.Num
 import io.github.crudebuilds.cruderpn.core.maths.Problem
+import io.github.crudebuilds.cruderpn.core.maths.Rational
 import io.github.crudebuilds.cruderpn.core.maths.Symja
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +78,19 @@ class CalcModelTest {
         assertEquals(Page.CALCULATOR, model.state.value.page)
         assertEquals(Theme.DARK, model.state.value.settings.theme)
         assertEquals("", model.state.value.session.now.entry.text)
+    }
+
+    @Spec("SHARE-5")
+    @Test
+    fun `what comes from another app waits until everything is loaded`() = test.runTest {
+        storage.saved = Saved(Session(State(listOf(Num(Rational.of(7))))))
+        val model = CalcModel(storage, SavedStateHandle(), Symja(), dispatcher)
+        model.on(Action.Receive("1/3"))
+        runCurrent()
+        assertEquals(0, storage.saves)
+        storage.ready.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("7", "1/3"), model.stack)
     }
 
     @Spec("GEN-5")

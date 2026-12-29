@@ -174,13 +174,9 @@ private fun Constants(state: AppState, level: Int?, onAction: (Action) -> Unit) 
     if (level == null) {
         for (name in state.lastConstants) {
             Entry("constant $name", { onAction(Action.Recall(name)) }, { ConstantFace(name, color) }) {
-                val kept = now.memory[name]
-                if (kept ==
-                    null
-                ) {
-                    Text(spoken(name))
-                } else {
-                    MathText(Write.tex(kept), Format.show(kept), 20.sp, color, width = 170.dp, smallest = .3f)
+                when (val kept = now.memory[name]) {
+                    null -> Text(spoken(name))
+                    else -> MathText(Write.tex(kept), Format.show(kept), 20.sp, color, width = 170.dp, smallest = .3f)
                 }
             }
         }
@@ -220,7 +216,7 @@ private fun Macros(macros: List<Macro>, canRestore: Boolean, onAction: (Action) 
             Modifier.testTag("macro $i").semantics { contentDescription = name },
             trailingIcon = {
                 IconButton({ onAction(Action.EditMacro(i)) }, Modifier.testTag("edit macro $i")) {
-                    Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.macro_edit))
+                    Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit))
                 }
             },
         )

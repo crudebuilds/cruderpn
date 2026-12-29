@@ -130,7 +130,7 @@ private fun Modifier.doubleTap(onDoubleTap: () -> Unit, onTap: (() -> Unit)?): M
         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
         what()
     }
-    return semantics {
+    return semantics(mergeDescendants = true) {
         role = Role.Button
         onClick {
             currentOnTap?.invoke()

@@ -1,0 +1,38 @@
+CrudeRPN is an RPN calculator for every day. The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised.
+
+Exact by default
+1 ENTER 3 ÷ is a third, and the root of 8 is 2√2. One key switches between the exact value and the decimal. 30 sin is ½.
+
+A stack to work on
+• Tap a level, and the keys work there
+• Type a value and tap a level to put it in between
+• Move levels with a finger or a pen, and cross them out with the pen
+• Double-tap a level to edit it in its place
+• Hold + to see the sum of the whole stack, or × for the product
+• Undo and redo for up to 100 steps
+
+Quick for what you do often
+• Percent keys: percent of, plus and minus percent, percent change, percent of a total, round to two places
+• Several numbers on one line: 1 Space 3 + is 4
+• Macros run many keys with one tap
+• Constants: π, e and three values of your own
+• The last constant, macro and function are one tap away
+• A filter finds a function by its name
+
+Functions when you need them
+sin, cos, tan and their inverses in degrees or radians, logarithms and powers, and algebra: simplify, expand, factor, solve, derivative and integral.
+
+Made to suit you
+• Two key layouts, with a wide Enter above the digits or with Enter at the bottom. You can drag any key to another place
+• Light, dark or as your phone is set
+• Phones, tablets, split screen and hardware keyboards
+• Labels for screen readers
+
+Share the stack as a worksheet: as a picture, or as text to go on with elsewhere.
+
+Private
+No ads, no account, no permissions, no internet access. Your work stays on your phone and is still there when you come back.
+
+CrudeRPN is open source under the GPL, version 3 or later: github.com/crudebuilds/cruderpn
+
+What is RPN? You enter the numbers first and then say what to do with them: 2 ENTER 3 + instead of 2 + 3 =. It needs no brackets, and you see every result on the way.

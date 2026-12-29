@@ -39,4 +39,8 @@ Google takes a bundle (`.aab`) instead of an app file. Every run of the Release 
 Before the first upload, give Google the key from above under Play App Signing, instead of letting it make one. Then the app from Google Play and the one from GitHub are signed alike,
 and each can update the other.
 
+The texts and pictures for the store page are in `fastlane/metadata/android/en-US`. `docs/store.sh` makes the pictures anew from the app itself, after its look has changed.
+
+Settle the price before the app is first published: Google never lets a free app become a paid one, only the other way round.
+
 The privacy policy that Google asks for is `PRIVACY.md`. In the Data safety form, the app collects and shares nothing.

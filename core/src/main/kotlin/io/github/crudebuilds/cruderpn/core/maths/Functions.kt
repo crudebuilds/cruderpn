@@ -4,7 +4,6 @@ import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan
 import kotlin.math.ln
-import kotlin.math.log10
 import kotlin.math.roundToLong
 import kotlin.math.sin
 
@@ -53,14 +52,15 @@ internal object Functions {
     }
 
     private fun powerOfTen(x: Rational): Rational? {
-        val power = log10(x.toDouble()).takeIf { it.isFinite() }?.roundToLong() ?: return null
+        if (x.sign <= 0) return null
+        val power = (ln(x) / ln(10.0)).roundToLong()
         return Rational.of(power).takeIf { Rational.of(10).pow(power.toInt()) == x }
     }
 
     /** The value as a decimal, or null if there is no real one. */
     fun decimal(name: String, args: List<Num>): Num? {
         val x = args.lastOrNull() ?: return null
-        if (name == "Log" && args.size == 2) return quotient(ln(x.r.toDouble()), ln(args[0].r.toDouble()))
+        if (name == "Log" && args.size == 2) return quotient(ln(x.r), ln(args[0].r))
         if (args.size != 1) return null
         return when (name) {
             "Abs" -> if (x.r.sign < 0) -x else x
@@ -70,9 +70,18 @@ internal object Functions {
             "ArcSin" -> approx(asin(x.r.toDouble()))
             "ArcCos" -> approx(acos(x.r.toDouble()))
             "ArcTan" -> approx(atan(x.r.toDouble()))
-            "Log" -> approx(ln(x.r.toDouble()))
+            "Log" -> approx(ln(x.r))
             else -> null
         }
+    }
+
+    /** Where a number is too large or too small for a Double, its power of ten is taken out first. */
+    private fun ln(x: Rational): Double {
+        val near = x.toDouble()
+        if (x.sign <= 0 || (near.isFinite() && near > 0)) return ln(near)
+        val d = x.toDecimal()
+        val power = d.precision() - d.scale() - 1
+        return ln(d.movePointLeft(power).toDouble()) + power * ln(10.0)
     }
 
     private fun approx(d: Double) = if (d.isFinite()) Num.approx(d) else null

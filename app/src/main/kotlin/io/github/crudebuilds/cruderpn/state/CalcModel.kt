@@ -62,8 +62,15 @@ class CalcModel(
     }
 
     fun on(action: Action) {
-        // Nothing may be saved over what hasn't been loaded yet.
-        if (state.value.page == Page.LOADING) return
+        // Nothing may be saved over what hasn't been loaded yet. Only what another app has shared waits for that.
+        if (state.value.page == Page.LOADING) {
+            if (action !is Action.Receive) return
+            viewModelScope.launch {
+                state.first { it.page != Page.LOADING }
+                on(action)
+            }
+            return
+        }
         when (action) {
             is Action.Press -> press(action.key)
             is Action.Tap -> tap(action.key)

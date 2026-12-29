@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.crudebuilds.cruderpn.state.Action
@@ -26,8 +25,6 @@ import io.github.crudebuilds.cruderpn.state.Theme
 import io.github.crudebuilds.cruderpn.ui.App
 import io.github.crudebuilds.cruderpn.ui.DragState
 import io.github.crudebuilds.cruderpn.ui.isDark
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     internal val model: CalcModel by viewModels {
@@ -63,14 +60,11 @@ class MainActivity : ComponentActivity() {
         receive(intent)
     }
 
-    /** Text that was shared goes on the stack as soon as that is loaded. */
+    /** Text that was shared goes on the stack. */
     private fun receive(intent: Intent) {
         if (intent.action != Intent.ACTION_SEND) return
         val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: return
-        lifecycleScope.launch {
-            model.state.first { it.page != Page.LOADING }
-            model.on(Action.Receive(text))
-        }
+        model.on(Action.Receive(text))
     }
 
     /** The clock and the battery, whatever the phone itself is set to. */

@@ -7,6 +7,9 @@ import io.github.crudebuilds.cruderpn.core.maths.Form
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Value
 import io.github.crudebuilds.cruderpn.core.maths.Write
+import io.github.crudebuilds.cruderpn.core.maths.expr
+import java.util.Collections
+import java.util.IdentityHashMap
 
 /**
  * The rules of the stack. Every function takes a session and returns the next one; what fails changes nothing but the error.
@@ -178,7 +181,8 @@ class Calculator(private val algebra: Algebra? = null) {
 
     /** A state that is being changed. If something throws, it is forgotten, so that no key is ever half done. */
     private inner class Step(state: State, private val degrees: Boolean) {
-        val stack = state.stack.toMutableList()
+        private val before = state.stack
+        val stack = before.toMutableList()
         val memory = state.memory.toMutableMap()
         var entry = state.entry
 
@@ -190,7 +194,10 @@ class Calculator(private val algebra: Algebra? = null) {
             private set
         val arithmetic get() = Arithmetic(memory, algebra, degrees)
 
-        fun result() = State(stack.toList(), entry, memory.toMap(), selected)
+        fun result() = State(stack.toList(), entry, memory.toMap(), selected).also {
+            val known = Collections.newSetFromMap(IdentityHashMap<Value, Boolean>()).apply { addAll(before) }
+            if (stack.any { it !in known && !it.expr.fits }) throw CalcError(Problem.OVERFLOW)
+        }
 
         /** Does [f] as if [level] were level 1. */
         fun seenFrom(level: Int, f: () -> Unit) {

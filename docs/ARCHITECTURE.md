@@ -41,6 +41,7 @@ There is one state, and one place where it changes. It follows Android's guide t
 - **`StepRunner`** carries steps out in order. Most are done at once on the main thread. If one needs Symja, it and all that follow wait their turn in the background.
   `preview` works a step out without carrying it out, for the sum while + is held and for the macro editor.
 - **`Storage`** writes the whole of `Saved` with Jetpack DataStore, which replaces the file in one go. The state is never half written.
+  What goes in has to come out again: `Expr.fits` keeps values from getting so deep that the JSON library gives up on the whole file.
 
 What lives where:
 

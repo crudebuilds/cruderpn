@@ -17,7 +17,7 @@ android {
         // Android 10. Before raising it, see "Which phones" in docs/ARCHITECTURE.md.
         minSdk = 29
         targetSdk = 37
-        versionCode = 14
+        versionCode = 15
         versionName = "0.8-rc1"
     }
     // The key of a real release only exists where releases are made, see docs/RELEASING.md. Without it the release stays unsigned.
@@ -91,11 +91,8 @@ android {
             "log4j2*",
             "org/kohsuke/args4j/**",
         )
-    // An encrypted list of libraries for Google Play. F-Droid does not accept it.
-    dependenciesInfo {
-        includeInApk = false
-        includeInBundle = false
-    }
+    // A list of the libraries that only Google can read. In the bundle it lets Google Play warn of one with a known weakness.
+    dependenciesInfo.includeInApk = false
     lint {
         warningsAsErrors = true
         // A new version of something else must not break an unchanged build. Dependabot proposes those, see .github/dependabot.yml.

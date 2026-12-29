@@ -1,5 +1,7 @@
 package io.github.crudebuilds.cruderpn.ui
 
+import android.content.Context
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -8,6 +10,11 @@ import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.state.Board
 import io.github.crudebuilds.cruderpn.state.Notice
 import io.github.crudebuilds.cruderpn.state.Theme
+
+/** A short message over whatever is open. */
+fun Context.say(
+    @StringRes words: Int,
+) = Toast.makeText(this, words, Toast.LENGTH_LONG).show()
 
 @Composable
 fun wordsFor(notice: Notice): String = when (notice) {

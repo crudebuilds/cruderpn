@@ -16,6 +16,8 @@ import io.github.crudebuilds.cruderpn.state.Theme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowToast
 
 /** The settings page. */
 class SettingsTest : UiTest() {
@@ -50,6 +52,20 @@ class SettingsTest : UiTest() {
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
         settle()
         assertEquals(Page.SETTINGS, state.page)
+    }
+
+    @Spec("SET-2")
+    @Test
+    fun theSourceIsOneTapAway() {
+        on(Action.Open(Page.SETTINGS))
+        ui.onNodeWithText("Source code").performScrollTo()
+        tapText("Source code")
+        val address = "github.com/crudebuilds/cruderpn"
+        assertEquals("https://$address", shadowOf(ui.activity).nextStartedActivity.dataString)
+        // A phone without a browser.
+        shadowOf(ui.activity.application).checkActivities(true)
+        tapText("Source code")
+        assertTrue(ShadowToast.getTextOfLatestToast(), address in ShadowToast.getTextOfLatestToast())
     }
 
     /** MIT and BSD want the names of the authors passed on, so what is under them is named in the text, next to its authors. */

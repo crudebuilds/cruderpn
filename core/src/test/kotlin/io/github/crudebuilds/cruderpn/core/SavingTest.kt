@@ -1,6 +1,7 @@
 package io.github.crudebuilds.cruderpn.core
 
 import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
+import io.github.crudebuilds.cruderpn.core.maths.Problem
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.util.Random
@@ -94,5 +95,43 @@ class SavingTest {
             }
         }
         assertTrue(full > 50, "The stack was nearly always empty")
+    }
+
+    /** Android gives the thread that saves about a megabyte for its calls. Half of that has to do. */
+    private fun withLittleMemory(work: () -> Unit) {
+        var fault: Throwable? = null
+        Thread(null, { fault = runCatching(work).exceptionOrNull() }, "saving", 512L shl 10).run {
+            start()
+            join()
+        }
+        fault?.let { throw it }
+    }
+
+    @Spec("GEN-8")
+    @Test
+    fun `whatever is on the stack can be read again, however deep it is`() {
+        val deepest = "1/(1+".repeat(49) + "x" + ")".repeat(49)
+        val s = quick.paste(quick.paste(Session(), deepest), List(4999) { "x" }.joinToString("+"))
+        assertEquals(2, s.now.stack.size)
+        withLittleMemory { assertEquals(s, load(save(s))) }
+        // One more is too much, and nothing changes.
+        for (more in listOf("1/(1+$deepest)", "x".repeat(10_000))) {
+            val after = quick.paste(s, more)
+            assertEquals(Problem.OVERFLOW to s.now, after.error?.problem to after.now, more.take(20))
+        }
+    }
+
+    @Spec("GEN-8", "GEN-4")
+    @Test
+    fun `a key pressed again and again stops before the value is too large`() {
+        // The other way goes through a decimal, which remembers what it was.
+        for ((start, keys) in listOf("x ENTER" to listOf("SIN"), "2 √" to listOf("SIN", "½.5"))) {
+            val steps = (0..<200).runningFold(quick.type(start)) { s, n -> quick.type(keys[n % keys.size], s) }
+            val stopped = steps.first { it.error != null }
+            assertEquals(Problem.OVERFLOW, stopped.error?.problem)
+            withLittleMemory { assertEquals(stopped.copy(error = null), load(save(stopped))) }
+            // What is there already is no obstacle.
+            assertEquals("", quick.type("DROP", stopped).shown())
+        }
     }
 }

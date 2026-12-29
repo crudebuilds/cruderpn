@@ -142,7 +142,6 @@
     <string name="macro_name">Name of the macro</string>
     <string name="macro_text">Tap keys below, such as Enter, Enter, +. f(x) and 123 switch between them. Later a tap on M runs them all; hold M for the list.</string>
     <string name="macro_untitled">Macro</string>
-    <string name="macro_edit">Edit</string>
     <string name="macro_rename">Rename</string>
     <string name="macro_cursor">Cursor</string>
     <string name="cancel">Cancel</string>
@@ -156,6 +155,7 @@
     <string name="worksheet">Worksheet</string>
     <string name="share_text">As text</string>
     <string name="share_picture">As a picture</string>
+    <string name="no_space">The picture couldn’t be made. There may be no space left on the phone.</string>
     <string name="worksheet_title">Title, if you like</string>
 
     <!-- Settings -->
@@ -187,6 +187,7 @@
     <string name="source">Source code</string>
     <string name="source_text">On GitHub, in the browser</string>
     <string name="source_url" translatable="false">https://github.com/crudebuilds/cruderpn</string>
+    <string name="no_browser">There is no browser here. The address is github.com/crudebuilds/cruderpn</string>
     <string name="licences">Licences</string>
     <string name="licences_text">Everything the app is built from</string>
 
