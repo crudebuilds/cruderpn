@@ -38,27 +38,29 @@ import io.github.crudebuilds.cruderpn.state.Menu
 import io.github.crudebuilds.cruderpn.state.Notice
 import io.github.crudebuilds.cruderpn.state.Page
 
-/** The stack on top, the keys or the paper below; side by side if the screen is wide. */
+/**
+ * The stack on top, the keys or the paper below; side by side if the screen is wide.
+ * The phone's own keyboard leaves less room, but doesn't change the arrangement.
+ */
 @Composable
-fun CalculatorPage(state: AppState, onAction: (Action) -> Unit) = // The phone's keyboard makes less room, but no other arrangement.
-    BoxWithConstraints(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)),
-        Alignment.TopCenter,
-    ) {
-        if (maxWidth > maxHeight) {
-            Row(Modifier.fillMaxSize().imePadding()) {
-                Desk(state, onAction, Modifier.weight(1f).fillMaxHeight())
-                Input(state, onAction, Modifier.weight(1f).fillMaxHeight())
-            }
-        } else {
-            // On a small phone the keys keep their size and the stack gets less.
-            val keys = if (maxHeight < 640.dp) .52f else .5f
-            Column(Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding()) {
-                Desk(state, onAction, Modifier.weight(1 - keys).fillMaxWidth())
-                Input(state, onAction, Modifier.weight(keys).fillMaxWidth())
-            }
+fun CalculatorPage(state: AppState, onAction: (Action) -> Unit) = BoxWithConstraints(
+    Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)),
+    Alignment.TopCenter,
+) {
+    if (maxWidth > maxHeight) {
+        Row(Modifier.fillMaxSize().imePadding()) {
+            Desk(state, onAction, Modifier.weight(1f).fillMaxHeight())
+            Input(state, onAction, Modifier.weight(1f).fillMaxHeight())
+        }
+    } else {
+        // On a small phone the keys keep their size and the stack gets less.
+        val keys = if (maxHeight < 640.dp) .52f else .5f
+        Column(Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding()) {
+            Desk(state, onAction, Modifier.weight(1 - keys).fillMaxWidth())
+            Input(state, onAction, Modifier.weight(keys).fillMaxWidth())
         }
     }
+}
 
 /** Everything but the keys. */
 @Composable
