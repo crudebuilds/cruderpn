@@ -13,9 +13,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
-import androidx.core.graphics.Insets
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import io.github.crudebuilds.cruderpn.UiTest
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Spec
@@ -85,7 +82,7 @@ class ShortcutTest : UiTest() {
         drawMenu("lastfunctions")
         tapTag("last SQUARE")
         assertEquals("1/6561" to null, stack() to state.menu)
-        assertEquals(listOf(Key.SQUARE, Key.INV), state.used.functions)
+        assertEquals(listOf(Key.SQUARE, Key.INV), state.lastFunctions)
     }
 
     private fun shown() = Board.FILTERED.filter { ui.onAllNodesWithTag("key $it").fetchSemanticsNodes().isNotEmpty() }
@@ -156,7 +153,7 @@ class ShortcutTest : UiTest() {
         settle()
         ui.onNodeWithTag("filter field").performImeAction()
         settle()
-        assertEquals(listOf(Key.ABS) to false, state.used.functions to state.functions)
+        assertEquals(listOf(Key.ABS) to false, state.lastFunctions to state.functions)
         // With more than one it only closes the keyboard.
         open()
         ui.onNodeWithTag("filter field").performTextInput("s")
@@ -164,17 +161,6 @@ class ShortcutTest : UiTest() {
         settle()
         assertTrue(state.filtering)
         assertEquals("1 | 2 | 3 | 4", stack())
-    }
-
-    /** As if the phone's keyboard was open, so many dp high. */
-    private fun keyboard(height: Int) {
-        val insets = WindowInsetsCompat
-            .Builder()
-            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, (height * d).toInt()))
-            .setVisible(WindowInsetsCompat.Type.ime(), true)
-            .build()
-        ui.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(ui.activity.window.decorView, insets) }
-        settle()
     }
 
     private fun checkAbove(height: Int) {

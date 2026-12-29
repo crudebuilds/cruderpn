@@ -26,7 +26,7 @@ internal fun actionFor(key: Key, state: AppState): Action? = when (state.page) {
     // While the filter is open, the letters are for its field.
     Page.CALCULATOR -> if (!state.filtering) Action.Press(key) else Action.Filter(false).takeIf { key == Key.CANCEL }
     Page.EDIT_MACRO -> {
-        val cursor = state.macroEdit?.cursor ?: 0
+        val cursor = state.macroCursor ?: 0
         when (key) {
             Key.LEFT -> Action.MoveMacroCursor(cursor - 1)
             Key.RIGHT -> Action.MoveMacroCursor(cursor + 1)

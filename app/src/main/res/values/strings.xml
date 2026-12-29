@@ -189,4 +189,15 @@
     <string name="source_url" translatable="false">https://github.com/crudebuilds/cruderpn</string>
     <string name="licences">Licences</string>
     <string name="licences_text">Everything the app is built from</string>
+
+    <!-- After the app has failed -->
+    <string name="report_title">Something went wrong</string>
+    <string name="report_text">CrudeRPN had a fault and had to stop. Your stack is still there.\n\nThe report below helps to mend it. Please send it by e-mail, or copy it into a bug report. It stays on this phone until you do.</string>
+    <string name="report_address" translatable="false">cruderpn@crudebuilds.de</string>
+    <string name="report_subject">CrudeRPN: something went wrong</string>
+    <!-- The report comes last. -->
+    <string name="report_mail">What I did just before:\n\n\n\n%1$s</string>
+    <string name="report_send">E-mail</string>
+    <string name="report_no_mail">There is no e-mail app here. Please copy the report instead.</string>
+    <string name="report_go_on">Go on</string>
 </resources>

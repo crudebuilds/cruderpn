@@ -38,6 +38,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (CrashReport(this).read() != null) {
+            startActivity(Intent(this, ReportActivity::class.java).addFlags(CrashReport.ALONE))
+            return finish()
+        }
         enableEdgeToEdge()
         setContent {
             val state by model.state.collectAsStateWithLifecycle()

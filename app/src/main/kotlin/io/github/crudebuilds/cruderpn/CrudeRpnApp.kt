@@ -14,4 +14,10 @@ class CrudeRpnApp : Application() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val storage: Storage by lazy { FileStorage(this, scope) }
     val symja by lazy { Symja().apply { warmUp() } }
+
+    override fun onCreate() {
+        super.onCreate()
+        // A fault on the page that shows them is left to Android, or it would go round in circles.
+        if (getProcessName() == packageName) CrashReport(this).catchFaults()
+    }
 }

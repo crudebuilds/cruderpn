@@ -14,6 +14,9 @@
 - C, M and L take the place of A, B and C: a tap uses the last constant, macro or function again, and holding opens the list. A, B and C are in the list of C, with π and e
 - The macros moved into the list of M, so the function keys have their space
 - No handwriting any more: it didn't work well enough. The pen still moves levels, crosses them out and erases them
+- In the lists of C, M and L, what was used last is on top. Σ and Π are not in the list of L, because holding + and × has them at hand
+- Giving a macro a name no longer ends the app on phones where the keyboard leaves little room
+- If the app should ever fail, it says so and shows a report, which you can copy or send by e-mail. Your stack stays, and nothing is sent by itself
 - A filter over all functions: tap the magnifier and type, for example, asin
 - Keys keep a size that is easy to hit in a small window, such as half of a split screen, and scroll there
 

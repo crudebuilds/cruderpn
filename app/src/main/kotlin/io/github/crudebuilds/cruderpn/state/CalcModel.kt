@@ -57,9 +57,7 @@ class CalcModel(
             val page = Page.entries.find { it.name == handle.get<String>(PAGE) }
             val group = Board.FUNCTIONS.find { it.name == handle.get<String>(GROUP) } ?: loaded.group
             current.value = loaded.copy(group = group)
-            val macro = handle.get<Int>(MACRO).takeIf { page == Page.EDIT_MACRO }
-            open(page.takeIf { it != Page.EDIT_MACRO } ?: Page.CALCULATOR)
-            if (macro != null) editMacro(macro)
+            if (page != Page.EDIT_MACRO) open(page ?: Page.CALCULATOR) else editMacro(0)
         }
     }
 
@@ -87,7 +85,7 @@ class CalcModel(
             is Action.Select -> step { select(it, action.level) }
             is Action.Store -> {
                 step { store(it, action.name, action.level) }
-                change { copy(used = used.copy(constant = action.name)) }
+                change { copy(used = used.with(action.name)) }
             }
             is Action.Recall -> recall(action.name)
             is Action.Remove -> remove(action.what)
@@ -126,7 +124,6 @@ class CalcModel(
         handle[FUNCTIONS] = after.functions
         handle[GROUP] = after.group.name
         handle[FILTERING] = after.filtering
-        handle[MACRO] = after.macroEdit?.index
         val worthKeeping = after.session !== before.session ||
             after.settings != before.settings ||
             after.macros != before.macros ||
@@ -156,13 +153,13 @@ class CalcModel(
         if (key !in REPEATED) change { copy(functions = false, filtering = false) }
     }
 
-    private fun noteUseOf(key: Key) = change { copy(used = used.with(key, atHand = settings.layout[settings.layout.main])) }
+    private fun noteUseOf(key: Key) = change { copy(used = used.with(key)) }
 
     private fun recall(name: Char) {
         val key = CONSTANTS[name]
         if (key != null) return press(key)
         step { recall(it, name) }
-        change { copy(used = used.copy(constant = name)) }
+        change { copy(used = used.with(name)) }
     }
 
     private fun remove(what: Dragged) = when (what) {
@@ -237,11 +234,11 @@ class CalcModel(
             copy(
                 page = page,
                 // From the editor back to the digits.
-                functions = functions && macroEdit == null,
+                functions = functions && macroCursor == null,
                 filtering = filtering && page == Page.CALCULATOR,
                 menu = null,
                 picked = null,
-                macroEdit = null,
+                macroCursor = null,
                 // Empty ones go away by themselves.
                 macros = macros.filter { it.keys.isNotEmpty() },
             )
@@ -251,25 +248,25 @@ class CalcModel(
     private fun runMacro(index: Int) {
         val macro = state.value.macros.getOrNull(index) ?: return
         step { run(it, macro) }
-        change { copy(functions = false, filtering = false, deletedMacro = null, used = used.copy(macro = macro)) }
+        change { copy(functions = false, filtering = false, deletedMacro = null, macros = macros.withFirst(macro)) }
     }
 
     private fun newMacro() {
-        change { copy(macros = macros + Macro()) }
-        editMacro(state.value.macros.lastIndex)
+        change { copy(macros = listOf(Macro()) + macros) }
+        editMacro(0)
     }
 
     private fun editMacro(index: Int) {
-        val macro = state.value.macros.getOrNull(index) ?: return
+        val macro = state.value.macros.getOrNull(index) ?: return open(Page.CALCULATOR)
         change {
             copy(
                 page = Page.EDIT_MACRO,
-                macroEdit = MacroEdit(index, macro.keys.size),
+                macros = macros.withFirst(macro),
+                macroCursor = macro.keys.size,
                 deletedMacro = null,
                 functions = false,
                 filtering = false,
                 menu = null,
-                used = used.copy(macro = macro),
             )
         }
         preview { run(it, macro) }
@@ -285,38 +282,30 @@ class CalcModel(
     }
 
     private fun moveMacroCursor(to: Int) = change {
-        val edit = macroEdit ?: return@change this
-        copy(macroEdit = edit.copy(cursor = to.coerceIn(0, macros[edit.index].keys.size)))
+        if (macroCursor == null) this else copy(macroCursor = to.coerceIn(0, macros.first().keys.size))
     }
 
     /** The cursor moves along with what is before it. */
     private fun changeMacro(new: (Macro, cursor: Int) -> Macro) {
-        val (index, cursor) = state.value.macroEdit ?: return
-        val before = state.value.macros.getOrNull(index) ?: return
+        val cursor = state.value.macroCursor ?: return
+        val before = state.value.macros.first()
         val after = new(before, cursor)
         val moved = (cursor + after.keys.size - before.keys.size).coerceAtLeast(0)
-        change {
-            copy(
-                macros = macros.toMutableList().also { it[index] = after },
-                macroEdit = MacroEdit(index, moved),
-                used = used.copy(macro = after),
-            )
-        }
+        change { copy(macros = listOf(after) + macros.drop(1), macroCursor = moved) }
         if (after.keys != before.keys) preview { run(it, after) }
     }
 
     private fun deleteMacro() {
-        val index = state.value.macroEdit?.index ?: return
-        val macro = state.value.macros.getOrNull(index) ?: return
+        if (state.value.macroCursor == null) return
+        val macro = state.value.macros.first()
         open(Page.CALCULATOR)
         if (macro.keys.isEmpty()) return
         // In the list it can be brought back.
-        change { copy(macros = macros.filterIndexed { i, _ -> i != index }, deletedMacro = DeletedMacro(index, macro), menu = Menu.Macros) }
+        change { copy(macros = macros.drop(1), deletedMacro = macro, menu = Menu.Macros) }
     }
 
     private fun restoreMacro() = change {
-        val (index, macro) = deletedMacro ?: return@change this
-        copy(macros = macros.toMutableList().apply { add(index.coerceAtMost(size), macro) }, deletedMacro = null, menu = null)
+        copy(macros = listOfNotNull(deletedMacro) + macros, deletedMacro = null, menu = null)
     }
 
     // --- Arranging the keys ---
@@ -334,7 +323,6 @@ class CalcModel(
         const val FUNCTIONS = "functions"
         const val GROUP = "group"
         const val FILTERING = "filtering"
-        const val MACRO = "macro"
 
         /** Keys that are used several times in a row, or to see what comes of them. */
         val REPEATED = setOf(Key.ANGLE_UNIT, Key.BACK, Key.ROT, Key.LEFT, Key.RIGHT, Key.UNDO, Key.REDO)

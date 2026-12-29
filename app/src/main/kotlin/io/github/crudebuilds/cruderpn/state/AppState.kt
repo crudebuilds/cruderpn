@@ -29,12 +29,6 @@ sealed interface Notice {
     data class Problem(val error: CalcError) : Notice
 }
 
-/** Which macro is being edited, and after how many of its keys the cursor is. */
-data class MacroEdit(val index: Int, val cursor: Int)
-
-/** A macro that has just been deleted, and where it was. */
-data class DeletedMacro(val index: Int, val macro: Macro)
-
 /**
  * Everything the screen shows, in one place. It never changes: [CalcModel] replaces it as a whole.
  * Only what a finger or a pen is doing at this moment is kept elsewhere, with what it is doing it to.
@@ -42,6 +36,7 @@ data class DeletedMacro(val index: Int, val macro: Macro)
 data class AppState(
     val session: Session = Session(),
     val settings: Settings = Settings(),
+    /** The one that was used last is the first. */
     val macros: List<Macro> = emptyList(),
     val used: Used = Used(),
     val page: Page = Page.LOADING,
@@ -53,9 +48,10 @@ data class AppState(
     val filtering: Boolean = false,
     /** While the keys are being arranged, the one that was tapped and waits for its new place. */
     val picked: Key? = null,
-    /** On its page, the macro that is being edited. */
-    val macroEdit: MacroEdit? = null,
-    val deletedMacro: DeletedMacro? = null,
+    /** While the first of the [macros] is being edited, after how many of its keys the cursor is. */
+    val macroCursor: Int? = null,
+    /** The one that has just been deleted. */
+    val deletedMacro: Macro? = null,
     /** The key that is being held to see what it would do. */
     val held: Key? = null,
     /** What is being dragged over the stack, and where it would land. */
@@ -73,10 +69,19 @@ data class AppState(
     val typing get() = session.now.entry.isOpen
     val saved get() = Saved(session, settings, macros, used)
 
-    /** What C, M and L would use: the last one, if it is still there. The macro is its place in the list. */
-    val lastConstant get() = used.constant?.takeIf { it in CONSTANTS || it in session.now.memory }
-    val lastMacro get() = macros.indexOf(used.macro).takeIf { it >= 0 }
-    val lastFunction get() = used.functions.firstOrNull()
+    /** What is in the lists of C and L, the last one on top. */
+    val lastConstants get() = (used.constants + CONSTANTS.keys + session.now.memory.keys.sorted()).distinct().filter(::isThere)
+    val lastFunctions get() = (used.functions - atHand).take(FUNCTIONS_SHOWN)
+
+    /** What C, M and L would use. */
+    val lastConstant get() = used.constants.find(::isThere)
+    val lastMacro get() = macros.firstOrNull()
+    val lastFunction get() = lastFunctions.firstOrNull()
+
+    private fun isThere(constant: Char) = constant in CONSTANTS || constant in session.now.memory
+
+    /** What the layout has, with a tap or by holding a key. */
+    private val atHand get() = settings.layout[settings.layout.main].let { keys -> keys + keys.mapNotNull { it.held } }.toSet()
 }
 
 /** The part of [AppState] that is still there the next time. New parts need a default, and the names have to stay. */
@@ -87,3 +92,5 @@ data class Saved(
     val macros: List<Macro> = emptyList(),
     val used: Used = Used(),
 )
+
+private const val FUNCTIONS_SHOWN = 8

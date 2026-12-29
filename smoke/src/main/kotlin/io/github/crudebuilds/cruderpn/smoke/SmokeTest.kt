@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -26,10 +27,14 @@ class SmokeTest {
     private val device = UiDevice.getInstance(phone)
 
     private fun start() {
+        phone.context.startActivity(launch())
+        see("Enter")
+    }
+
+    private fun launch(): Intent {
         val intent = phone.context.packageManager.getLaunchIntentForPackage(APP)
         assertNotNull("$APP isn't installed", intent)
-        phone.context.startActivity(intent!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        see("Enter")
+        return intent!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     /** No goodbye, as when the battery is taken out. */
@@ -39,6 +44,19 @@ class SmokeTest {
     }
 
     private fun see(name: String) = assertNotNull("$name isn't there", device.wait(Until.findObject(By.pkg(APP).desc(name)), PATIENCE))
+
+    /** What is written there, such as on a button. */
+    private fun read(text: String): UiObject2 {
+        val found = device.wait(Until.findObject(By.pkg(APP).text(text)), PATIENCE)
+        assertNotNull("$text isn't there", found)
+        return found
+    }
+
+    private fun field(): UiObject2 {
+        val field = device.wait(Until.findObject(By.pkg(APP).clazz("android.widget.EditText")), PATIENCE)
+        assertNotNull("There is no field", field)
+        return field
+    }
 
     private fun tap(vararg names: String) {
         for (name in names) {
@@ -141,10 +159,8 @@ class SmokeTest {
     @Test
     fun theFilterFindsAFunction() {
         tap("1", "2", "Functions", "Filter functions")
-        val field = device.wait(Until.findObject(By.pkg(APP).clazz("android.widget.EditText")), PATIENCE)
-        assertNotNull(field)
         // The phone's keyboard is open, and the key is above it.
-        field.text = "x^2"
+        field().text = "x^2"
         tap("Square")
         see("144")
         tap("Last function: Square")
@@ -154,9 +170,7 @@ class SmokeTest {
     @Test
     fun aMacroIsKept() {
         tap("4", "Macros")
-        val new = device.wait(Until.findObject(By.pkg(APP).text("New macro")), PATIENCE)
-        assertNotNull(new)
-        new.click()
+        read("New macro").click()
         // Each only once, because a key that is in the macro has the same name as the one to tap.
         tap("Functions", "Square", "Digits and signs", "Functions", "One over x", "Percent and numbers", "Sum of the stack")
         see("1/16")
@@ -164,6 +178,35 @@ class SmokeTest {
         start()
         tap("Macros: $MACRO")
         see("1/16")
+    }
+
+    @Test
+    fun aMacroGetsAName() {
+        tap("Macros")
+        read("New macro").click()
+        tap("Enter")
+        // It has none yet.
+        read("Macro").click()
+        field().text = "Twice"
+        device.pressEnter()
+        read("Twice")
+        read("Done").click()
+        see("Macros: Twice")
+    }
+
+    @Test
+    fun aFaultLeadsToAReport() {
+        tap("4", "2", "Enter")
+        see("42")
+        device.executeShellCommand("am crash $APP")
+        read("Something went wrong")
+        // It is still there when the app is opened again.
+        kill()
+        phone.context.startActivity(launch())
+        read("Go on").click()
+        see("42")
+        kill()
+        start()
     }
 
     /**

@@ -222,26 +222,32 @@ class CalcModelTest {
         model.on(Action.PressAt(1, Key.ABS))
         model.on(Action.Hold(Key.SUM))
         model.on(Action.LetGo(carryOut = true))
-        val used = listOf(Key.SUM, Key.ABS, Key.SQUARE, Key.INV)
-        assertEquals(used, model.state.value.used.functions)
-        assertEquals(used, start().state.value.used.functions)
+        // The sum is at hand on the plus.
+        val used = listOf(Key.ABS, Key.SQUARE, Key.INV)
+        assertEquals(used, model.state.value.lastFunctions)
+        assertEquals(used, start().state.value.lastFunctions)
         // Eight are enough.
         for (key in listOf(Key.SIN, Key.COS, Key.TAN, Key.LN, Key.LOG, Key.EXP)) model.press(key)
-        assertEquals(listOf(Key.EXP, Key.LOG, Key.LN, Key.TAN, Key.COS, Key.SIN) + used.take(2), model.state.value.used.functions)
+        assertEquals(listOf(Key.EXP, Key.LOG, Key.LN, Key.TAN, Key.COS, Key.SIN) + used.take(2), model.state.value.lastFunctions)
+        // Once one gets a place on the layout, the next one moves up.
+        model.on(Action.Open(Page.ARRANGE_KEYS))
+        model.on(Action.Place(Key.EXP, 0))
+        assertEquals(listOf(Key.LOG, Key.LN, Key.TAN, Key.COS, Key.SIN) + used, model.state.value.lastFunctions)
     }
 
     @Spec("LAST-1", "LAST-2", "MAC-5")
     @Test
-    fun `C and M only show what is still there`() = test.runTest {
+    fun `C and M have the last one on top, and only what is still there`() = test.runTest {
         val model = start()
         model.press(Key.PI)
-        assertEquals('π', model.state.value.lastConstant)
+        assertEquals('π' to listOf('π', 'e'), model.state.value.run { lastConstant to lastConstants })
         model.on(Action.Store('B'))
-        assertEquals('B', model.state.value.lastConstant)
+        assertEquals('B' to listOf('B', 'π', 'e'), model.state.value.run { lastConstant to lastConstants })
         model.press(Key.UNDO)
-        assertEquals(null, model.state.value.lastConstant)
+        assertEquals('π' to listOf('π', 'e'), model.state.value.run { lastConstant to lastConstants })
         model.on(Action.Recall('e'))
         assertEquals('e' to listOf("π", "e"), model.state.value.lastConstant to model.stack)
+        assertEquals(listOf('e', 'π'), start().state.value.lastConstants)
 
         fun macro(vararg keys: Key) {
             model.on(Action.NewMacro)
@@ -250,14 +256,18 @@ class CalcModelTest {
         }
         macro(Key.DUP)
         macro(Key.DROP)
-        assertEquals(1, model.state.value.lastMacro)
-        model.on(Action.RunMacro(0))
-        assertEquals(0, model.state.value.lastMacro)
-        model.on(Action.EditMacro(0))
+        val (dup, drop) = listOf(Key.DUP, Key.DROP).map { Macro(keys = listOf(it)) }
+        assertEquals(listOf(drop, dup), model.state.value.macros)
+        model.on(Action.RunMacro(1))
+        assertEquals(listOf(dup, drop), model.state.value.macros)
+        model.on(Action.EditMacro(1))
+        assertEquals(listOf(drop, dup), model.state.value.macros)
         model.on(Action.DeleteMacro)
-        assertEquals(null to Menu.Macros, model.state.value.run { lastMacro to menu })
+        // The one before it moves up.
+        assertEquals(dup to Menu.Macros, model.state.value.run { lastMacro to menu })
         model.on(Action.RestoreMacro)
-        assertEquals(0 to null, model.state.value.run { lastMacro to menu })
+        assertEquals(drop to null, model.state.value.run { lastMacro to menu })
+        assertEquals(listOf(drop, dup), start().state.value.macros)
     }
 
     @Spec("CALC-12")
@@ -339,7 +349,7 @@ class CalcModelTest {
         model.on(Action.Record(Key.UNDO))
         assertEquals(listOf(Macro(keys = listOf(Key.DUP))), storage.saved.macros)
         val again = start(handle).state.value
-        assertEquals(Page.EDIT_MACRO to MacroEdit(0, 1), again.page to again.macroEdit)
+        assertEquals(Page.EDIT_MACRO to 1, again.page to again.macroCursor)
         // Without what the system keeps, it starts with the calculator.
         assertEquals(Page.CALCULATOR, start().state.value.page)
     }
