@@ -43,7 +43,11 @@ class SmokeTest {
         assertNotNull(device.wait(Until.gone(By.pkg(APP)), PATIENCE))
     }
 
-    private fun see(name: String) = assertNotNull("$name isn't there", device.wait(Until.findObject(By.pkg(APP).desc(name)), PATIENCE))
+    private fun see(name: String) {
+        if (device.wait(Until.hasObject(By.pkg(APP).desc(name)), PATIENCE)) return
+        val instead = device.findObjects(By.pkg(APP).desc(Pattern.compile(".+"))).map { it.contentDescription }
+        throw AssertionError("$name isn't there. There is $instead")
+    }
 
     /** What is written there, such as on a button. */
     private fun read(text: String): UiObject2 {
