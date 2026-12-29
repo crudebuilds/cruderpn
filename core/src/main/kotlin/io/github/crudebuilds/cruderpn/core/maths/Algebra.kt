@@ -1,5 +1,6 @@
 package io.github.crudebuilds.cruderpn.core.maths
 
+import org.matheclipse.core.basic.Config
 import org.matheclipse.core.eval.ExprEvaluator
 import org.matheclipse.core.form.output.OutputFormFactory
 import java.util.concurrent.ExecutionException
@@ -54,6 +55,12 @@ class Symja(private val seconds: Long = 15) : Algebra {
     }
 
     private companion object {
+        init {
+            // Otherwise it reads thousands of rules for integrals at every start, on a thread of its own, where a fault ends the app.
+            // Now it reads them for the first integral, on the thread that asks. It has to be set before Symja is used at all.
+            Config.JAS_NO_THREADS = true
+        }
+
         const val STACK_BYTES = 32L shl 20
         const val HISTORY: Short = 10
         const val DIGITS = 15

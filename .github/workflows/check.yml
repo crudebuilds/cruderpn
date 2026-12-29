@@ -84,8 +84,11 @@ jobs:
           # Without one it is a phone of 320 × 640, smaller than any that is sold.
           profile: pixel_6
           disable-animations: true
-          # If it fails, what the phone itself says is needed as well: whether the app crashed, and what is in front.
-          script: ./gradlew :smoke:connectedPreviewAndroidTest || { adb logcat -d -b crash; adb shell dumpsys window | grep mCurrentFocus; adb exec-out screencap -p > smoke/build/reports/screen.png; exit 1; }
+          # Android now and then starts before the emulator has told it how much memory an app may use, and then allows only 16 MB.
+          # If the test fails, what the phone itself says is needed as well: whether the app crashed, and what is in front.
+          script: |
+            sh .github/restart-android.sh
+            ./gradlew :smoke:connectedPreviewAndroidTest || { adb logcat -d -b crash; adb shell dumpsys window | grep mCurrentFocus; adb exec-out screencap -p > smoke/build/reports/screen.png; exit 1; }
       - name: Say what failed
         if: failure()
         run: grep -rh -B1 -A8 --include='*.xml' '<failure' smoke/build/outputs/androidTest-results || true
