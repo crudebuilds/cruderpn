@@ -99,6 +99,7 @@ internal object SavedSerializer : Serializer<Saved> {
             settings = parts.read("settings", Settings.serializer()) ?: defaultValue.settings,
             paper = parts["paper"]?.toString() == "true",
             macros = (parts["macros"] as? JsonArray).orEmpty().mapNotNull { read("a macro", Macro.serializer(), it) },
+            used = parts.read("used", Used.serializer()) ?: defaultValue.used,
         )
     }
 

@@ -91,7 +91,7 @@ fun StackPanel(
     redNegatives: Boolean,
     held: Key?,
     aim: Aim?,
-    menu: Menu?,
+    combining: Menu.Combine?,
     onAction: (Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -125,7 +125,7 @@ fun StackPanel(
                 Swipeable({ onAction(Action.Remove(Dragged.Level(level))) }, Modifier.animateItem()) {
                     val mark = when {
                         held != null -> if (level >= (now.selected ?: 1)) Mark.TAKES_PART else Mark.NONE
-                        level == now.selected || menu?.contains(level) == true -> Mark.CHOSEN
+                        level == now.selected || combining?.contains(level) == true -> Mark.CHOSEN
                         else -> Mark.NONE
                     }
                     Level(
@@ -138,7 +138,7 @@ fun StackPanel(
                         typedBelow = level == now.selected && now.entry.isOpen && aim == null,
                         gapBelow = aim?.level?.takeIf { at == Landing.Gap(level) },
                         gapAbove = aim?.level?.takeIf { i == items.lastIndex && at == Landing.Gap(level + 1) },
-                    ) { if (menu?.onto == level) CombineMenu(menu, now, onAction) }
+                    ) { if (combining?.onto == level) CombineMenu(combining, now, onAction) }
                 }
             }
         }

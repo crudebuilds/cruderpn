@@ -72,6 +72,9 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
         /** The boards that can be in front. */
         val MAIN = listOf(CLASSIC, MODERN)
         val FUNCTIONS = listOf(SCIENCE, ALGEBRA, NUMBERS)
+
+        /** What the filter goes through: the functions in the order of their groups, then what else works on the stack. */
+        val FILTERED: List<Key> = (FUNCTIONS.flatMap { it.standard } + Key.entries.filter { it.usesStack }).distinct() - Key.ENTER
     }
 }
 

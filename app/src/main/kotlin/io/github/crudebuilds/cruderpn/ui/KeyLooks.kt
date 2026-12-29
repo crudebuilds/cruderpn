@@ -28,8 +28,39 @@ class Look(
     val tone: Tone = Tone.FUNCTION,
 )
 
+/** How others write a function, for the filter. What a face or a name says is found anyway. */
+val Key.otherNames: String
+    get() = when (this) {
+        Key.ASIN -> "asin arcsin"
+        Key.ACOS -> "acos arccos"
+        Key.ATAN -> "atan arctan"
+        Key.EXP -> "exp e^x"
+        Key.TEN_POW -> "10^x"
+        Key.EEX -> "e10"
+        Key.SQRT -> "sqrt √"
+        Key.ROOT -> "√"
+        Key.SQUARE -> "x^2 x²"
+        Key.POW -> "x^y"
+        Key.INV -> "1/x reciprocal"
+        Key.ABS -> "abs |x|"
+        Key.EQUATION -> "a=b"
+        Key.DIFF -> "d/dx"
+        Key.INTEGRATE -> "∫"
+        Key.PI -> "π"
+        Key.PAREN -> "()"
+        Key.SUM -> "total"
+        Key.ANGLE_UNIT -> "degrees radians"
+        Key.APPROX -> "fraction"
+        Key.WHOLE -> "integer"
+        Key.MIN -> "minimum"
+        Key.MAX -> "maximum"
+        else -> ""
+    }
+
 val FUNCTIONS_LOOK = Look(Face.Maths("f(x)"), R.string.key_functions)
 val FUNCTIONS_OPEN_LOOK = Look(Face.Sign("123"), R.string.key_numbers, Tone.ENTER)
+
+val FILTER_LOOK = Look(Face.Icon(R.drawable.ic_search), R.string.filter)
 
 /** The key for the angle unit when it isn't in degrees. */
 val RADIANS_LOOK = Look(Face.Sign("RAD"), R.string.key_radians, Tone.SIGN)

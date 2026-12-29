@@ -23,7 +23,8 @@ fun keyFor(event: KeyEvent): Key? {
 
 /** What a key on a hardware keyboard does on this page, or null if the page has its own use for it. */
 internal fun actionFor(key: Key, state: AppState): Action? = when (state.page) {
-    Page.CALCULATOR -> Action.Press(key)
+    // While the filter is open, the letters are for its field.
+    Page.CALCULATOR -> if (!state.filtering) Action.Press(key) else Action.Filter(false).takeIf { key == Key.CANCEL }
     Page.EDIT_MACRO -> {
         val cursor = state.macroEdit?.cursor ?: 0
         when (key) {

@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +31,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -94,18 +98,27 @@ private fun FaceOf(face: Face, color: Color) = when (face) {
     is Face.Word -> Label(stringResource(face.text), color)
 }
 
+/** What reaches over the line. */
+private val TALL = listOf("frac", "int")
+
 /** A key's face in a line of text. */
 @Composable
 fun SmallFace(face: Face, color: Color, size: TextUnit = 15.sp) = when (face) {
     is Face.Icon -> Icon(painterResource(face.id), null, Modifier.size(18.dp), color)
-    is Face.Maths -> MathText(face.tex, "", if ("frac" in face.tex) size * .75f else size, color, align = Alignment.Center)
+    is Face.Maths -> MathText(face.tex, "", if (TALL.any { it in face.tex }) size * .75f else size, color, align = Alignment.Center)
     is Face.Sign -> SmallText(face.text, color, size)
     is Face.Word -> SmallText(stringResource(face.text), color, size)
 }
 
+/** It gets smaller where it doesn't fit. */
 @Composable
-private fun SmallText(text: String, color: Color, size: TextUnit) =
-    Text(text, color = color, fontSize = size, fontWeight = FontWeight.Medium, maxLines = 1)
+private fun SmallText(text: String, color: Color, size: TextUnit) = BasicText(
+    text,
+    style = LocalTextStyle.current.merge(color = color, fontWeight = FontWeight.Medium),
+    overflow = TextOverflow.Ellipsis,
+    maxLines = 1,
+    autoSize = TextAutoSize.StepBased(8.sp, size, 1.sp),
+)
 
 @Composable
 private fun Label(text: String, color: Color) {

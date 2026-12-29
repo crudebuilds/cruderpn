@@ -11,8 +11,15 @@
     <string name="copy">Copy</string>
     <string name="duplicate">Duplicate</string>
     <string name="remove">Remove</string>
-    <string name="memory_empty">Memory %1$s, empty</string>
-    <string name="memory_full">Memory %1$s, %2$s</string>
+
+    <!-- C, M and L -->
+    <string name="constants">Constants</string>
+    <string name="macros">Macros</string>
+    <string name="last_function">Last function</string>
+    <string name="shortcut">%1$s: %2$s</string>
+    <string name="list">List</string>
+    <string name="keep_as">Keep %1$s as</string>
+    <string name="no_functions">Functions that you use will be here.</string>
 
     <!-- Short notes -->
     <string name="removed">Removed. Undo brings it back.</string>
@@ -78,6 +85,9 @@
     <string name="group_algebra">Algebra</string>
     <string name="group_numbers">% · min</string>
     <string name="group_numbers_name">Percent and numbers</string>
+    <string name="filter">Filter functions</string>
+    <string name="filter_end">End the filter</string>
+    <string name="filter_none">Nothing found</string>
 
     <!-- What a screen reader says for the other keys -->
     <string name="key_functions">Functions</string>
@@ -141,7 +151,7 @@
     <!-- Macros -->
     <string name="macro_new">New macro</string>
     <string name="macro_name">Name of the macro</string>
-    <string name="macro_text">Tap keys below, such as Enter, Enter, +. f(x) and 123 switch between them. Later one tap runs them all; hold a macro to change it.</string>
+    <string name="macro_text">Tap keys below, such as Enter, Enter, +. f(x) and 123 switch between them. Later a tap on M runs them all; hold M for the list.</string>
     <string name="macro_untitled">Macro</string>
     <string name="macro_edit">Edit</string>
     <string name="macro_rename">Rename</string>

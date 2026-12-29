@@ -60,11 +60,6 @@ class Calculator(private val algebra: Algebra? = null) {
     /** Takes a level out and puts it back so that it ends up as level [to]. */
     fun move(s: Session, from: Int, to: Int) = stepAt(s, from) { at -> put(stack.removeAt(at), to) }
 
-    fun insert(s: Session, v: Value, level: Int) = step(s) {
-        closeField()
-        put(v, level)
-    }
-
     /** Puts what was typed into the stack, so that it becomes [level]. */
     fun insertLine(s: Session, level: Int) = step(s) {
         val typed = entry.values()
@@ -121,9 +116,6 @@ class Calculator(private val algebra: Algebra? = null) {
         if (level == null) enter()
         memory[name] = stack.getOrNull(stack.size - from) ?: throw CalcError(Problem.NOTHING_TO_STORE)
     }
-
-    /** Empties a memory. */
-    fun forget(s: Session, name: Char) = stepThere(s) { memory -= name }
 
     /** Puts a memory on the stack, or its letter into a formula. */
     fun recall(s: Session, name: Char) = stepThere(s) {

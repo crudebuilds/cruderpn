@@ -16,6 +16,7 @@ import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Board
 import io.github.crudebuilds.cruderpn.state.Dragged
 import io.github.crudebuilds.cruderpn.state.KeyLayout
+import io.github.crudebuilds.cruderpn.state.Menu
 import io.github.crudebuilds.cruderpn.state.Page
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -53,7 +54,7 @@ class LooksTest : UiTest() {
             shoot("drag")
         }
         drawMenu("menusigns")
-        on(Action.CloseMenu)
+        on(Action.Show(null))
     }
 
     @Spec("SHOW-2")
@@ -197,8 +198,8 @@ class LooksTest : UiTest() {
         val bar = stackBar()!!
         assertTrue("$bar $stack", bar.last > stack.bottom - 12 * d && bar.first > stack.top + stack.height / 4)
         for (i in 1..12) on(Action.NewMacro, *Array(3) { Action.Record(Key.DUP) }, Action.Open(Page.CALCULATOR))
-        draw("manymacros")
-        ui.onNodeWithTag("new macro").assertIsDisplayed()
+        on(Action.Show(Menu.Macros))
+        drawMenu("manymacros")
     }
 
     /** From where to where something is drawn along the right edge of the stack. */

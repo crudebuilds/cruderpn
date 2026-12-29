@@ -22,11 +22,11 @@ import io.github.crudebuilds.cruderpn.state.Menu
 
 /** Shows the whole calculation for each sign, so that nobody has to think about which value comes first. */
 @Composable
-fun CombineMenu(menu: Menu, now: State, onAction: (Action) -> Unit) {
+fun CombineMenu(menu: Menu.Combine, now: State, onAction: (Action) -> Unit) {
     val onto = now.level(menu.onto) ?: return
     val from = now.level(menu.from) ?: return
     // Beside the number of the level, so that this stays in sight.
-    DropdownMenu(true, { onAction(Action.CloseMenu) }, Modifier.testTag("menu"), DpOffset(56.dp, 0.dp)) {
+    DropdownMenu(true, { onAction(Action.Show(null)) }, Modifier.testTag("menu"), DpOffset(56.dp, 0.dp)) {
         for (sign in SIGNS) {
             val value = Form(together(sign, onto.expr, from.expr))
             val color = MaterialTheme.colorScheme.onSurface

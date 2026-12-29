@@ -85,7 +85,6 @@ fun AimLine(aim: Aim, now: State, result: Session?, modifier: Modifier = Modifie
         Box(Modifier.weight(1f)) {
             when (what) {
                 is Dragged.Level -> now.level(what.level)?.let { Maths(it) }
-                is Dragged.Memory -> now.memory[what.name]?.let { Maths(it) }
                 is Dragged.Line -> Text(Format.pretty(now.entry.text), color = color, fontSize = 22.sp, maxLines = 1)
                 is Dragged.OfKey -> Unit
             }

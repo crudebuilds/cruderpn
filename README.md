@@ -5,13 +5,16 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised
 - Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key switches level 1 between exact and decimal
 - Hold + to see the sum of the whole stack, or × for the product. Letting go takes it, moving away doesn't
-- Macros: keys such as Enter, Enter, + that run with one tap. They are in a row above the function keys, f(x)
+- **C**, **M** and **L** beside the tools: a tap uses the last constant, macro or function again, and the key shows which one. Holding opens the list
+- Constants: π, e and three values of your own, A, B and C. Hold **C** to keep what you have typed, or a level of the stack
+- Macros: keys such as Enter, Enter, + that run with one tap. Hold **M** for all of them, and to make a new one
+- A filter: the magnifier beside the function groups finds a function by its name or sign, such as asin or √
 - Share the stack as a worksheet: a picture as in print, or text to go on with, here or in a table
 - Everything can be dragged (see below)
 - Functions in three groups under **f(x)**: sin, cos, tan, ln, log and their inverses, in degrees or radians; algebra by Symja, with simplify, expand, factor, solve, derivative and integral; percent and other numbers
 - 30 sin is ½ and 45 sin is √2/2. What has no such value is a decimal, and **½ .5** shows where it came from. π and e are constants
 - Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places
-- Three memories, undo and redo for up to 100 steps, hardware keyboard, screen reader labels
+- Undo and redo for up to 100 steps, hardware keyboard, screen reader labels
 - Light, dark or as the phone is set, in the phone's own colours from Android 12 on; phones, tablets and landscape
 - Work goes on where it stopped: the stack, the line, and every step to undo are saved at once, also if the phone goes out
 - **Clear** empties the line, or the stack if the line is empty. Undo brings it back
@@ -32,11 +35,10 @@ Hold an item until it lifts, then drop it:
 | | Another level, resting for half a second | Opens a menu with + − × ÷ xʸ between the two |
 | | A key, such as √ | Uses that key on this level alone |
 | | The entry line | Opens it for editing |
-| | A, B or C | Stores it |
+| | C | Keeps it as A, B or C |
 | | The bin, which appears while you drag | Removes it |
 | | Another app | Inserts it as text |
 | A key | A stack level | Uses the key on that level |
-| A memory | The stack | Inserts its value there |
 | What is being typed | The stack | Inserts it there |
 | Text from another app | The stack | Puts it on the stack |
 
@@ -50,7 +52,7 @@ A double-tap on a level makes it a small field in its place: Enter keeps the cha
 ## Pen
 
 On the stack a pen needs no holding: move it up or down on a level to pick that up, and drop it as above. Draw a line through a level, or scribble on it, to delete it. The eraser end
-does the same with a touch. The line being typed and the memories can be crossed out too. To scroll the stack, use a finger.
+does the same with a touch. The line being typed can be crossed out too. To scroll the stack, use a finger.
 
 On the keys a pen only presses them. The pen button in the toolbar opens a sheet of paper to write on.
 The paper reads digits, x, `+ − × ÷ /`, a decimal point, brackets, fractions with a bar, roots, raised powers and `=`, once the pen rests.

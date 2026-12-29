@@ -59,6 +59,7 @@ class StorageTest {
         Settings(Theme.DARK, redNegatives = false, vibrate = false, layout = KeyLayout(Board.MODERN).put(Board.CLASSIC, Key.SQUARE, 0)),
         paper = true,
         macros = listOf(Macro("Triple", listOf(Key.DUP, Key.DUP, Key.SUM)), Macro(keys = listOf(Key.MAX, Key.NEG))),
+        used = Used('A', Macro(keys = listOf(Key.NEG)), listOf(Key.SIN, Key.LN)),
     )
 
     @Spec("GEN-5")
@@ -114,6 +115,7 @@ class StorageTest {
             SavedSerializer.decode(bytes.toString().replace("\"MAX\"", "\"LATER\"")),
         )
         assertEquals(example.copy(paper = false), with("paper", "?"))
+        assertEquals(example.copy(used = Used()), with("used", "?"))
     }
 
     @Spec("GEN-5")

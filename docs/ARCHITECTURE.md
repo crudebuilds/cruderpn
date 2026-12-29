@@ -47,10 +47,10 @@ What lives where:
 
 | State | Where | How long |
 |---|---|---|
-| Stack, line, cursor, memories, undo steps, settings, paper, macros | `Saved`, in the file | Until the app is removed |
-| Page, function board, which macro is being edited | `SavedStateHandle` | Until the person closes the app |
-| Message, picked key, held key, preview, "working" | `AppState` only | While the app runs |
-| Ink that isn't read yet, what is being dragged, scroll positions | Next to where it is used | While it happens |
+| Stack, line, cursor, memories, undo steps, settings, paper, macros, what was used last | `Saved`, in the file | Until the app is removed |
+| Page, function board, whether the filter is open, which macro is being edited | `SavedStateHandle` | Until the person closes the app |
+| Message, open list, picked key, held key, preview, "working" | `AppState` only | While the app runs |
+| Ink that isn't read yet, what is being dragged, the text of the filter, scroll positions | Next to where it is used | While it happens |
 
 ### Changing what is saved
 

@@ -62,7 +62,7 @@ class DragTest : UiTest() {
         }
         // Nothing happens before a sign is chosen.
         assertEquals("1 | 2 | 3 | 4", stack())
-        assertEquals(Menu(1, 2), state.menu)
+        assertEquals(Menu.Combine(1, 2), state.menu)
         ui.onNode(hasContentDescription("3−4"), useUnmergedTree = true).assertExists()
         tapTag("sign SUB")
         assertEquals("1 | 2 | -1", stack())
@@ -73,7 +73,7 @@ class DragTest : UiTest() {
         assertEquals("1 | 3 | 8", stack())
         fill()
         drop(Dragged.Level(3), level(1)) { rest(700) }
-        on(Action.CloseMenu)
+        on(Action.Show(null))
         assertEquals("1 | 2 | 3 | 4", stack())
     }
 
@@ -124,11 +124,11 @@ class DragTest : UiTest() {
         assertEquals("1 | 3 | 4", stack())
         assertEquals("2", line())
         fill()
-        drop(Dragged.Level(3), box("memoryB").center)
+        drop(Dragged.Level(3), box("shortcut C").center)
+        ui.onNodeWithText("Keep 2 as").assertExists()
+        tapTag("keep B")
         assertEquals("1 | 2 | 3 | 4", stack())
         assertEquals("2", Format.show(state.session.now.memory['B']!!))
-        drop(Dragged.Memory('B'), level(2, y = .9f))
-        assertEquals("1 | 2 | 3 | 2 | 4", stack())
     }
 
     @Spec("DRAG-2", "DRAG-5", "DRAG-10")

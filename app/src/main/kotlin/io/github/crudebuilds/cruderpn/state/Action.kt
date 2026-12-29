@@ -40,6 +40,7 @@ sealed interface Action {
     /** Keeps a level, or without one the line or level 1. */
     data class Store(val name: Char, val level: Int? = null) : Action
 
+    /** Uses a constant, or what is kept under this name. */
     data class Recall(val name: Char) : Action
 
     data class Remove(val what: Dragged) : Action
@@ -50,7 +51,8 @@ sealed interface Action {
     /** Something was let go over the stack. */
     data class Drop(val aim: Aim) : Action
 
-    data object CloseMenu : Action
+    /** Opens a list, or, with null, closes it. */
+    data class Show(val menu: Menu?) : Action
 
     data class Combine(val from: Int, val onto: Int, val sign: Key) : Action
 
@@ -89,6 +91,9 @@ sealed interface Action {
 
     /** Brings a group of functions to the front. */
     data class ShowGroup(val group: Board) : Action
+
+    /** Opens or closes the filter over all functions. */
+    data class Filter(val on: Boolean) : Action
 
     data object SwitchPaper : Action
 

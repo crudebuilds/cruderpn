@@ -1,5 +1,6 @@
 package io.github.crudebuilds.cruderpn.state
 
+import io.github.crudebuilds.cruderpn.core.CONSTANTS
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Macro
 import io.github.crudebuilds.cruderpn.core.Session
@@ -44,6 +45,7 @@ data class AppState(
     val session: Session = Session(),
     val settings: Settings = Settings(),
     val macros: List<Macro> = emptyList(),
+    val used: Used = Used(),
     /** Whether there is paper in place of the keys. */
     val paper: Boolean = false,
     val page: Page = Page.LOADING,
@@ -51,6 +53,8 @@ data class AppState(
     val functions: Boolean = false,
     /** Which group of them was in front last. */
     val group: Board = Board.SCIENCE,
+    /** Whether the filter over all functions takes the place of the groups. What is typed there is up to the field. */
+    val filtering: Boolean = false,
     /** While the keys are being arranged, the one that was tapped and waits for its new place. */
     val picked: Key? = null,
     /** On its page, the macro that is being edited. */
@@ -71,7 +75,12 @@ data class AppState(
 
     /** Whether there is something on the line. */
     val typing get() = session.now.entry.isOpen
-    val saved get() = Saved(session, settings, paper, macros)
+    val saved get() = Saved(session, settings, paper, macros, used)
+
+    /** What C, M and L would use: the last one, if it is still there. The macro is its place in the list. */
+    val lastConstant get() = used.constant?.takeIf { it in CONSTANTS || it in session.now.memory }
+    val lastMacro get() = macros.indexOf(used.macro).takeIf { it >= 0 }
+    val lastFunction get() = used.functions.firstOrNull()
 }
 
 /** The part of [AppState] that is still there the next time. New parts need a default, and the names have to stay. */
@@ -81,4 +90,5 @@ data class Saved(
     val settings: Settings = Settings(),
     val paper: Boolean = false,
     val macros: List<Macro> = emptyList(),
+    val used: Used = Used(),
 )

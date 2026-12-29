@@ -139,8 +139,21 @@ class SmokeTest {
     }
 
     @Test
+    fun theFilterFindsAFunction() {
+        tap("1", "Functions", "Filter functions")
+        val field = device.wait(Until.findObject(By.pkg(APP).clazz("android.widget.EditText")), PATIENCE)
+        assertNotNull(field)
+        // The phone's keyboard is open, and the key is above it.
+        field.text = "atan"
+        tap("Inverse tangent")
+        see("45")
+        tap("Last function: Inverse tangent")
+        see("88.7269")
+    }
+
+    @Test
     fun aMacroIsKept() {
-        tap("4", "Functions")
+        tap("4", "Macros")
         val new = device.wait(Until.findObject(By.pkg(APP).text("New macro")), PATIENCE)
         assertNotNull(new)
         new.click()
@@ -149,7 +162,7 @@ class SmokeTest {
         see("1/16")
         kill()
         start()
-        tap("Functions", MACRO)
+        tap("Macros: $MACRO")
         see("1/16")
     }
 

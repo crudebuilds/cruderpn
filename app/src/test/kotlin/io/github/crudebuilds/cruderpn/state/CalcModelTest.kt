@@ -99,6 +99,8 @@ class CalcModelTest {
         model.on(Action.SwitchFunctions)
         model.on(Action.Open(Page.SETTINGS))
         model.on(Action.Say(Notice.Copied))
+        model.on(Action.Filter(true))
+        model.on(Action.Show(Menu.Macros))
         assertEquals(0, storage.saves)
     }
 
@@ -157,7 +159,6 @@ class CalcModelTest {
         model.press(Key.D7, Key.ENTER, Key.D5)
         val before = model.state.value.session.now
         for (a in listOf(Action.Edit(9), Action.PressAt(9, Key.SQRT), Action.Select(9), Action.Remove(Dragged.Level(9)))) model.on(a)
-        model.on(Action.Drop(Aim(Dragged.Memory('C'), Landing.Gap(1))))
         assertEquals(before, model.state.value.session.now)
     }
 
@@ -209,6 +210,55 @@ class CalcModelTest {
         assertEquals(Board.CLASSIC, model.state.value.board)
         model.on(Action.SwitchFunctions)
         assertEquals(Board.ALGEBRA, model.state.value.board)
+    }
+
+    @Spec("LAST-1", "LAST-3")
+    @Test
+    fun `the last function is one that isn't at hand, and it is there the next time`() = test.runTest {
+        val model = start()
+        assertEquals(null, model.state.value.lastFunction)
+        model.press(Key.D9, Key.ENTER, Key.D9, Key.SQRT, Key.ADD)
+        assertEquals(null, model.state.value.lastFunction)
+        for (key in listOf(Key.SQUARE, Key.INV, Key.SQUARE)) model.on(Action.Tap(key))
+        model.on(Action.PressAt(1, Key.ABS))
+        model.on(Action.Hold(Key.SUM))
+        model.on(Action.LetGo(carryOut = true))
+        val used = listOf(Key.SUM, Key.ABS, Key.SQUARE, Key.INV)
+        assertEquals(used, model.state.value.used.functions)
+        assertEquals(used, start().state.value.used.functions)
+        // Eight are enough.
+        for (key in listOf(Key.SIN, Key.COS, Key.TAN, Key.LN, Key.LOG, Key.EXP)) model.press(key)
+        assertEquals(listOf(Key.EXP, Key.LOG, Key.LN, Key.TAN, Key.COS, Key.SIN) + used.take(2), model.state.value.used.functions)
+    }
+
+    @Spec("LAST-1", "LAST-2", "MAC-5")
+    @Test
+    fun `C and M only show what is still there`() = test.runTest {
+        val model = start()
+        model.press(Key.PI)
+        assertEquals('π', model.state.value.lastConstant)
+        model.on(Action.Store('B'))
+        assertEquals('B', model.state.value.lastConstant)
+        model.press(Key.UNDO)
+        assertEquals(null, model.state.value.lastConstant)
+        model.on(Action.Recall('e'))
+        assertEquals('e' to listOf("π", "e"), model.state.value.lastConstant to model.stack)
+
+        fun macro(vararg keys: Key) {
+            model.on(Action.NewMacro)
+            for (key in keys) model.on(Action.Record(key))
+            model.on(Action.Open(Page.CALCULATOR))
+        }
+        macro(Key.DUP)
+        macro(Key.DROP)
+        assertEquals(1, model.state.value.lastMacro)
+        model.on(Action.RunMacro(0))
+        assertEquals(0, model.state.value.lastMacro)
+        model.on(Action.EditMacro(0))
+        model.on(Action.DeleteMacro)
+        assertEquals(null to Menu.Macros, model.state.value.run { lastMacro to menu })
+        model.on(Action.RestoreMacro)
+        assertEquals(0 to null, model.state.value.run { lastMacro to menu })
     }
 
     @Spec("CALC-12")

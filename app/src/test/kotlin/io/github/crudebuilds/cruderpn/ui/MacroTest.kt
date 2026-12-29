@@ -106,8 +106,9 @@ class MacroTest : UiTest() {
     fun writeAMacroAndRunIt() {
         on(Action.Paste("7/2"))
         type(Key.D5)
-        tapTag("functions")
-        shoot("macrosnone")
+        // There is none to run yet, so a tap opens the list.
+        tapTag("shortcut M")
+        drawMenu("macrosnone")
         tapText("New macro")
         assertEquals(Page.EDIT_MACRO, state.page)
         draw("macroempty")
@@ -129,9 +130,8 @@ class MacroTest : UiTest() {
         tapText("Done")
         assertEquals(Page.CALCULATOR, state.page)
         shoot("macros")
-        tapNamed("Triple")
+        tapNamed("Macros: Triple")
         assertEquals("37/2", stack())
-        // As after any function, the digits are back.
         key(Key.D7).assertIsDisplayed()
     }
 
@@ -139,7 +139,7 @@ class MacroTest : UiTest() {
     @Test
     fun switchesBetweenTheBoardsInTheEditor() {
         type(Key.D5)
-        tapTag("functions")
+        tapTag("shortcut M")
         tapText("New macro")
         // Enter and + are right there.
         tap(Key.ENTER, Key.ENTER, Key.ADD)
@@ -153,7 +153,7 @@ class MacroTest : UiTest() {
         assertShown("after", "99")
         tapText("Done")
         assertEquals("5", line())
-        tapTag("macro 0")
+        tapTag("shortcut M")
         assertEquals("99", stack())
     }
 
@@ -186,8 +186,9 @@ class MacroTest : UiTest() {
     @Test
     fun changeAndDeleteAMacro() {
         on(Action.NewMacro, Action.Record(Key.D1), Action.Record(Key.D9), Action.Record(Key.PCT_ADD), Action.Open(Page.CALCULATOR))
-        ui.onNodeWithTag("macro 0").performTouchInput { longClick() }
+        ui.onNodeWithTag("shortcut M").performTouchInput { longClick() }
         settle()
+        tapTag("edit macro 0")
         assertEquals(Page.EDIT_MACRO, state.page)
         // Behind the 9, then before it.
         tapTag("step 1")

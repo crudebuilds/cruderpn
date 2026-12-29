@@ -3,6 +3,7 @@ package io.github.crudebuilds.cruderpn.state
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.crudebuilds.cruderpn.core.CONSTANTS
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Macro
 import io.github.crudebuilds.cruderpn.core.Session
@@ -44,7 +45,16 @@ class CalcModel(
     init {
         viewModelScope.launch {
             val saved = storage.load()
-            val loaded = AppState(saved.session, saved.settings, saved.macros, saved.paper, Page.CALCULATOR, handle[FUNCTIONS] ?: false)
+            val loaded = AppState(
+                saved.session,
+                saved.settings,
+                saved.macros,
+                saved.used,
+                saved.paper,
+                Page.CALCULATOR,
+                functions = handle[FUNCTIONS] ?: false,
+                filtering = handle[FILTERING] ?: false,
+            )
             val page = Page.entries.find { it.name == handle.get<String>(PAGE) }
             val group = Board.FUNCTIONS.find { it.name == handle.get<String>(GROUP) } ?: loaded.group
             current.value = loaded.copy(group = group)
@@ -58,9 +68,12 @@ class CalcModel(
         // Nothing may be saved over what hasn't been loaded yet.
         if (state.value.page == Page.LOADING) return
         when (action) {
-            is Action.Press -> step { press(it, action.key) }
+            is Action.Press -> press(action.key)
             is Action.Tap -> tap(action.key)
-            is Action.PressAt -> step { pressAt(it, action.level, action.key) }
+            is Action.PressAt -> {
+                step { pressAt(it, action.level, action.key) }
+                noteUseOf(action.key)
+            }
             is Action.MoveCursor -> step { cursor(it, action.to) }
             is Action.ClearLine -> state.value.run {
                 if (typing) step(Notice.Cleared.takeIf { session.now.entry.level == null }) { press(it, Key.CANCEL) }
@@ -74,12 +87,15 @@ class CalcModel(
             is Action.Edit -> step { open(it, action.level) }
             is Action.EditInPlace -> step { edit(it, action.level) }
             is Action.Select -> step { select(it, action.level) }
-            is Action.Store -> step { store(it, action.name, action.level) }
-            is Action.Recall -> step { recall(it, action.name) }
+            is Action.Store -> {
+                step { store(it, action.name, action.level) }
+                change { copy(used = used.copy(constant = action.name)) }
+            }
+            is Action.Recall -> recall(action.name)
             is Action.Remove -> remove(action.what)
             is Action.Hover -> hover(action.aim)
             is Action.Drop -> drop(action.aim)
-            is Action.CloseMenu -> change { copy(menu = null) }
+            is Action.Show -> change { copy(menu = action.menu) }
             is Action.Combine -> step { combine(it, action.from, action.onto, action.sign) }
             is Action.Hold -> hold(action.key)
             is Action.LetGo -> letGo(action.carryOut)
@@ -93,8 +109,9 @@ class CalcModel(
             is Action.RestoreMacro -> restoreMacro()
             is Action.Say -> change { copy(notice = action.notice) }
             is Action.Open -> open(action.page)
-            is Action.SwitchFunctions -> change { copy(functions = !functions) }
-            is Action.ShowGroup -> change { copy(functions = true, group = action.group) }
+            is Action.SwitchFunctions -> change { copy(functions = !functions, filtering = false) }
+            is Action.ShowGroup -> change { copy(functions = true, group = action.group, filtering = false) }
+            is Action.Filter -> change { copy(functions = true, filtering = action.on) }
             is Action.SwitchPaper -> change { copy(paper = !paper) }
             is Action.Change -> change { copy(settings = action.settings) }
             is Action.Pick -> pick(action.key)
@@ -111,11 +128,13 @@ class CalcModel(
         handle[PAGE] = after.page.name
         handle[FUNCTIONS] = after.functions
         handle[GROUP] = after.group.name
+        handle[FILTERING] = after.filtering
         handle[MACRO] = after.macroEdit?.index
         val worthKeeping = after.session !== before.session ||
             after.settings != before.settings ||
             after.paper != before.paper ||
-            after.macros != before.macros
+            after.macros != before.macros ||
+            after.used != before.used
         if (worthKeeping) storage.save(after.saved)
     }
 
@@ -131,14 +150,27 @@ class CalcModel(
         copy(session = session, notice = notice, menu = null)
     }
 
-    private fun tap(key: Key) {
+    private fun press(key: Key) {
         step { press(it, key) }
-        if (key !in REPEATED) change { copy(functions = false) }
+        noteUseOf(key)
+    }
+
+    private fun tap(key: Key) {
+        press(key)
+        if (key !in REPEATED) change { copy(functions = false, filtering = false) }
+    }
+
+    private fun noteUseOf(key: Key) = change { copy(used = used.with(key, atHand = settings.layout[settings.layout.main])) }
+
+    private fun recall(name: Char) {
+        val key = CONSTANTS[name]
+        if (key != null) return press(key)
+        step { recall(it, name) }
+        change { copy(used = used.copy(constant = name)) }
     }
 
     private fun remove(what: Dragged) = when (what) {
         is Dragged.Level -> step(Notice.Removed) { remove(it, what.level) }
-        is Dragged.Memory -> step(Notice.Removed) { forget(it, what.name) }
         is Dragged.Line -> on(Action.ClearLine)
         is Dragged.OfKey -> Unit
     }
@@ -148,7 +180,6 @@ class CalcModel(
         when (what) {
             is Dragged.Level -> move(it, what.level, aim.level)
             is Dragged.OfKey -> pressAt(it, at.level, what.key)
-            is Dragged.Memory -> it.now.memory[what.name]?.let { v -> insert(it, v, at.level) } ?: it
             is Dragged.Line -> insertLine(it, at.level)
         }
     }
@@ -156,7 +187,7 @@ class CalcModel(
     private fun drop(aim: Aim) {
         hover(null)
         if (aim.what is Dragged.Level && aim.at is Landing.On) {
-            change { copy(menu = Menu(aim.what.level, aim.at.level)) }
+            change { copy(menu = Menu.Combine(aim.what.level, aim.at.level)) }
         } else {
             step(step = stepFor(aim))
         }
@@ -199,7 +230,7 @@ class CalcModel(
         val key = state.value.held ?: return
         stopPreview()
         change { copy(held = null) }
-        if (carryOut) step { press(it, key) }
+        if (carryOut) press(key)
     }
 
     // --- Macros ---
@@ -209,8 +240,10 @@ class CalcModel(
         change {
             copy(
                 page = page,
-                // From the editor back to the row of macros.
-                functions = functions || macroEdit != null,
+                // From the editor back to the digits.
+                functions = functions && macroEdit == null,
+                filtering = filtering && page == Page.CALCULATOR,
+                menu = null,
                 picked = null,
                 macroEdit = null,
                 // Empty ones go away by themselves.
@@ -222,7 +255,7 @@ class CalcModel(
     private fun runMacro(index: Int) {
         val macro = state.value.macros.getOrNull(index) ?: return
         step { run(it, macro) }
-        change { copy(functions = false, deletedMacro = null) }
+        change { copy(functions = false, filtering = false, deletedMacro = null, used = used.copy(macro = macro)) }
     }
 
     private fun newMacro() {
@@ -232,7 +265,17 @@ class CalcModel(
 
     private fun editMacro(index: Int) {
         val macro = state.value.macros.getOrNull(index) ?: return
-        change { copy(page = Page.EDIT_MACRO, macroEdit = MacroEdit(index, macro.keys.size), deletedMacro = null, functions = false) }
+        change {
+            copy(
+                page = Page.EDIT_MACRO,
+                macroEdit = MacroEdit(index, macro.keys.size),
+                deletedMacro = null,
+                functions = false,
+                filtering = false,
+                menu = null,
+                used = used.copy(macro = macro),
+            )
+        }
         preview { run(it, macro) }
     }
 
@@ -256,7 +299,13 @@ class CalcModel(
         val before = state.value.macros.getOrNull(index) ?: return
         val after = new(before, cursor)
         val moved = (cursor + after.keys.size - before.keys.size).coerceAtLeast(0)
-        change { copy(macros = macros.toMutableList().also { it[index] = after }, macroEdit = MacroEdit(index, moved)) }
+        change {
+            copy(
+                macros = macros.toMutableList().also { it[index] = after },
+                macroEdit = MacroEdit(index, moved),
+                used = used.copy(macro = after),
+            )
+        }
         if (after.keys != before.keys) preview { run(it, after) }
     }
 
@@ -265,12 +314,13 @@ class CalcModel(
         val macro = state.value.macros.getOrNull(index) ?: return
         open(Page.CALCULATOR)
         if (macro.keys.isEmpty()) return
-        change { copy(macros = macros.filterIndexed { i, _ -> i != index }, deletedMacro = DeletedMacro(index, macro)) }
+        // In the list it can be brought back.
+        change { copy(macros = macros.filterIndexed { i, _ -> i != index }, deletedMacro = DeletedMacro(index, macro), menu = Menu.Macros) }
     }
 
     private fun restoreMacro() = change {
         val (index, macro) = deletedMacro ?: return@change this
-        copy(macros = macros.toMutableList().apply { add(index.coerceAtMost(size), macro) }, deletedMacro = null)
+        copy(macros = macros.toMutableList().apply { add(index.coerceAtMost(size), macro) }, deletedMacro = null, menu = null)
     }
 
     // --- Arranging the keys ---
@@ -287,6 +337,7 @@ class CalcModel(
         const val PAGE = "page"
         const val FUNCTIONS = "functions"
         const val GROUP = "group"
+        const val FILTERING = "filtering"
         const val MACRO = "macro"
 
         /** Keys that are used several times in a row, or to see what comes of them. */

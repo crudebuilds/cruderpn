@@ -12,7 +12,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 - **GEN-2** The pen is a full way to use the calculator, not an extra. Writing, moving, combining and deleting all work with the pen alone.
 - **GEN-3** Everything stays on the phone, unless it is shared (SHARE-1). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
-- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, the line with its cursor, the level being edited, every step that undo and redo can reach, whether the paper is open, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
+- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, whether the paper is open, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 - **GEN-6** It runs on Android 10 and later, and is made for the newest version. Older phones aren't worth keeping the code back for.
 
 ## 2. Calculating
@@ -80,7 +80,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `1E5 +/− ENTER` | `0.00001` |
 | `() 5 − 3 +/− ENTER` | `5−(−3)` |
 
-- **CALC-4** The usual stack keys, undo, redo and three memories.
+- **CALC-4** The usual stack keys, undo, redo and three memories, A, B and C.
 
 | Keys | Stack |
 |---|---|
@@ -192,7 +192,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `90 SIN ANGLE_UNIT UNDO CLEAR 1 SIN` | `0.841470984808` |
 | `x SIN ANGLE_UNIT x SIN` | `sin(x°) ; sin(x)` |
 
-- **CALC-13** π and e are constants with a key. They stay as they are until ½.5 makes a decimal of them, and are written between brackets and in a field. A constant of one's own is a macro with a name that types the number, see MAC-1.
+- **CALC-13** π and e are constants with a key. They stay as they are until ½.5 makes a decimal of them, and are written between brackets and in a field. One's own values can be kept as A, B and C, see LAST-2.
 
 | Keys | Stack |
 |---|---|
@@ -280,10 +280,10 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 
 - **SHOW-1** Values look as they do in print: fractions with a bar, roots with a roof, powers raised.
 - **SHOW-2** Light and dark, chosen in the settings or by the phone, with the phone's own colours where it has them.
-- **SHOW-3** Every key is on the screen and at least 44 × 36 dp, on small phones, tablets and in landscape.
+- **SHOW-3** Every key is on the screen and at least 44 × 36 dp, on small phones, tablets and in landscape. Where a window is too small for that, the keys scroll.
 
 - **SHOW-4** Negative values on the stack are slightly red. That goes by the value, not the sign: 1 − √5 is, 5 − 1 is not, and what has a letter or is an equation never is. The minus sign always stays, so nothing depends on seeing the colour. It can be switched off.
-- **SHOW-5** Where there is more than fits, a slim bar says so: beside the stack, a long macro and the settings, and below many macros. The key for a new macro stays in sight. The function keys never need one, see SHOW-3.
+- **SHOW-5** Where there is more than fits, a slim bar says so: beside the stack, the keys, the lists of C, M and L, a long macro and the settings.
 - **SHOW-6** An empty stack is just empty: no text takes its place, and a key that finds nothing there does nothing, without a message.
 
 ## 5. Pen
@@ -293,7 +293,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 - **PEN-1** Moving the pen up or down on a level picks it up at once, without holding. Everything in section 6 can then be done with it.
 - **PEN-2** A line through a level with the pen, or a scribble on it, deletes that level. The line is visible while it is drawn.
 - **PEN-3** The eraser end of a pen deletes the level it touches.
-- **PEN-4** The same on the line being typed, which it clears (a level being edited goes back to the stack), and on a memory, which it empties.
+- **PEN-4** The same on the line being typed, which it clears (a level being edited goes back to the stack).
 - **PEN-5** A short slip of the pen does nothing. A tap selects a level, as with a finger. Whatever the pen deletes, undo brings back.
 
 ### Writing
@@ -310,8 +310,8 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 - **DRAG-1** Dragging a level rearranges the stack: a line shows where it would go, and letting go puts it there. Over its own place nothing happens.
 - **DRAG-2** A level dropped on a key uses that key on it alone. A key dropped on a level does the same. Keys that only type take no level.
-- **DRAG-3** A level dropped on the line opens it for editing. While a level, a memory or the line is dragged, a wide bin takes the place of the tools.
-- **DRAG-4** A level dropped on A, B or C is stored. A memory dropped on the stack inserts its value there, and dropped on the bin it is emptied.
+- **DRAG-3** A level dropped on the line opens it for editing. While a level or the line is dragged, a wide bin takes the place of the tools.
+- **DRAG-4** A level dropped on C can be kept as A, B or C, see LAST-2.
 - **DRAG-5** Text from another app can be dropped on the stack, and levels can be dropped on other apps.
 - **DRAG-6** What is being typed isn't touched by a drop somewhere else.
 - **DRAG-7** Swiping a level sideways with a finger removes it.
@@ -329,14 +329,21 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-6** Holding + adds up the whole stack, holding × multiplies it. With a level selected, that is from there up. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
 - **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, the setting here says so.
 - **KEY-8** The functions come in three groups: angles and logarithms, algebra, and percent with other numbers. Tabs beside the 123 key switch between them, and the group that was used last is in front the next time. The last row is the same in all three.
+- **KEY-9** The magnifier beside the tabs opens a filter over the functions of all groups, and whatever else works on the stack. It leaves those with a name or a sign where a word begins with what is typed, or, if there are none, where it is anywhere. So *sin* finds sin and sin⁻¹, but not cosine, and *asin* finds sin⁻¹. The phone's keyboard doesn't cover them, and what doesn't fit scrolls. Done on that keyboard uses the function if only one is left. The cross, the back button and a function that was used end the filter.
+
+### Constants, macros, the last function
+
+- **LAST-1** Left of the tools are three keys: C for constants, M for macros, L for functions. A tap uses the last one again, and the key shows which one that is. Holding opens the list. So does a tap as long as there is no last one.
+- **LAST-2** The list of C has π, e and what is kept as A, B and C. Below them, what is typed can be kept as one of the three, or else the selected level, or level 1. It takes the place of what was there. Undo takes that back.
+- **LAST-3** The list of L has the last eight functions, the newest first. What is on the layout in front anyway doesn't count. The last ones are still there the next time.
 
 ## 8. Macros
 
 - **MAC-1** A macro is a list of keys that work as if they were pressed one after the other: Dup, Dup, Σ makes 15 out of 5, and Enter, Enter, + makes 10, because Enter without anything typed copies level 1. What is being typed is a value of its own, so a macro that begins with 19 doesn't turn 5 into 519. Undo, redo and the cursor keys can't be in one.
 - **MAC-2** A macro is one step for undo. If one of its keys can't work, nothing changes at all, and the reason is given.
-- **MAC-3** Macros are in a row above the function keys. A tap runs one, holding opens it for editing. A name is optional; without one the keys themselves are shown.
-- **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is. It begins with the digits and signs in front; f(x) and 123 switch between the boards as often as needed. Done leads back to the row of macros.
-- **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after.
+- **MAC-3** Macros are in the list of M, see LAST-1. A tap runs one, the pencil beside it opens it for editing, and new ones begin there. A name is optional; without one the keys themselves are shown.
+- **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is. It begins with the digits and signs in front; f(x) and 123 switch between the boards as often as needed. Done leads back to the calculator, where M has the macro ready.
+- **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after, from the same list.
 
 ## 9. Sharing
 

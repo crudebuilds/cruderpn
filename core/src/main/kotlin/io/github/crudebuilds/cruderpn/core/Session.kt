@@ -7,6 +7,9 @@ import kotlinx.serialization.Serializable
 /** The names of the memories. */
 const val MEMORIES = "ABC"
 
+/** The constants that are always there, by the name they have in a formula. */
+val CONSTANTS = mapOf('π' to Key.PI, 'e' to Key.EULER)
+
 /** Everything that undo can bring back. [stack] has level 1 last. [selected] is the level where keys work in the place of level 1. */
 data class State(
     val stack: List<Value> = emptyList(),

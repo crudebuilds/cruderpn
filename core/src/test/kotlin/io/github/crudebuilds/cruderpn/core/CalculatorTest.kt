@@ -40,7 +40,6 @@ class CalculatorTest {
         assertEquals("1 | 2 | 4 | 3", quick.move(four, 1, 2).shown())
         assertEquals("4 | 1 | 2 | 3", quick.move(four, 1, 4).shown())
         assertEquals("2 | 3 | 4 | 1", quick.move(four, 4, 1).shown())
-        assertEquals("1 | 2 | 9 | 3 | 4", quick.insert(four, Num(Rational.of(9)), 3).shown())
         assertEquals("1 | 2 | 3 | 4", quick.type("UNDO", quick.remove(four, 2)).shown())
         assertEquals(four, quick.remove(four, 5))
     }
@@ -209,7 +208,6 @@ class CalculatorTest {
         val s = quick.store(four, 'B', 2)
         assertEquals("3", Format.show(s.now.memory.getValue('B')))
         assertEquals(four.now.stack, s.now.stack)
-        assertEquals(emptyMap(), quick.forget(s, 'B').now.memory)
     }
 
     @Spec("DRAG-6")

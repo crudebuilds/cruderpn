@@ -6,12 +6,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,22 +34,26 @@ import io.github.crudebuilds.cruderpn.pen.PenActions
 import io.github.crudebuilds.cruderpn.pen.ignoreHand
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
+import io.github.crudebuilds.cruderpn.state.Menu
 import io.github.crudebuilds.cruderpn.state.Notice
 import io.github.crudebuilds.cruderpn.state.Page
 
 /** The stack on top, the keys or the paper below; side by side if the screen is wide. */
 @Composable
-fun CalculatorPage(state: AppState, onAction: (Action) -> Unit) =
-    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.TopCenter) {
+fun CalculatorPage(state: AppState, onAction: (Action) -> Unit) = // The phone's keyboard makes less room, but no other arrangement.
+    BoxWithConstraints(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime)),
+        Alignment.TopCenter,
+    ) {
         if (maxWidth > maxHeight) {
-            Row(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxSize().imePadding()) {
                 Desk(state, onAction, Modifier.weight(1f).fillMaxHeight())
                 Input(state, onAction, Modifier.weight(1f).fillMaxHeight())
             }
         } else {
             // On a small phone the keys keep their size and the stack gets less.
             val keys = if (maxHeight < 640.dp) .52f else .5f
-            Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
+            Column(Modifier.widthIn(max = 640.dp).fillMaxSize().imePadding()) {
                 Desk(state, onAction, Modifier.weight(1 - keys).fillMaxWidth())
                 Input(state, onAction, Modifier.weight(keys).fillMaxWidth())
             }
@@ -76,7 +85,7 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
             state.settings.redNegatives,
             state.held,
             state.aim,
-            state.menu,
+            state.menu as? Menu.Combine,
             onAction,
             Modifier.weight(1f).fillMaxWidth(),
         )
@@ -122,10 +131,7 @@ private fun Input(state: AppState, onAction: (Action) -> Unit, modifier: Modifie
             Paper(ink, state.settings.fingerWrites, Modifier.weight(1f).fillMaxWidth())
             PaperKeys(onAction, Modifier.height(74.dp))
         }
-        state.functions -> Column(modifier) {
-            MacroRow(state.macros, canRestore = state.deletedMacro != null, onAction)
-            KeyPad(state, onAction, Modifier.weight(1f).ignoreHand())
-        }
+        state.functions && state.filtering -> FilteredKeys(state.session.degrees, onAction, modifier.ignoreHand())
         else -> KeyPad(state, onAction, modifier.ignoreHand())
     }
 }

@@ -8,8 +8,6 @@ sealed interface Dragged {
 
     data class OfKey(val key: Key) : Dragged
 
-    data class Memory(val name: Char) : Dragged
-
     /** What is being typed. */
     data object Line : Dragged
 }
