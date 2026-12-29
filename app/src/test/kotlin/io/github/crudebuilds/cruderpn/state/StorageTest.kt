@@ -58,7 +58,7 @@ class StorageTest {
         Session().press(Key.D1, Key.ENTER, Key.D3, Key.DIV, Key.D2, Key.SQRT, Key.D4, Key.D2, Key.LEFT),
         Settings(Theme.DARK, redNegatives = false, vibrate = false, layout = KeyLayout(Board.MODERN).put(Board.CLASSIC, Key.SQUARE, 0)),
         macros = listOf(Macro("Triple", listOf(Key.DUP, Key.DUP, Key.SUM)), Macro(keys = listOf(Key.MAX, Key.NEG))),
-        used = Used('A', Macro(keys = listOf(Key.NEG)), listOf(Key.SIN, Key.LN)),
+        used = Used(listOf('A', 'e'), listOf(Key.SIN, Key.LN)),
     )
 
     @Spec("GEN-5")

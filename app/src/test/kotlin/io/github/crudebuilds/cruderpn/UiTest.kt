@@ -16,6 +16,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.datastore.dataStoreFile
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.maths.Format
@@ -41,6 +44,10 @@ const val OLDEST = 29
 
 const val PHONE = "w411dp-h891dp-xhdpi"
 const val PHONE_AT_NIGHT = "w411dp-h891dp-night-xhdpi"
+
+internal fun save(name: String, b: Bitmap) {
+    File("build/screens").apply { mkdirs() }.resolve("$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+}
 
 /** The whole app on a simulated phone, with fingers, a pen and drags. Pictures of it end up in build/screens. */
 @RunWith(RobolectricTestRunner::class)
@@ -115,7 +122,7 @@ abstract class UiTest {
 
     // --- Pen ---
 
-    private fun touch(start: Long, action: Int, at: Offset, tool: Int): MotionEvent {
+    protected fun touch(start: Long, action: Int, at: Offset, tool: Int): MotionEvent {
         val pointer = MotionEvent.PointerProperties().apply {
             id = 0
             toolType = tool
@@ -167,9 +174,20 @@ abstract class UiTest {
         settle()
     }
 
+    /** As if the phone's keyboard was open, so many dp high. */
+    protected fun keyboard(height: Int) {
+        val insets = WindowInsetsCompat
+            .Builder()
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, (height * d).toInt()))
+            .setVisible(WindowInsetsCompat.Type.ime(), true)
+            .build()
+        ui.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(ui.activity.window.decorView, insets) }
+        settle()
+    }
+
     // --- Drag and drop ---
 
-    private fun send(action: Int, at: Offset, clip: ClipData) = ui.runOnUiThread {
+    protected fun send(action: Int, at: Offset, clip: ClipData) = ui.runOnUiThread {
         val e = ReflectionHelpers.callConstructor(DragEvent::class.java)
         val fields = mapOf(
             "mAction" to action,
@@ -212,10 +230,6 @@ abstract class UiTest {
     }
 
     protected fun draw(name: String) = save(name, picture())
-
-    private fun save(name: String, b: Bitmap) {
-        File("build/screens").apply { mkdirs() }.resolve("$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
 
     /** A picture of an open menu, which is a window of its own. */
     protected fun drawMenu(name: String) {

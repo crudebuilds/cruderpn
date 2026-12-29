@@ -188,9 +188,9 @@ class MacroTest : UiTest() {
         assertEquals("", line())
         // The cursor stays within.
         on(Action.MoveMacroCursor(-1))
-        assertEquals(0, state.macroEdit?.cursor)
+        assertEquals(0, state.macroCursor)
         on(Action.MoveMacroCursor(9))
-        assertEquals(3, state.macroEdit?.cursor)
+        assertEquals(3, state.macroCursor)
     }
 
     @Spec("MAC-3", "MAC-4", "MAC-5")
@@ -215,6 +215,19 @@ class MacroTest : UiTest() {
         tapText("Bring back")
         assertEquals(5, state.macros.single().keys.size)
         checkSaved()
+    }
+
+    /** It slides in, and the page behind the dialog takes every height on the way. */
+    @Spec("MAC-3", "SHOW-5")
+    @Test
+    fun aNameCanBeTypedHoweverLittleRoomTheKeyboardLeaves() {
+        on(Action.NewMacro, *Array(12) { Action.Record(Key.SQUARE) })
+        tapTag("macro name")
+        for (height in 0..600 step 2) keyboard(height)
+        ui.onNodeWithTag("name field").performTextInput("Often")
+        settle()
+        tapTag("name done")
+        assertEquals("Often", state.macros.single().name)
     }
 
     @Spec("SHOW-3")
@@ -242,7 +255,8 @@ class MacroTest : UiTest() {
             on(Action.NewMacro, *Array(keys.size) { Action.Record(keys[it]) })
         }
         on(Action.EditMacro(1), Action.NameMacro("VAT"))
-        on(Action.EditMacro(2))
+        // The long one.
+        on(Action.EditMacro(1))
         draw("macroeditor$name")
         ui.onNodeWithTag("macro cursor", useUnmergedTree = true).assertIsDisplayed()
         on(Action.Open(Page.CALCULATOR))

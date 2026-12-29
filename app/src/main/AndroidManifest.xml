@@ -25,6 +25,10 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ReportActivity"
+            android:exported="false"
+            android:process=":report" />
         <!-- Lets the app that something is shared with read that one picture. -->
         <provider
             android:name="androidx.core.content.FileProvider"

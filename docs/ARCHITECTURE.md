@@ -14,7 +14,7 @@ Packages only know those further down this list. `ArchitectureTest` fails otherw
 
 | Package | Knows | Holds |
 |---|---|---|
-| `io.github.crudebuilds.cruderpn` | everything | `MainActivity`, `CrudeRpnApp`, the hardware keyboard |
+| `io.github.crudebuilds.cruderpn` | everything | `MainActivity`, `CrudeRpnApp`, the hardware keyboard, the crash report |
 | `….ui` | `state`, `pen`, `core` | Everything that is drawn. The only place with words, colours and icons |
 | `….pen` | `core` | What a pen does that a finger doesn't: crossing out, picking up at once, and keeping the hand away |
 | `….state` | `core` | `AppState`, `CalcModel`, saving. No Compose |
@@ -76,5 +76,6 @@ The interface tests run on both ends, `NEWEST` and `OLDEST` in `UiTest`, and so 
 - **Symja only where it is needed.** Everyday arithmetic works without it, at once. It sits behind the interface `Algebra`, on a thread of its own with a large stack and a time limit.
 - **No dependency injection framework.** `CrudeRpnApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.
 - **No handwriting.** The app could read it, by its own means and on the phone. It didn't work well enough, so 0.8 is without it.
+- **Own crash report.** The libraries for it are made to send reports, which this app must not do. `CrashReport` writes a file, and `ReportActivity` shows it in a process of its own.
 - **Own drag source.** Compose's can't be combined with a tap or picked up by a pen at once. The rest of drag and drop is Android's own, so it works between apps.
 - **The formatter decides about style**, and warnings are errors, in Kotlin and in lint. Neither is up for discussion in a review.

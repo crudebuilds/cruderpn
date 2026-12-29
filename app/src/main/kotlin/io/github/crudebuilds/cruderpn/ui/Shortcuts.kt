@@ -68,12 +68,12 @@ fun Shortcuts(state: AppState, onAction: (Action) -> Unit) {
         onAction,
         Modifier.levelTarget({ hover = it }) { onAction(Action.Show(Menu.Constants(it))) },
         face = constant?.let { { color -> ConstantFace(it, color) } },
-    ) { Constants(state.session.now, (state.menu as? Menu.Constants)?.level, onAction) }
+    ) { Constants(state, (state.menu as? Menu.Constants)?.level, onAction) }
 
-    val macro = state.lastMacro?.let(state.macros::get)
+    val macro = state.lastMacro
     Shortcut(
         Kind("M", R.string.macros, macro?.let { nameOf(it) }),
-        again = state.lastMacro?.let { Action.RunMacro(it) },
+        again = macro?.let { Action.RunMacro(0) },
         list = Menu.Macros,
         open = state.menu == Menu.Macros,
         onAction,
@@ -88,7 +88,7 @@ fun Shortcuts(state: AppState, onAction: (Action) -> Unit) {
         open = state.menu == Menu.Functions,
         onAction,
         face = function?.let { { color -> SmallFace(it.look.face, color) } },
-    ) { Functions(state.used.functions, onAction) }
+    ) { Functions(state.lastFunctions, onAction) }
 }
 
 /** What a shortcut is for: its [letter] and [name], what it would use now, and whether something is held over it that it takes. */
@@ -166,17 +166,22 @@ private fun ConstantFace(constant: Char, color: Color) {
     if (key != null) SmallFace(key.look.face, color, 17.sp) else SmallFace(Face.Sign("$constant"), color, 17.sp)
 }
 
-/** Those that are always there, those that were kept, and a line to keep [level] or what a key would work on. */
+/** All there are, and a line to keep [level] or what a key would work on. */
 @Composable
-private fun Constants(now: State, level: Int?, onAction: (Action) -> Unit) {
+private fun Constants(state: AppState, level: Int?, onAction: (Action) -> Unit) {
     val color = MaterialTheme.colorScheme.onSurface
+    val now = state.session.now
     if (level == null) {
-        for (name in CONSTANTS.keys) {
-            Entry("constant $name", { onAction(Action.Recall(name)) }, { ConstantFace(name, color) }) { Text(spoken(name)) }
-        }
-        for ((name, value) in now.memory.toSortedMap()) {
+        for (name in state.lastConstants) {
             Entry("constant $name", { onAction(Action.Recall(name)) }, { ConstantFace(name, color) }) {
-                MathText(Write.tex(value), Format.show(value), 20.sp, color, width = 170.dp, smallest = .3f)
+                val kept = now.memory[name]
+                if (kept ==
+                    null
+                ) {
+                    Text(spoken(name))
+                } else {
+                    MathText(Write.tex(kept), Format.show(kept), 20.sp, color, width = 170.dp, smallest = .3f)
+                }
             }
         }
     }

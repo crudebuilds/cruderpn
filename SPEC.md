@@ -10,10 +10,11 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 
 - **GEN-1** RPN: values go on a stack, and a key works on what is there. The stack is on top of the screen, the keys below.
 - **GEN-2** The pen is a full way to use the calculator, not an extra. Pressing keys, moving, combining and deleting all work with the pen alone.
-- **GEN-3** Everything stays on the phone, unless it is shared (SHARE-1). The app has no internet permission.
+- **GEN-3** Everything stays on the phone, unless the person shares it (SHARE-1) or sends a report (GEN-7). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
 - **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 - **GEN-6** It runs on Android 10 and later, and is made for the newest version. Older phones aren't worth keeping the code back for.
+- **GEN-7** If the app fails all the same, it doesn't just disappear: a page says so and shows a report of what went wrong, with the version, the phone and the place in the program. One button copies it, for a bug report, and one puts it into an e-mail to the makers, which the person can read and change before sending it. Nothing is sent by itself. From there the work goes on where it stopped. A fault while the app isn't on the screen is shown the next time it is opened.
 
 ## 2. Calculating
 
@@ -323,9 +324,9 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ### Constants, macros, the last function
 
-- **LAST-1** Left of the tools are three keys: C for constants, M for macros, L for functions. A tap uses the last one again, and the key shows which one that is. Holding opens the list. So does a tap as long as there is no last one.
+- **LAST-1** Left of the tools are three keys: C for constants, M for macros, L for functions. A tap uses the last one again, and the key shows which one that is. Holding opens the list. So does a tap as long as there is no last one. In each list, what was used last is on top. If that is gone, the one before it takes its place on the key.
 - **LAST-2** The list of C has π, e and what is kept as A, B and C. Below them, what is typed can be kept as one of the three, or else the selected level, or level 1. It takes the place of what was there. Undo takes that back.
-- **LAST-3** The list of L has the last eight functions, the newest first. What is on the layout in front anyway doesn't count. The last ones are still there the next time.
+- **LAST-3** The list of L has the last eight functions. What is at hand anyway doesn't count: the keys of the layout, and what holding one of them does, such as Σ on +. The last ones are still there the next time.
 
 ## 8. Macros
 

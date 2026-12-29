@@ -69,8 +69,8 @@ import io.github.crudebuilds.cruderpn.state.Page
 /** Takes the place of the stack while a macro is being edited: its keys, and what they would do to the stack. */
 @Composable
 fun MacroPanel(state: AppState, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
-    val (index, cursor) = state.macroEdit ?: return
-    val macro = state.macros[index]
+    val cursor = state.macroCursor ?: return
+    val macro = state.macros.first()
     BackHandler { onAction(Action.Open(Page.CALCULATOR)) }
     Column(modifier) {
         Title(macro.name, onAction)
@@ -129,7 +129,6 @@ private fun Title(name: String, onAction: (Action) -> Unit) {
 private fun Rename(before: String, onCancel: () -> Unit, onName: (String) -> Unit) {
     val name = rememberTextFieldState(before)
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
     val done = { onName(name.text.trim().toString()) }
     AlertDialog(
         onCancel,
@@ -145,6 +144,7 @@ private fun Rename(before: String, onCancel: () -> Unit, onName: (String) -> Uni
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 onKeyboardAction = { done() },
             )
+            LaunchedEffect(Unit) { focus.requestFocus() }
         },
     )
 }
