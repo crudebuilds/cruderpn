@@ -1,4 +1,7 @@
-# CrudeRPN
+<h1 align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="96" alt="A root sign over three lines, which are the levels of a stack"><br>
+  CrudeRPN
+</h1>
 
 A daily RPN calculator for Android with a modern interface, real fractions and roots, and a stack to work on with finger or pen.
 
