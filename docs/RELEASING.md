@@ -5,8 +5,13 @@
 3. If the app looks different now, make the film in the README anew with `docs/film.sh`. What happens in it is in `FilmTest.kt`.
 4. Merge that into `main`. Then, on GitHub: Actions, Release, Run workflow.
 
-The workflow runs every check, builds the signed app and publishes it with its SHA-256 sum, under a new tag such as `v0.8-rc1`. A candidate is marked as a pre-release.
+The workflow runs every check, builds the app, signs it and publishes it with its SHA-256 sum, under a new tag such as `v0.8-rc1`. A candidate is marked as a pre-release.
 It stops if there is such a tag already, or if the changelog says nothing about the version.
+
+The app is built in one job and signed in another. The build runs the code of every library and plugin it uses, and one that was hijacked could steal a key it can see.
+The job that signs runs nothing but the tools of GitHub, Android and Java. Keep it that way: no Gradle, and no actions but GitHub's own.
+
+If only the signing failed, for example because a secret is wrong, "Re-run failed jobs" on the page of the run repeats just that.
 
 ## Once, before the first release
 
@@ -28,9 +33,11 @@ In the repository on GitHub, make an environment called `release` (Settings, Env
 | `CRUDERPN_KEY_ALIAS` | `cruderpn` |
 | `CRUDERPN_KEY_PASSWORD` | The same password again, because `keytool` gives the key the one of the file |
 
+Under "Deployment branches and tags" of the environment, allow only `main`. Then nothing but what was merged there can use the key.
+
 Never put `release.jks` into the repository. `.gitignore` keeps it out.
 
-To build a signed release on your own computer, set `CRUDERPN_KEYSTORE` to the path of the file and the other three as above, then run `./gradlew :app:assembleRelease`.
+To build a signed release on your own computer, use Build, Generate Signed App Bundle or APK in Android Studio.
 
 ## Google Play
 

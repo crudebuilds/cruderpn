@@ -20,16 +20,6 @@ android {
         versionCode = 15
         versionName = "0.8-rc1"
     }
-    // The key of a real release only exists where releases are made, see docs/RELEASING.md. Without it the release stays unsigned.
-    val keystore = providers.environmentVariable("CRUDERPN_KEYSTORE").orNull
-    if (keystore != null) {
-        signingConfigs.create("release") {
-            storeFile = file(keystore)
-            storePassword = providers.environmentVariable("CRUDERPN_KEYSTORE_PASSWORD").get()
-            keyAlias = providers.environmentVariable("CRUDERPN_KEY_ALIAS").get()
-            keyPassword = providers.environmentVariable("CRUDERPN_KEY_PASSWORD").get()
-        }
-    }
     // Android only accepts an update signed with the same key. Everyone who has this file, which git ignores, signs the preview alike.
     val previewKey = rootProject.file("preview.jks")
     if (previewKey.exists()) signingConfigs.getByName("debug").storeFile = previewKey
@@ -41,7 +31,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.findByName("release")
+            // Has no signing on purpose. The Release workflow signs it where none of the code that builds it can see the key, see docs/RELEASING.md.
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.pro")
         }
         // The release, signed for trying out. It installs beside a released version instead of replacing it.

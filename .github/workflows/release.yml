@@ -1,4 +1,4 @@
-# Checks everything, builds the signed app and publishes it, with the version in app/build.gradle.kts and a tag for it.
+# Checks everything, builds the app, signs it and publishes it, with the version in app/build.gradle.kts and a tag for it.
 # "Run workflow" on GitHub starts it. What it needs once is in docs/RELEASING.md.
 name: Release
 
@@ -9,30 +9,40 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  version:
+    name: The version is new, and in the changelog
     if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/check.yml
-
-  release:
-    needs: check
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # Can be set up to ask for a second pair of eyes.
-    environment: release
-    permissions:
-      contents: write
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+      notes: ${{ steps.read.outputs.notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The version has to be new, and in the changelog
+      - id: read
         run: |
           version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
-          echo "VERSION=$version" >> "$GITHUB_ENV"
           if git ls-remote --exit-code --tags origin "v$version"; then echo "::error::$version is out already"; exit 1; fi
           # A candidate such as 0.8-rc1 has the notes of 0.8.
-          awk -v v="## ${version%-rc*}" '$0 == v || index($0, v " ") == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "::error::CHANGELOG.md says nothing about $version"; exit 1; }
+          notes=$(awk -v v="## ${version%-rc*}" '$0 == v || index($0, v " ") == 1 { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md)
+          [ -n "$notes" ] || { echo "::error::CHANGELOG.md says nothing about $version"; exit 1; }
+          printf 'version=%s\nnotes<<END-OF-NOTES\n%s\nEND-OF-NOTES\n' "$version" "$notes" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: version
+    uses: ./.github/workflows/check.yml
+
+  # Runs the code of every library and plugin the build uses, so it gets neither the key nor the right to publish.
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -41,34 +51,63 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-disabled: true
-      - name: Unpack the key
+      - run: ./gradlew :app:assembleRelease :app:bundleRelease --no-build-cache --no-configuration-cache
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+  # The only job that sees the key. Nothing runs here but the tools of GitHub, Android and Java.
+  release:
+    name: Sign and publish
+    needs: [version, check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Can be set up to ask for a second pair of eyes.
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+      - name: Sign
         env:
           KEYSTORE: ${{ secrets.CRUDERPN_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.CRUDERPN_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CRUDERPN_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.CRUDERPN_KEY_PASSWORD }}
         run: |
-          [ -n "$KEYSTORE" ] || { echo "::error::There is no key to sign with, see docs/RELEASING.md"; exit 1; }
-          printf %s "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
-      - name: Build
-        env:
-          CRUDERPN_KEYSTORE: ${{ runner.temp }}/release.jks
-          CRUDERPN_KEYSTORE_PASSWORD: ${{ secrets.CRUDERPN_KEYSTORE_PASSWORD }}
-          CRUDERPN_KEY_ALIAS: ${{ secrets.CRUDERPN_KEY_ALIAS }}
-          CRUDERPN_KEY_PASSWORD: ${{ secrets.CRUDERPN_KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease :app:bundleRelease --no-build-cache --no-configuration-cache
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          apk="cruderpn-$VERSION.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$apk"
-          sha256sum "$apk" > "$apk.sha256"
-          case "$VERSION" in *-rc*) candidate=true ;; *) candidate=false ;; esac
-          gh release create "v$VERSION" "$apk" "$apk.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease="$candidate" --title "CrudeRPN $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          for name in KEYSTORE KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::The secret CRUDERPN_${name/%KEYSTORE/KEYSTORE_BASE64} is missing, see docs/RELEASING.md"; exit 1; }
+          done
+          key="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$key"' EXIT
+          printf %s "$KEYSTORE" | base64 -di > "$key"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" sign --ks "$key" --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
+            --v4-signing-enabled false --out "cruderpn-$VERSION.apk" apk/release/app-release-unsigned.apk
+          jarsigner -keystore "$key" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD -sigalg SHA256withRSA -digestalg SHA-256 \
+            -signedjar "cruderpn-$VERSION.aab" bundle/release/app-release.aab "$KEY_ALIAS"
+          "$tools/apksigner" verify --print-certs "cruderpn-$VERSION.apk"
+          "$tools/zipalign" -c -P 16 4 "cruderpn-$VERSION.apk"
       - name: Keep the bundle for Google Play
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: google-play
-          path: app/build/outputs/bundle/release/app-release.aab
+          path: "*.aab"
           if-no-files-found: error
-      - name: Remove the key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ needs.version.outputs.notes }}
+        run: |
+          apk="cruderpn-$VERSION.apk"
+          sha256sum "$apk" > "$apk.sha256"
+          case "$VERSION" in *-rc*) candidate=true ;; *) candidate=false ;; esac
+          gh release create "v$VERSION" "$apk" "$apk.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease="$candidate" --title "CrudeRPN $VERSION" --notes "$NOTES"
