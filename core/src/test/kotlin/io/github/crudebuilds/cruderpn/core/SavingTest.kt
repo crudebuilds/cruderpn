@@ -35,7 +35,7 @@ class SavingTest {
         assertEquals(typed.now.level(5), quick.type("CANCEL", open).now.level(1))
     }
 
-    /** What version 0.4 saved. If this fails, people lose their stack with the next update. */
+    /** An example of what is on people's phones. If this fails, they lose their stack with the next update. */
     @Spec("GEN-5")
     @Test
     fun `the saved format never changes`() {
