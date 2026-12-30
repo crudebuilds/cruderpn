@@ -326,6 +326,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, the setting here says so.
 - **KEY-8** The functions come in three groups: angles and logarithms, algebra, and percent with other numbers. Tabs beside the 123 key switch between them, and the group that was used last is in front the next time. The last row is the same in all three.
 - **KEY-9** The magnifier beside the tabs opens a filter over the functions of all groups, and whatever else works on the stack. It leaves those with a name or a sign where a word begins with what is typed, or, if there are none, where it is anywhere. So *sin* finds sin and sin⁻¹, but not cosine, and *asin* finds sin⁻¹. The phone's keyboard doesn't cover them, and what doesn't fit scrolls. Done on that keyboard uses the function if only one is left. The cross, the back button and a function that was used end the filter.
+- **KEY-10** Holding 3 gives π at once, just as the π key would, also between brackets and in a field. The 3 itself isn't typed then. A small π on the key says so.
 
 ### Constants, macros, the last function
 

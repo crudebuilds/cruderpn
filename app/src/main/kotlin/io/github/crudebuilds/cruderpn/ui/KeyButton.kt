@@ -45,7 +45,7 @@ fun KeyButton(
     look: Look,
     modifier: Modifier,
     marked: Boolean = false,
-    hint: String? = null,
+    hint: Face? = null,
     behaviour: @Composable Modifier.(press: MutableInteractionSource, name: String) -> Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -75,7 +75,8 @@ fun KeyButton(
         Box(Modifier.clearAndSetSemantics { }) { FaceOf(look.face, front) }
         if (hint != null) {
             val place = Modifier.align(Alignment.TopEnd).padding(end = 9.dp, top = 4.dp).clearAndSetSemantics { }
-            Text(hint, place, front.copy(alpha = .65f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            // A small letter, such as π, gets as tall as the capitals of the others.
+            Box(place) { SmallFace(hint, front.copy(alpha = .65f), if (hint is Face.Maths) 16.sp else 11.sp) }
         }
     }
 }
