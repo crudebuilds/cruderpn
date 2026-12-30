@@ -54,7 +54,7 @@ fun ReportPage(report: String, onCopy: () -> Unit, onMail: () -> Unit, onGoOn: (
         }
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onCopy, Modifier.weight(1f)) { Text(stringResource(R.string.copy)) }
-            OutlinedButton(onMail, Modifier.weight(1f)) { Text(stringResource(R.string.report_send)) }
+            OutlinedButton(onMail, Modifier.weight(1f)) { Text(stringResource(R.string.mail)) }
             Button(onGoOn, Modifier.weight(1f)) { Text(stringResource(R.string.report_go_on)) }
         }
     }
