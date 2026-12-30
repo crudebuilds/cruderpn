@@ -45,6 +45,7 @@ private fun wordsFor(problem: Problem): Int = when (problem) {
     Problem.OVERFLOW -> R.string.overflow
     Problem.NO_ANSWER -> R.string.no_answer
     Problem.NO_SOLUTION -> R.string.no_solution
+    Problem.ALWAYS_TRUE -> R.string.always_true
     Problem.TOO_SLOW -> R.string.too_slow
     Problem.FAILED -> R.string.failed
 }

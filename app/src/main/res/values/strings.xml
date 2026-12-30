@@ -42,6 +42,7 @@
     <string name="overflow">Too large</string>
     <string name="no_answer">No answer found</string>
     <string name="no_solution">No solution</string>
+    <string name="always_true">True for every value</string>
     <string name="too_slow">That takes too long</string>
     <string name="failed">Can’t work that out</string>
 

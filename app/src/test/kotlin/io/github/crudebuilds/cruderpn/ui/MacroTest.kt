@@ -121,6 +121,20 @@ class MacroTest : UiTest() {
         key(Key.D3).performSemanticsAction(SemanticsActions.OnLongClick)
         type(Key.ENTER)
         assertEquals("2π", stack())
+        on(Action.EditInPlace(1))
+        press(Key.D3)
+        key(Key.D3).performTouchInput { up() }
+        assertEquals("2ππ" to 1, line() to state.session.now.entry.level)
+        // Not after the finger has slipped off.
+        type(Key.CANCEL, Key.CLEAR)
+        key(Key.D3).performTouchInput {
+            down(center)
+            moveBy(Offset(300f, -300f))
+        }
+        ui.mainClock.advanceTimeBy(700)
+        key(Key.D3).performTouchInput { up() }
+        settle()
+        assertEquals("" to "", stack() to line())
     }
 
     @Spec("MAC-1", "MAC-3", "MAC-4", "MAC-5")

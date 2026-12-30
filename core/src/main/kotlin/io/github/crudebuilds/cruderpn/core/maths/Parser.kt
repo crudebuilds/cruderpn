@@ -95,13 +95,15 @@ internal class Parser(text: String) {
             i += word.length
             return Expr.Sym(it)
         }
+        val product = word.all { it in WITH_KEY }
         val capitalised = word[0].isUpperCase() && word.getOrNull(1)?.isLowerCase() == true
-        if (word.length > 1 && word.all { it.isLetter() } && (s.getOrNull(i + word.length) == '(' || capitalised)) {
+        if (!product && word.length > 1 && word.all { it.isLetter() } && (s.getOrNull(i + word.length) == '(' || capitalised)) {
             i += word.length
             return function(word, if (eat("(")) list(")") else emptyList())
         }
         i++
-        return Expr.Sym(word.take(1))
+        // Also in front of another letter, because 4E would be the beginning of a number.
+        return Expr.Sym(if (word[0] == 'E') "e" else word.take(1))
     }
 
     private fun function(name: String, args: List<Expr>): Expr = when {
@@ -113,6 +115,9 @@ internal class Parser(text: String) {
 
     private companion object {
         const val MAX_DEPTH = 200
+
+        /** The letters that can be typed one after the other. Ax(x+1) is a product and no function called Ax. */
+        const val WITH_KEY = "xyπeEABC"
         val NUMBER = Regex("(\\d+\\.?\\d*|\\.\\d+)(E-?\\d+)?")
         val SYMJA_CONSTANTS = mapOf("Pi" to "π", "E" to "e", "I" to "i")
     }

@@ -20,6 +20,12 @@
 - The app needs less than half the memory for algebra. Only the first integral after a start takes a moment longer
 - A filter over all functions: tap the magnifier and type, for example, asin
 - Holding 3 gives π
+- Between brackets, A, B or C can stand right before another letter: with 5 kept as A, Ax is 5x
+- sin, cos and tan of something like sin(10°) take that as degrees too, as they do with its decimal
+- An odd root of a negative number is negative: the third root of -8 is -2
+- Large powers and long formulas that ended in “Can’t read that formula” work, such as (x+1)^400 expanded
+- Min, Max and Abs keep a root as a root
+- Solve says so if an equation is true for every value
 - A value that would get too large to draw or save is refused with a message, and the stack stays as it was
 - With a screen reader, each level is one item, with its number, its value and what can be done with it
 - Keys keep a size that is easy to hit in a small window, such as half of a split screen, and scroll there
