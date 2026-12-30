@@ -59,3 +59,4 @@ Someone with a new personal account needs a closed test first, with at least 12 
 F-Droid takes apps that have been developed in public for at least 6 months, which is the end of June 2027 here, or that already have users. It builds them from the source itself.
 Its scanner finds nothing to object to. Ask for the app to be included with a merge request at [fdroiddata](https://gitlab.com/fdroid/fdroiddata), and set `Binaries` and `AllowedAPKSigningKeys` there:
 then F-Droid compares its own build with the one from GitHub and hands that out, signed with the key from above.
+Before asking, see whether two builds of the same source are equal. With AGP 9.5.3 the order of two interfaces of `ApfloatHelper$2` in `classes.dex` is left to chance, and nothing else.
