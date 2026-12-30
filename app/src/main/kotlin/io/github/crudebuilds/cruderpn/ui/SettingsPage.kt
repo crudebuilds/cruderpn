@@ -1,9 +1,12 @@
 package io.github.crudebuilds.cruderpn.ui
 
 import android.os.Build
+import android.os.Vibrator
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -21,9 +26,13 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -32,10 +41,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.crudebuilds.cruderpn.R
+import io.github.crudebuilds.cruderpn.core.maths.Num
+import io.github.crudebuilds.cruderpn.core.maths.Print
 import io.github.crudebuilds.cruderpn.state.Board
 import io.github.crudebuilds.cruderpn.state.Settings
 import io.github.crudebuilds.cruderpn.state.Theme
@@ -57,10 +69,13 @@ fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: ()
             Toggle(R.string.red_negatives, R.string.red_negatives_text, settings.redNegatives) {
                 onChange(settings.copy(redNegatives = it))
             }
+            DecimalPlaces(settings.places) { onChange(settings.copy(places = it)) }
 
             Heading(R.string.input)
             val haptic = LocalHapticFeedback.current
-            Toggle(R.string.vibrate, R.string.vibrate_blocked.takeIf { phoneStaysStill() }, settings.vibrate) {
+            val canVibrate = canVibrate()
+            val problem = if (!canVibrate) R.string.vibrate_impossible else R.string.vibrate_blocked.takeIf { phoneStaysStill() }
+            Toggle(R.string.vibrate, problem, settings.vibrate && canVibrate, enabled = canVibrate) {
                 onChange(settings.copy(vibrate = it))
                 // To try it at once.
                 if (it) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -107,21 +122,57 @@ private fun <T> Choice(options: List<T>, chosen: T, words: (T) -> Int, onChoose:
         }
     }
 
+/** Each choice shows what it does to a number. */
+@Composable
+private fun DecimalPlaces(chosen: Int?, onChoose: (Int?) -> Unit) = Box {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Labels(
+        stringResource(R.string.decimals),
+        wordsFor(chosen),
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.DropdownList) { open = true }
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    )
+    val mark = MaterialTheme.colorScheme.secondaryContainer
+    DropdownMenu(open, { open = false }, Modifier.testTag("menu"), DpOffset(20.dp, 0.dp)) {
+        for (places in listOf(null) + (0..MOST_PLACES)) {
+            DropdownMenuItem(
+                { Text(wordsFor(places)) },
+                {
+                    onChoose(places)
+                    open = false
+                },
+                Modifier.testTag("places $places").background(if (places == chosen) mark else Color.Unspecified),
+            )
+        }
+    }
+}
+
+private const val MOST_PLACES = 6
+
+@Composable
+private fun wordsFor(places: Int?): String {
+    val example = remember(places) { Print(places).show(Num.parse("1.22444545")!!) }
+    return if (places == null) stringResource(R.string.decimals_all, example) else stringResource(R.string.decimals_some, places, example)
+}
+
 @Composable
 private fun Toggle(
     @StringRes title: Int,
     @StringRes text: Int?,
     on: Boolean,
+    enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
 ) = Row(
     Modifier
         .fillMaxWidth()
-        .toggleable(on, role = Role.Switch, onValueChange = onChange)
+        .toggleable(on, enabled, Role.Switch, onValueChange = onChange)
         .padding(horizontal = 20.dp, vertical = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    Labels(title, text, Modifier.weight(1f).padding(end = 16.dp))
-    Switch(on, onCheckedChange = null)
+    Labels(stringResource(title), text?.let { stringResource(it) }, Modifier.weight(1f).padding(end = 16.dp))
+    Switch(on, onCheckedChange = null, enabled = enabled)
 }
 
 @Composable
@@ -130,8 +181,8 @@ private fun Link(
     @StringRes text: Int,
     onOpen: () -> Unit,
 ) = Labels(
-    title,
-    text,
+    stringResource(title),
+    stringResource(text),
     Modifier
         .fillMaxWidth()
         .clickable(role = Role.Button, onClick = onOpen)
@@ -139,15 +190,9 @@ private fun Link(
 )
 
 @Composable
-private fun Labels(
-    @StringRes title: Int,
-    @StringRes text: Int?,
-    modifier: Modifier,
-) = Column(modifier) {
-    Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
-    if (text != null) {
-        Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-    }
+private fun Labels(title: String, text: String?, modifier: Modifier) = Column(modifier) {
+    Text(title, style = MaterialTheme.typography.bodyLarge)
+    if (text != null) Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -157,6 +202,13 @@ private fun Paragraph(text: String) = Text(
     MaterialTheme.colorScheme.onSurfaceVariant,
     style = MaterialTheme.typography.bodyMedium,
 )
+
+/** Whether there is a motor for it. */
+@Composable
+private fun canVibrate(): Boolean {
+    val context = LocalContext.current
+    return remember { context.getSystemService(Vibrator::class.java)?.hasVibrator() == true }
+}
 
 /** Whether vibration on touch is off for all apps. Looks again when the person comes back from the phone's settings. */
 @Suppress("DEPRECATION") // It is kept up to date all the same, and newer Android versions have no other way to ask.

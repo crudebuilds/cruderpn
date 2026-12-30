@@ -259,17 +259,19 @@ class SmokeTest {
     fun workGoesOnFromWhatWasShared() {
         tap("1", "Space", "3", "Divide")
         see("1/3")
-        tap("4", "2", "Enter", "Share")
-        val picture = share("As a picture")
+        tap("4", "2", "Enter", "2", "Times", "Share")
+        val picture = share("Picture")
         assertTrue("${picture.width} × ${picture.height}", picture.width > 300 && picture.height > 100)
-        val text = share("As text").text!!
-        assertEquals("1/3\n42", text)
+        val text = share("Text").text!!
+        assertTrue(text, text.endsWith("\n1. 42 × 2 = 84\n\nStack:\n1/3\n84"))
 
         // As if it was a new day, or another phone.
         clear()
         send(text)
         see("1/3")
-        see("42")
+        see("84")
+        tap("Share")
+        see("42 × 2 = 84")
     }
 
     private fun send(text: String) {

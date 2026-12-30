@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import io.github.crudebuilds.cruderpn.core.maths.Print
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
 import io.github.crudebuilds.cruderpn.state.Page
@@ -19,7 +20,11 @@ import io.github.crudebuilds.cruderpn.state.Page
 fun App(state: AppState, onAction: (Action) -> Unit, drag: DragState) {
     val settings = state.settings
     AppTheme(settings.theme.isDark(), settings.phoneColours) {
-        CompositionLocalProvider(LocalDrag provides drag, LocalHapticFeedback provides haptic(settings.vibrate)) {
+        CompositionLocalProvider(
+            LocalDrag provides drag,
+            LocalHapticFeedback provides haptic(settings.vibrate),
+            LocalPrint provides Print(settings.places),
+        ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                 when (state.page) {
                     Page.LOADING -> Unit
@@ -31,9 +36,12 @@ fun App(state: AppState, onAction: (Action) -> Unit, drag: DragState) {
                         onClose = { onAction(Action.Open(Page.CALCULATOR)) },
                     )
                     Page.LICENCES -> LicencesPage { onAction(Action.Open(Page.SETTINGS)) }
-                    Page.WORKSHEET -> WorksheetPage(state.session.now.stack, settings.redNegatives) {
-                        onAction(Action.Open(Page.CALCULATOR))
-                    }
+                    Page.WORKSHEET -> WorksheetPage(
+                        remember(state.session.now) { state.session.now.worksheet },
+                        settings.redNegatives,
+                        onReuse = { onAction(Action.Reuse(it)) },
+                        onClose = { onAction(Action.Open(Page.CALCULATOR)) },
+                    )
                     Page.CALCULATOR, Page.ARRANGE_KEYS, Page.EDIT_MACRO -> CalculatorPage(state, onAction)
                 }
             }

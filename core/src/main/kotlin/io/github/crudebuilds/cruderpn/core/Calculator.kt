@@ -4,6 +4,7 @@ import io.github.crudebuilds.cruderpn.core.maths.Algebra
 import io.github.crudebuilds.cruderpn.core.maths.CalcError
 import io.github.crudebuilds.cruderpn.core.maths.Expr
 import io.github.crudebuilds.cruderpn.core.maths.Form
+import io.github.crudebuilds.cruderpn.core.maths.Num
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Value
 import io.github.crudebuilds.cruderpn.core.maths.Write
@@ -74,7 +75,8 @@ class Calculator(private val algebra: Algebra? = null) {
         if (from == onto || s.now.level(from) == null) return s
         return stepAt(s, onto) { at ->
             val dropped = stack.size - from
-            stack[at] = arithmetic.combine(key, stack[at], stack[dropped])
+            val (result) = calculate(key, listOf(stack[at], stack[dropped])) { (a, b) -> listOf(arithmetic.combine(key, a, b)) }
+            stack[at] = result
             stack.removeAt(dropped)
         }
     }
@@ -133,11 +135,23 @@ class Calculator(private val algebra: Algebra? = null) {
 
     fun cursor(s: Session, at: Int) = s.copy(now = s.now.copy(entry = s.now.entry.at(at)))
 
-    /** Takes text from outside, such as another app. */
+    /** Takes text from outside, such as another app. A worksheet brings its steps along. */
     fun paste(s: Session, text: String) = step(s) {
         enter()
-        entry = Entry.of(text)
+        val sheet = Worksheet.read(text)
+        if (sheet != null) {
+            stack += sheet.stack
+            steps += sheet.steps
+        } else {
+            entry = Entry.of(text)
+            enter()
+        }
+    }
+
+    /** Puts results from the worksheet on the stack again. */
+    fun reuse(s: Session, results: List<Value>) = step(s) {
         enter()
+        stack += results
     }
 
     // --- Steps ---
@@ -184,6 +198,10 @@ class Calculator(private val algebra: Algebra? = null) {
         private val before = state.stack
         val stack = before.toMutableList()
         val memory = state.memory.toMutableMap()
+        private val stepsBefore = state.steps
+
+        /** What was calculated here. */
+        val steps = ArrayList<Calculation>()
         var entry = state.entry
 
         /** What is selected afterwards. That is nothing where a step finds the levels itself, because the numbers may not fit any more. */
@@ -194,9 +212,25 @@ class Calculator(private val algebra: Algebra? = null) {
             private set
         val arithmetic get() = Arithmetic(memory, algebra, degrees)
 
-        fun result() = State(stack.toList(), entry, memory.toMap(), selected).also {
+        fun result(): State {
             val known = Collections.newSetFromMap(IdentityHashMap<Value, Boolean>()).apply { addAll(before) }
             if (stack.any { it !in known && !it.expr.fits }) throw CalcError(Problem.OVERFLOW)
+            return State(stack.toList(), entry, memory.toMap(), selected, if (stack == before) stepsBefore else worthKeeping())
+        }
+
+        private fun worthKeeping(): List<Calculation> {
+            val there = stack + memory.values + listOfNotNull(entry.origin)
+            return Calculation.leadingTo(there, stepsBefore + steps).takeLast(MAX_STEPS)
+        }
+
+        /** What [f] makes of [values], and a line about it for the worksheet. */
+        fun calculate(k: Key, values: List<Value>, f: (List<Value>) -> List<Value>): List<Value> {
+            val results = f(values)
+            // A number stays the same as a decimal or a fraction, and one with the other sign is found all the same.
+            if ((k == Key.APPROX || k == Key.NEG) && values.single() is Num) return results
+            val done = Calculation(arithmetic.task(k, values), results)
+            if (done.fits && done.saysSomething) steps += done
+            return results
         }
 
         /** Does [f] as if [level] were level 1. */
@@ -245,10 +279,12 @@ class Calculator(private val algebra: Algebra? = null) {
             stack += new
         }
 
+        private fun calculate(k: Key, n: Int, f: (List<Value>) -> List<Value>) = replace(n) { calculate(k, it, f) }
+
         /** Puts the whole stack together with [sign], from the top down. */
-        private fun replaceAll(sign: Key) {
+        private fun calculateAll(k: Key, sign: Key) {
             enter()
-            replace(maxOf(1, stack.size)) { all -> listOf(all.reduce { a, b -> arithmetic.combine(sign, a, b) }) }
+            calculate(k, maxOf(1, stack.size)) { all -> listOf(all.reduce { a, b -> arithmetic.combine(sign, a, b) }) }
         }
 
         fun act(k: Key) {
@@ -267,12 +303,12 @@ class Calculator(private val algebra: Algebra? = null) {
                     replace(1) { emptyList() }
                     selected = null
                 }
-                Key.SUM -> replaceAll(Key.ADD)
-                Key.PRODUCT -> replaceAll(Key.MUL)
-                Key.SOLVE -> replace(1) { (a) -> arithmetic.solve(a) }
+                Key.SUM -> calculateAll(k, Key.ADD)
+                Key.PRODUCT -> calculateAll(k, Key.MUL)
+                Key.SOLVE -> calculate(k, 1) { (a) -> arithmetic.solve(a) }
                 else -> when (k.kind) {
-                    KeyKind.ONE_VALUE -> replace(1) { (a) -> listOf(arithmetic.change(k, a)) }
-                    KeyKind.TWO_VALUES -> replace(2) { (a, b) -> listOf(arithmetic.combine(k, a, b)) }
+                    KeyKind.ONE_VALUE -> calculate(k, 1) { (a) -> listOf(arithmetic.change(k, a)) }
+                    KeyKind.TWO_VALUES -> calculate(k, 2) { (a, b) -> listOf(arithmetic.combine(k, a, b)) }
                     KeyKind.TYPING, KeyKind.STACK -> error("Nothing says what $k does")
                 }
             }
@@ -294,5 +330,8 @@ class Calculator(private val algebra: Algebra? = null) {
 
     private companion object {
         const val MAX_UNDO = 100
+
+        /** More would make a sheet that nobody reads, and be written to the file with every key. */
+        const val MAX_STEPS = 100
     }
 }

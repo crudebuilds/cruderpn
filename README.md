@@ -15,7 +15,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Constants: π, e and three values of your own, A, B and C. Hold **C** to keep what you have typed, or a level of the stack
 - Macros: keys such as Enter, Enter, + that run with one tap. Hold **M** for all of them, and to make a new one
 - A filter: the magnifier beside the function groups finds a function by its name or sign, such as asin or √
-- Share the stack as a worksheet: a picture as in print, or text to go on with, here or in a table
+- A worksheet shows every step that led to the stack, such as 14.7 − 2.2 = 12.5. Share it as a picture as in print, as Markdown with LaTeX, or as text that the app takes back in with its steps. A tap on a step puts its result on the stack again. The stack alone goes into a table
 - Everything can be dragged (see below)
 - Functions in three groups under **f(x)**: sin, cos, tan, ln, log and their inverses, in degrees or radians; algebra by Symja, with simplify, expand, factor, solve, derivative and integral; percent and other numbers
 - 30 sin is ½ and 45 sin is √2/2. What has no such value is a decimal, and **½ .5** shows where it came from. π and e are constants
@@ -27,7 +27,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Several numbers on one line, with Space between them: 1 Space 3 + is 4
 - Two key layouts, Classic RPN (a wide Enter on the left above the digits) and Modern (Enter at the bottom), and both can be changed: drag any key to any place, or swap in others
 - Negative numbers are slightly red, if you like
-- Settings for the theme, red for negative numbers, the layout, and vibration
+- Settings for the theme, red for negative numbers, decimal places, the layout, and vibration
 - Android 10 or later
 - No permissions, no ads, and no internet access
 

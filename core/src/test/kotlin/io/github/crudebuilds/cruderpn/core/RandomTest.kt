@@ -2,11 +2,13 @@ package io.github.crudebuilds.cruderpn.core
 
 import io.github.crudebuilds.cruderpn.core.maths.Expr
 import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
+import io.github.crudebuilds.cruderpn.core.maths.Print
 import io.github.crudebuilds.cruderpn.core.maths.Write
 import kotlinx.serialization.json.Json
 import java.util.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Does what nobody would think of: thousands of keys and gestures in no order, but the same ones every time. */
 class RandomTest {
@@ -41,7 +43,7 @@ class RandomTest {
         }
     }
 
-    @Spec("GEN-5", "CALC-5")
+    @Spec("GEN-5", "CALC-5", "SHARE-7")
     @Test
     fun `no order of keys breaks anything`() {
         repeat(600) { seed ->
@@ -61,9 +63,26 @@ class RandomTest {
                     throw AssertionError("After $done", e)
                 }
             }
+            sendThereAndBack(s, done)
             assertEquals(s.copy(error = null), Json.decodeFromString<Session>(Json.encodeToString(s)), "$done")
         }
+        assertTrue(sheets > 200, "Only $sheets had steps")
     }
+
+    /** What someone gets who is sent the worksheet: the same stack, and the same way to it. */
+    private fun sendThereAndBack(s: Session, done: List<String>) {
+        val sheet = s.now.worksheet
+        if (sheet.steps.isEmpty()) return
+        sheets++
+        val text = sheet.text("1. = 2", "30. Dezember 2026")
+        val there = quick.paste(Session(), text)
+        assertEquals(null, there.error, "$done $text")
+        assertEquals(text, there.now.worksheet.text("1. = 2", "30. Dezember 2026"), "$done")
+        sheet.markdown("", "today", Print(2))
+        assertEquals(State(), quick.press(there, Key.UNDO).now)
+    }
+
+    private var sheets = 0
 
     private fun check(before: Session, after: Session) {
         // What can't be done changes nothing.

@@ -63,16 +63,24 @@ class StoreTest : UiTest() {
 
         on(Action.SwitchFunctions)
         type(Key.CLEAR)
+        stackOf("4.2", "3.5")
+        type(Key.MUL, Key.D2, Key.DOT, Key.D2, Key.SUB, Key.D1, Key.D9, Key.PCT_ADD)
+        stackOf("1/3", "1/4")
+        type(Key.ADD, Key.D2, Key.D7, Key.SQRT)
+        on(Action.Open(Page.WORKSHEET))
+        shot(6, "See and share\nhow you got there")
+        on(Action.Open(Page.CALCULATOR))
+        type(Key.CLEAR)
         stackOf("4.5")
         on(Action.NewMacro, Action.NameMacro("Triple"))
         on(Action.Record(Key.DUP), Action.Record(Key.DUP), Action.Record(Key.SUM))
-        shot(6, "Macros for what\nyou do every day")
+        shot(7, "Macros for what\nyou do every day")
 
         on(Action.Open(Page.CALCULATOR))
         type(Key.CLEAR)
         stackOf("1/3", "-2√2", "1.5")
         on(Action.Change(state.settings.copy(theme = Theme.DARK)))
-        shot(7, "Light or dark,\nand no internet access")
+        shot(8, "Light or dark,\nand no internet access")
     }
 
     @Test

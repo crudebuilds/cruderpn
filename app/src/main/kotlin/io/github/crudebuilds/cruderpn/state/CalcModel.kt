@@ -87,6 +87,10 @@ class CalcModel(
                 open(Page.CALCULATOR)
                 step { paste(it, action.text) }
             }
+            is Action.Reuse -> {
+                open(Page.CALCULATOR)
+                step { reuse(it, action.results) }
+            }
             is Action.Edit -> step { open(it, action.level) }
             is Action.EditInPlace -> step { edit(it, action.level) }
             is Action.Select -> step { select(it, action.level) }

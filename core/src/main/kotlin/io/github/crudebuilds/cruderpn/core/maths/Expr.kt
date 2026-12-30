@@ -117,3 +117,36 @@ sealed interface Expr {
         fun parse(s: String): Expr = Parser(s).all()
     }
 }
+
+/**
+ * What was read, with numbers and minus signs as a calculation makes them. −5 and 1/3 are read as a sign and a bar with numbers beside
+ * them, but are one number each, and the minus of −x/2 is in front of all of it.
+ */
+fun Expr.asCalculated(): Expr = when (val e = map { it.asCalculated() }) {
+    // −(−5) is still to be worked out, as is 6/4.
+    is Expr.Neg -> if (e.a is Expr.Lit && e.a.n.r.sign > 0) Expr.Lit(-e.a.n) else e
+    is Expr.Div -> fraction(e) ?: withoutMinus(e)?.let { Expr.Neg(it) } ?: e
+    is Expr.Mul -> withoutMinus(e)?.let { Expr.Neg(it) } ?: e
+    else -> e
+}
+
+/** What a single minus sign stands before, or null if there is none. */
+internal fun withoutMinus(e: Expr): Expr? = when {
+    e is Expr.Neg -> e.a.takeIf { withoutMinus(it) == null }
+    e is Expr.Lit && e.n.r.sign < 0 -> Expr.Lit(-e.n)
+    e is Expr.Div -> withoutMinus(e.a)?.let { Expr.Div(it, e.b) }
+    e is Expr.Mul -> withoutMinus(e.factors[0])?.let { Expr.Mul(listOf(it) + e.factors.drop(1)) }
+    else -> null
+}
+
+/** One number, if it is a fraction in lowest terms. */
+private fun fraction(e: Expr.Div): Expr? {
+    val top = (e.a as? Expr.Lit)?.n ?: return null
+    val bottom = (e.b as? Expr.Lit)?.n ?: return null
+    if (top.decimal || bottom.decimal || !top.r.isInteger || !bottom.r.isInteger || bottom.r.sign <= 0 ||
+        bottom.r == Rational.ONE
+    ) {
+        return null
+    }
+    return (top / bottom).takeIf { it.r.den == bottom.r.num && Format.fitsAsFraction(it) }?.let { Expr.Lit(it) }
+}

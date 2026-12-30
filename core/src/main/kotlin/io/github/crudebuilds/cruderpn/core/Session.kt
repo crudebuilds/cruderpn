@@ -10,14 +10,21 @@ const val MEMORIES = "ABC"
 /** The constants that are always there, by the name they have in a formula. */
 val CONSTANTS = mapOf('π' to Key.PI, 'e' to Key.EULER)
 
-/** Everything that undo can bring back. [stack] has level 1 last. [selected] is the level where keys work in the place of level 1. */
+/**
+ * Everything that undo can bring back. [stack] has level 1 last. [selected] is the level where keys work in the place of level 1.
+ * [steps] are the calculations that led to what is on the stack and in the memories.
+ */
 data class State(
     val stack: List<Value> = emptyList(),
     val entry: Entry = Entry(),
     val memory: Map<Char, Value> = emptyMap(),
     val selected: Int? = null,
+    val steps: List<Calculation> = emptyList(),
 ) {
     fun level(n: Int): Value? = stack.getOrNull(stack.size - n)
+
+    /** The stack with the steps that led to it. */
+    val worksheet get() = Worksheet(stack, Calculation.leadingTo(stack, steps))
 
     /** As it was before a level became a field, which undo shouldn't open again. */
     fun withoutField() = if (entry.level == null) this else copy(entry = Entry())

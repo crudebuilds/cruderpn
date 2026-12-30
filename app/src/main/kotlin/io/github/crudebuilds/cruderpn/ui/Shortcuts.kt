@@ -50,7 +50,6 @@ import io.github.crudebuilds.cruderpn.core.MEMORIES
 import io.github.crudebuilds.cruderpn.core.Macro
 import io.github.crudebuilds.cruderpn.core.State
 import io.github.crudebuilds.cruderpn.core.maths.Format
-import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
 import io.github.crudebuilds.cruderpn.state.Menu
@@ -176,13 +175,13 @@ private fun Constants(state: AppState, level: Int?, onAction: (Action) -> Unit) 
             Entry("constant $name", { onAction(Action.Recall(name)) }, { ConstantFace(name, color) }) {
                 when (val kept = now.memory[name]) {
                     null -> Text(spoken(name))
-                    else -> MathText(Write.tex(kept), Format.show(kept), 20.sp, color, width = 170.dp, smallest = .3f)
+                    else -> ValueText(kept, 20.sp, color, width = 170.dp, smallest = .3f)
                 }
             }
         }
     }
     val typed = now.entry.takeIf { level == null && it.isOpen }?.text?.let(Format::pretty)
-    val kept = typed ?: now.level(level ?: now.selected ?: 1)?.let(Format::show) ?: return
+    val kept = typed ?: now.level(level ?: now.selected ?: 1)?.let(LocalPrint.current::show) ?: return
     if (level == null) HorizontalDivider()
     Text(
         stringResource(R.string.keep_as, kept),

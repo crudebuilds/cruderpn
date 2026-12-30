@@ -38,19 +38,23 @@ internal class Parser(text: String) {
         }
     }
 
+    /** A product in brackets stays a factor of its own. */
     private fun product(): Expr {
-        var a = signed()
+        val factors = arrayListOf(signed())
+
+        fun soFar() = factors.singleOrNull() ?: Expr.Mul(factors.toList())
         while (true) {
-            a = when {
-                eat("*") -> times(a, signed())
-                eat("/") -> Expr.Div(a, signed())
-                peek()?.let { it.isLetterOrDigit() || it in "(√.°" } == true -> times(a, power())
-                else -> return a
+            when {
+                eat("*") -> factors += signed()
+                eat("/") -> Expr.Div(soFar(), signed()).let {
+                    factors.clear()
+                    factors += it
+                }
+                peek()?.let { it.isLetterOrDigit() || it in "(√.°" } == true -> factors += power()
+                else -> return soFar()
             }
         }
     }
-
-    private fun times(a: Expr, b: Expr) = Expr.Mul((if (a is Expr.Mul) a.factors else listOf(a)) + b)
 
     private fun signed(): Expr = deeper { if (eat("-")) Expr.Neg(signed()) else power() }
 

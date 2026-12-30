@@ -60,6 +60,23 @@ class SavingTest {
         assertEquals(Json.parseToJsonElement(saved), Json.parseToJsonElement(save(s)))
     }
 
+    /** The same for the steps, which files from the first test versions don't have. */
+    @Spec("GEN-5")
+    @Test
+    fun `the saved format of the steps never changes`() {
+        val saved = """
+            {"values":[{"type":"num","r":"3"},{"type":"num","r":"4"},{"type":"num","r":"7"}],
+            "now":{"stack":[2],"steps":[0]},
+            "past":[{"stack":[0,1]}],
+            "steps":[{"task":{"type":"add","terms":[{"type":"lit","n":{"r":"3"}},{"type":"lit","n":{"r":"4"}}]},"results":[2]}]}
+        """
+        val s = load(saved)
+        assertEquals(listOf("3 + 4 = 7"), s.now.worksheet.steps.map { it.text })
+        assertEquals(s, load(save(s)))
+        assertEquals(Json.parseToJsonElement(save(s)), Json.parseToJsonElement(save(load(save(s)))))
+        assertEquals(s.now, quick.type("3 ENTER 4 +").now)
+    }
+
     @Spec("GEN-5")
     @Test
     fun `each value is saved once`() {
@@ -70,7 +87,12 @@ class SavingTest {
     @Spec("GEN-5")
     @Test
     fun `damaged data is noticed`() {
-        for (bad in listOf("""{"values":[],"now":{"stack":[3]}}""", """{"values":[{"type":"num","r":"1/0"}],"now":{}}""", "{}")) {
+        for (bad in listOf(
+            """{"values":[],"now":{"stack":[3]}}""",
+            """{"values":[],"now":{"steps":[0]}}""",
+            """{"values":[{"type":"num","r":"1/0"}],"now":{}}""",
+            "{}",
+        )) {
             assertFailsWith<SerializationException>(bad) { load(bad) }
         }
     }

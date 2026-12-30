@@ -120,9 +120,7 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     private fun evaluate(v: Value): Value {
         if (v is Num) return v
         val e = fill(v)
-        // x = 2 becomes 2.
-        if (e is Expr.Eq && e.a is Expr.Sym && e.b.unknowns.isEmpty()) return work(e.b)
-        return sides(e, ::work)
+        return answer(e)?.let(::work) ?: sides(e, ::work)
     }
 
     /** Switches between exact and decimal: 1/3 and 0.333, √2 and 1.414. */
@@ -172,12 +170,77 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         return when {
             known != null && (degrees || known.sign == 0) -> Num(known, rounded)
             known != null && !rounded -> Form(SymjaText.tidy(Expr.Mul(listOf(Expr.Lit(Num(known / HALF_TURN)), PI))))
-            degrees -> worth(Expr.Div(Expr.Mul(listOf(Expr.Lit(Num(HALF_TURN)), e)), PI))
-            else -> worth(e)
+            else -> worth(if (degrees) inDegrees(e) else e)
+        }
+    }
+
+    private fun inDegrees(radians: Expr) = Expr.Div(Expr.Mul(listOf(Expr.Lit(Num(HALF_TURN)), radians)), PI)
+
+    // --- What was done ---
+
+    /** What [k] is about to do to [values], or has done, as people write it: with the memories in it, on both sides of an equation. */
+    fun task(k: Key, values: List<Value>): Expr {
+        val given = values.map { fill(it) }
+        val one = given[0]
+        if (k == Key.EQUATION) return Expr.Eq(one, given[1])
+        if (k == Key.SOLVE) return one as? Expr.Eq ?: Expr.Eq(one, Expr.int(0))
+        if (k == Key.EQUALS) answer(one)?.let { return it }
+        if (given.none { it is Expr.Eq }) return written(k, given)
+        return Expr.Eq(written(k, given.map { (it as? Expr.Eq)?.a ?: it }), written(k, given.map { (it as? Expr.Eq)?.b ?: it }))
+    }
+
+    private fun written(k: Key, given: List<Expr>): Expr {
+        val a = given[0]
+
+        fun call(name: String, vararg args: Expr) = Expr.Call(name, args.toList())
+
+        fun percent(b: Expr) = Expr.Div(b, HUNDRED)
+
+        fun inUnit(e: Expr) = if (degrees) inDegrees(e) else e
+        return when (k) {
+            Key.SUM -> given.singleOrNull() ?: Expr.Add(given)
+            Key.PRODUCT -> given.singleOrNull() ?: Expr.Mul(given)
+            in SIGNS -> together(k, a, given[1])
+            Key.ROOT -> {
+                val n = exact(given[1])?.r?.takeIf { it.isInteger && it.num.bitLength() < 31 && it.sign > 0 }?.num?.toInt()
+                if (n != null) Expr.Root(a, n) else Expr.Pow(a, Expr.Div(Expr.int(1), given[1]))
+            }
+            Key.MIN -> call("Min", a, given[1])
+            Key.MAX -> call("Max", a, given[1])
+            Key.MOD -> call("Mod", a, given[1])
+            Key.PCT -> Expr.Mul(listOf(a, percent(given[1])))
+            Key.PCT_ADD -> Expr.Mul(listOf(a, together(Key.ADD, Expr.int(1), percent(given[1]))))
+            Key.PCT_SUB -> Expr.Mul(listOf(a, together(Key.SUB, Expr.int(1), percent(given[1]))))
+            Key.PCT_CHANGE -> Expr.Mul(listOf(Expr.Div(together(Key.SUB, given[1], a), a), HUNDRED))
+            Key.PCT_TOTAL -> Expr.Mul(listOf(Expr.Div(given[1], a), HUNDRED))
+            Key.SQUARE -> Expr.Pow(a, Expr.int(2))
+            Key.INV -> Expr.Div(Expr.int(1), a)
+            Key.SQRT -> Expr.Root(a)
+            Key.NEG -> Expr.Neg(a)
+            Key.ABS -> call("Abs", a)
+            Key.WHOLE -> call("IntegerPart", a)
+            Key.FRACTION -> call("FractionalPart", a)
+            Key.SIN -> call("Sin", angle(a))
+            Key.COS -> call("Cos", angle(a))
+            Key.TAN -> call("Tan", angle(a))
+            Key.ASIN -> inUnit(call("ArcSin", a))
+            Key.ACOS -> inUnit(call("ArcCos", a))
+            Key.ATAN -> inUnit(call("ArcTan", a))
+            Key.LN -> call("Log", a)
+            Key.LOG -> Functions.log(a)
+            Key.EXP -> Expr.Pow(Expr.Sym("e"), a)
+            Key.TEN_POW -> Expr.Pow(Expr.int(10), a)
+            Key.DIFF -> call("D", a, Expr.Sym(letter(a)))
+            Key.INTEGRATE -> call("Integrate", a, Expr.Sym(letter(a)))
+            // The rest only gives it another shape.
+            else -> a
         }
     }
 
     // --- Equations ---
+
+    /** The 2 of x = 2, or null if [e] is something else. */
+    private fun answer(e: Expr): Expr? = (e as? Expr.Eq)?.takeIf { it.a is Expr.Sym && it.b.unknowns.isEmpty() }?.b
 
     /** The solutions as x = 2 and x = 3, one value each. */
     fun solve(v: Value): List<Value> {
@@ -254,6 +317,7 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         const val MAX_FACTOR_BITS = 200
         const val MAX_READABLE = 50
         val HALF_TURN = Rational.of(180)
+        val HUNDRED = Expr.int(100)
         val DEGREE = Expr.Sym("°")
         val PI = Expr.Sym("π")
     }

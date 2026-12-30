@@ -53,7 +53,7 @@ class WorksheetTest : UiTest() {
 
     @Suppress("DEPRECATION")
     private fun sharedPicture(name: String): Bitmap {
-        val send = sent("As a picture")
+        val send = sent("Picture")
         assertEquals("image/png", send.type)
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         val bytes = ui.activity.contentResolver
@@ -93,7 +93,7 @@ class WorksheetTest : UiTest() {
         assertOnPaper(sharedPicture("shared"))
         // The stack is as it was, and it can be shared again.
         assertEquals(8, state.session.now.stack.size)
-        assertEquals("Shelf for the kitchen", sent("As a picture").getStringExtra(Intent.EXTRA_SUBJECT))
+        assertEquals("Shelf for the kitchen", sent("Picture").getStringExtra(Intent.EXTRA_SUBJECT))
         tapNamed("Back")
         assertEquals(Page.CALCULATOR, state.page)
     }
@@ -105,7 +105,7 @@ class WorksheetTest : UiTest() {
         for (text in listOf("-5/2", "x=(-b+√(b^2-4a*c))/(2a)", "1.5E30", "-0.1")) on(Action.Paste(text))
         val before = stack()
         tapNamed("Share")
-        val send = sent("As text")
+        val send = sent("Text")
         assertEquals("text/plain", send.type)
         val text = send.getStringExtra(Intent.EXTRA_TEXT)!!
         assertTrue(text, text.startsWith("1/3\n√(x+1)\n1/27\n19.99\n2√2\n(1+√5)/2\n42\n-5/2\n"))
@@ -124,6 +124,109 @@ class WorksheetTest : UiTest() {
         receive("hello, world!")
         assertEquals("7", stack())
         assertNotNull(state.session.error)
+    }
+
+    /** Shelves: 4.2 × 3.5, less 2.2, for 19 % more, and a long sum. */
+    private fun calculate() {
+        for (text in listOf("4.2", "3.5")) on(Action.Paste(text))
+        type(Key.MUL, Key.D2, Key.DOT, Key.D2, Key.SUB, Key.D1, Key.D9, Key.PCT_ADD, Key.D7, Key.DIV)
+        on(Action.Paste("1/3"))
+        type(Key.D4, Key.INV, Key.ADD)
+    }
+
+    private fun steps() = state.session.now.worksheet.steps.map { it.text }
+
+    @Spec("SHARE-6", "SHARE-7", "SHARE-9")
+    @Test
+    fun theWayToTheResultCanBeSharedAndUsedAgain() {
+        calculate()
+        val before = state.session.now.worksheet
+        assertEquals(5, before.steps.size)
+        tapNamed("Share")
+        ui.onNodeWithTag("title field").performTextInput("Shelf")
+        settle()
+        draw("steps")
+        assertOnPaper(sharedPicture("sharedsteps"))
+        val text = sent("Text").getStringExtra(Intent.EXTRA_TEXT)!!
+        assertTrue(text, text.startsWith("Shelf\n") && "\n\n1. 4.2 × 3.5 = 14.7\n2. 14.7 − 2.2 = 12.5\n" in text)
+
+        // The stack alone is as it always was.
+        tapText("Stack only")
+        ui.onNodeWithTag("step1").assertDoesNotExist()
+        assertEquals("2.125\n7/12", sent("Text").getStringExtra(Intent.EXTRA_TEXT))
+        tapText("With steps")
+
+        // Back to 14.7, from the sheet.
+        tapTag("step1")
+        assertEquals(Page.CALCULATOR, state.page)
+        assertEquals("2.125 | 7/12 | 14.7", stack())
+        type(Key.UNDO)
+        assertEquals("2.125 | 7/12", stack())
+
+        // The other phone has a stack of its own.
+        type(Key.CLEAR, Key.D8, Key.ENTER)
+        receive(text)
+        assertEquals("8 | 2.125 | 7/12", stack())
+        assertEquals(before.steps.map { it.text }, steps())
+        checkSaved()
+        type(Key.UNDO)
+        assertEquals("8", stack())
+    }
+
+    @Spec("SHARE-8", "SHOW-7")
+    @Test
+    fun notesGetMarkdownWithRoundedNumbers() {
+        calculate()
+        on(Action.Change(state.settings.copy(places = 2)))
+        draw("rounded")
+        tapNamed("Share")
+        val send = sent("Markdown")
+        assertEquals("text/plain", send.type)
+        val text = send.getStringExtra(Intent.EXTRA_TEXT)!!
+        assertTrue(text, "\n1. $4.20 \\times 3.50 = 14.70$\n" in text && "\n- $2.13$\n" in text)
+        draw("stepsrounded")
+    }
+
+    @Spec("SHARE-6")
+    @Test
+    @Config(sdk = [OLDEST, NEWEST], qualifiers = PHONE_AT_NIGHT)
+    fun aLongSumGoesOnInTheNextRow() {
+        for (i in 1..20) on(Action.Paste("${i * 37 % 100}.${i * 7}"))
+        type(Key.SUM)
+        for (text in listOf("(x+1)^2/(x-1)", "x^2-4=0", "sin(x)")) on(Action.Paste(text))
+        type(
+            Key.DIFF,
+            Key.D3,
+            Key.D0,
+            Key.SIN,
+            Key.D2,
+            Key.SQRT,
+            Key.APPROX,
+            Key.D1,
+            Key.D7,
+            Key.SPACE,
+            Key.D5,
+            Key.MOD,
+            Key.X,
+            Key.INTEGRATE,
+        )
+        tapNamed("Share")
+        draw("stepslongnight")
+        val p = sharedPicture("sharedstepslong")
+        assertOnPaper(p)
+        val right = p.width - (20 * d).toInt()
+        for (y in 0 until p.height) for (x in right until p.width) assertEquals(Color.WHITE, p.getPixel(x, y))
+        assertTrue(box("step1").height > 60 * d)
+    }
+
+    /** Then there is nothing to choose. */
+    @Spec("SHARE-6")
+    @Test
+    fun withoutStepsItIsTheStack() {
+        on(Action.Paste("1/3"))
+        tapNamed("Share")
+        ui.onNodeWithText("With steps").assertDoesNotExist()
+        assertEquals("1/3", sent("Text").getStringExtra(Intent.EXTRA_TEXT))
     }
 
     @Spec("SHARE-1", "SHARE-2")
@@ -154,7 +257,7 @@ class WorksheetTest : UiTest() {
         tapNamed("Share")
         // Where the folder should be, there is no place for one.
         ui.activity.cacheDir.apply { mkdirs() }.resolve("shared").writeText("")
-        tapText("As a picture")
+        tapText("Picture")
         picture()
         ui.waitUntil(10_000) { ShadowToast.getTextOfLatestToast() != null }
         assertTrue("no space" in ShadowToast.getTextOfLatestToast())

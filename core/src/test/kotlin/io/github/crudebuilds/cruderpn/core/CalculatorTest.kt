@@ -3,10 +3,10 @@ package io.github.crudebuilds.cruderpn.core
 import io.github.crudebuilds.cruderpn.core.maths.Format
 import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
 import io.github.crudebuilds.cruderpn.core.maths.Num
+import io.github.crudebuilds.cruderpn.core.maths.Print
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Rational
 import io.github.crudebuilds.cruderpn.core.maths.Symja
-import io.github.crudebuilds.cruderpn.core.maths.Write
 import java.util.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -242,7 +242,7 @@ class CalculatorTest {
             }
             for (v in s.now.stack) {
                 Format.show(v)
-                Write.tex(v)
+                Print().tex(v)
             }
         }
     }
