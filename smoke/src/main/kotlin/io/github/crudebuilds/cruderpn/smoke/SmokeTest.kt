@@ -2,6 +2,8 @@ package io.github.crudebuilds.cruderpn.smoke
 
 import android.content.Intent
 import android.graphics.Point
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -69,9 +71,28 @@ class SmokeTest {
     }
 
     private fun tap(vararg names: String) {
-        for (name in names) {
-            see(name)
-            device.findObject(By.pkg(APP).desc(name)).click()
+        for (name in names) middle(name).let { device.click(it.x, it.y) }
+    }
+
+    /** Where something is once it stands still. What is tapped while it moves may already be somewhere else. */
+    private fun middle(name: String): Point {
+        see(name)
+        var last: Point? = null
+        repeat(50) {
+            val place = device.findObject(By.pkg(APP).desc(name))?.visibleCenter
+            if (place != null && place == last) return place
+            last = place
+            SystemClock.sleep(STILL)
+        }
+        throw AssertionError("$name doesn't stand still")
+    }
+
+    /** It takes its time on a slow emulator, and moves the keys when it comes. */
+    private fun waitForKeyboard() {
+        val end = SystemClock.uptimeMillis() + PATIENCE
+        while (phone.uiAutomation.windows.none { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }) {
+            assertTrue("The phone's keyboard isn't there", SystemClock.uptimeMillis() < end)
+            SystemClock.sleep(STILL)
         }
     }
 
@@ -136,11 +157,6 @@ class SmokeTest {
         see("5")
     }
 
-    private fun middle(name: String): Point {
-        see(name)
-        return device.findObject(By.pkg(APP).desc(name)).visibleCenter
-    }
-
     /** Holds something, and takes it to another place in few steps, because one that ends slowly is resting there. */
     private fun move(from: Point, to: Point) = device.drag(from.x, from.y, to.x, to.y, 10)
 
@@ -169,8 +185,9 @@ class SmokeTest {
     @Test
     fun theFilterFindsAFunction() {
         tap("1", "2", "Functions", "Filter functions")
-        // The phone's keyboard is open, and the key is above it.
         field().text = "x^2"
+        // The key is above it.
+        waitForKeyboard()
         tap("Square")
         see("144")
         tap("Last function: Square")
@@ -242,17 +259,19 @@ class SmokeTest {
     fun workGoesOnFromWhatWasShared() {
         tap("1", "Space", "3", "Divide")
         see("1/3")
-        tap("4", "2", "Enter", "Share")
-        val picture = share("As a picture")
+        tap("4", "2", "Enter", "2", "Times", "Share")
+        val picture = share("Picture")
         assertTrue("${picture.width} × ${picture.height}", picture.width > 300 && picture.height > 100)
-        val text = share("As text").text!!
-        assertEquals("1/3\n42", text)
+        val text = share("Text").text!!
+        assertTrue(text, text.endsWith("\n1. 42 × 2 = 84\n\nStack:\n1/3\n84"))
 
         // As if it was a new day, or another phone.
         clear()
         send(text)
         see("1/3")
-        see("42")
+        see("84")
+        tap("Share")
+        see("42 × 2 = 84")
     }
 
     private fun send(text: String) {
@@ -299,5 +318,8 @@ class SmokeTest {
 
         /** Emulators in a data centre are slow, and Symja has to be loaded. */
         const val PATIENCE = 60_000L
+
+        /** What is at the same place after this time stands still. */
+        const val STILL = 200L
     }
 }

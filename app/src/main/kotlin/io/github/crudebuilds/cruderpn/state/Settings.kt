@@ -23,4 +23,6 @@ data class Settings(
     val redNegatives: Boolean = true,
     val vibrate: Boolean = true,
     val layout: KeyLayout = KeyLayout(),
+    /** To how many decimal places results are rounded for the eye, or null for all there are. */
+    val places: Int? = null,
 )

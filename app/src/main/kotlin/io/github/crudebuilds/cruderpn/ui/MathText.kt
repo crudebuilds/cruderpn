@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,6 +28,8 @@ import com.hrm.latex.renderer.model.LatexConfig
 import com.hrm.latex.renderer.model.LatexFontFamilies
 import com.hrm.latex.renderer.model.LatexTheme
 import io.github.crudebuilds.cruderpn.R
+import io.github.crudebuilds.cruderpn.core.maths.Print
+import io.github.crudebuilds.cruderpn.core.maths.Value
 
 /**
  * The library is published without the KaTeX fonts it is built for, and roots only fit together with them.
@@ -92,6 +95,23 @@ fun MathText(tex: String, spoken: String, size: TextUnit, color: Color, width: D
     Box(Modifier.width(width).clearAndSetSemantics { contentDescription = spoken }, Alignment.CenterStart) {
         Fitted(tex, size, color, width, smallest)
     }
+
+/** How numbers are rounded for the screen and for paper. */
+val LocalPrint = staticCompositionLocalOf { Print() }
+
+@Composable
+fun ValueText(
+    value: Value,
+    size: TextUnit,
+    color: Color,
+    modifier: Modifier = Modifier,
+    align: Alignment = Alignment.CenterEnd,
+    smallest: Float = .5f,
+) = LocalPrint.current.run { MathText(tex(value), show(value), size, color, modifier, align, smallest) }
+
+@Composable
+fun ValueText(value: Value, size: TextUnit, color: Color, width: Dp, smallest: Float) =
+    LocalPrint.current.run { MathText(tex(value), show(value), size, color, width, smallest) }
 
 @Composable
 private fun Fitted(tex: String, size: TextUnit, color: Color, maxWidth: Dp, smallest: Float) {

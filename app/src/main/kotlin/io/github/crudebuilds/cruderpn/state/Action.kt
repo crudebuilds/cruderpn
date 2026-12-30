@@ -1,6 +1,7 @@
 package io.github.crudebuilds.cruderpn.state
 
 import io.github.crudebuilds.cruderpn.core.Key
+import io.github.crudebuilds.cruderpn.core.maths.Value
 
 /**
  * Everything that can happen on the screen. Actions go up to [CalcModel], a new [AppState] comes down.
@@ -25,6 +26,9 @@ sealed interface Action {
 
     /** Another app has shared this, whatever page is open. */
     data class Receive(val text: String) : Action
+
+    /** The results of a step in the worksheet are wanted on the stack. */
+    data class Reuse(val results: List<Value>) : Action
 
     /** Brings a level down to the line. */
     data class Edit(val level: Int) : Action

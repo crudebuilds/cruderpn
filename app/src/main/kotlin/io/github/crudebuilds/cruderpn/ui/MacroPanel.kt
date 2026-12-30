@@ -59,7 +59,6 @@ import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Macro
 import io.github.crudebuilds.cruderpn.core.Session
 import io.github.crudebuilds.cruderpn.core.maths.Format
-import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
 import io.github.crudebuilds.cruderpn.state.Board
@@ -228,7 +227,7 @@ private fun ColumnScope.Top(session: Session, redNegatives: Boolean) {
     Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Bottom, Alignment.End) {
         val hidden = stack.size - shown.size
         if (hidden > 0) Text("+$hidden", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-        for (value in shown) MathText(Write.tex(value), Format.show(value), 20.sp, colorOf(value, redNegatives), Modifier.fillMaxWidth())
+        for (value in shown) ValueText(value, 20.sp, colorOf(value, redNegatives), Modifier.fillMaxWidth())
         if (typing) Text(Format.pretty(entry.text) + "_", color = MaterialTheme.colorScheme.primary, fontSize = 20.sp, maxLines = 1)
     }
 }

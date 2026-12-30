@@ -18,7 +18,7 @@ Packages only know those further down this list. `ArchitectureTest` fails otherw
 | `….ui` | `state`, `pen`, `core` | Everything that is drawn. The only place with words, colours and icons |
 | `….pen` | `core` | What a pen does that a finger doesn't: crossing out, picking up at once, and keeping the hand away |
 | `….state` | `core` | `AppState`, `CalcModel`, saving. No Compose |
-| `….core` | `core.maths` | `Calculator`, `Session`, `Key`: the stack, the line, undo |
+| `….core` | `core.maths` | `Calculator`, `Session`, `Key`: the stack, the line, undo. `Worksheet`: the steps, and the text that is shared |
 | `….core.maths` | nothing | Numbers, expressions, parsing, writing, Symja |
 
 ## State
@@ -47,7 +47,7 @@ What lives where:
 
 | State | Where | How long |
 |---|---|---|
-| Stack, line, cursor, memories, undo steps, settings, macros, what was used last | `Saved`, in the file | Until the app is removed |
+| Stack, the steps that led to it, line, cursor, memories, undo steps, settings, macros, what was used last | `Saved`, in the file | Until the app is removed |
 | Page, function board, whether the filter is open, which macro is being edited | `SavedStateHandle` | Until the person closes the app |
 | Message, open list, picked key, held key, preview, "working" | `AppState` only | While the app runs |
 | What is being dragged or crossed out, the text of the filter, scroll positions | Next to where it is used | While it happens |
@@ -75,6 +75,8 @@ The interface tests run on both ends, `NEWEST` and `OLDEST` in `UiTest`, and so 
 
 - **Own number type instead of a library.** Exact fractions are the heart of the app: `Rational` is two `BigInteger`s and little else.
 - **Symja only where it is needed.** Everyday arithmetic works without it, at once. It sits behind the interface `Algebra`, on a thread of its own with a large stack and a time limit. That thread is the only one: Symja starts none itself, so a fault in it becomes a message.
+- **The steps of the worksheet are found by their values.** A `Calculation` holds what was worked out and what came of it. Which of them led to the stack is asked when it matters: those whose result is on it, and those whose result went into one of these. So a value needs no tag that every move, copy and save would have to carry along. The price is that a number typed again counts as the calculated one.
+- **What is shared as text is what can be read.** Nothing hidden is in it. `RandomTest` sends worksheets there and back.
 - **No dependency injection framework.** `CrudeRpnApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.
 - **No handwriting.** What can read it on the phone, without the internet, doesn't do so well enough.
 - **Own crash report.** The libraries for it are made to send reports, which this app must not do. `CrashReport` writes a file, and `ReportActivity` shows it in a process of its own.

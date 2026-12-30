@@ -1,10 +1,13 @@
 package io.github.crudebuilds.cruderpn.ui
 
+import android.os.Vibrator
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.onNodeWithText
 import io.github.crudebuilds.cruderpn.NEWEST
 import io.github.crudebuilds.cruderpn.OLDEST
@@ -53,5 +56,15 @@ class VibrationTest : UiTest() {
         Settings.System.putInt(ui.activity.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 0)
         on(Action.Open(Page.SETTINGS))
         ui.onNodeWithText("Nothing to feel now", substring = true).assertExists()
+    }
+
+    /** As many tablets are, also some that come with a pen. */
+    @Spec("KEY-7")
+    @Test
+    fun theSettingSaysWhenThereIsNoMotor() {
+        shadowOf(ui.activity.getSystemService(Vibrator::class.java)).setHasVibrator(false)
+        on(Action.Open(Page.SETTINGS))
+        ui.onNodeWithText("This device can’t vibrate", substring = true).assertExists().assertIsNotEnabled().assertIsOff()
+        draw("settingsnomotor")
     }
 }

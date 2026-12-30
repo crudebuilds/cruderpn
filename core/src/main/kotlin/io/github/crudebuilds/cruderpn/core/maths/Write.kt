@@ -1,35 +1,27 @@
 package io.github.crudebuilds.cruderpn.core.maths
 
-/** Writes expressions: as typed text, and as LaTeX for the display. */
+/** Writes expressions as typed text, exactly, so that they can be read again. For how they look, see [Print]. */
 object Write {
     private const val EQUATION = 0
-    private const val ADD = 1
-    private const val MUL = 2
-    internal const val NEG = 2
-    private const val POW = 3
-    private const val ATOM = 4
+    internal const val ADD = 1
+    internal const val MUL = 2
+    internal const val POW = 3
+    internal const val ATOM = 4
 
-    /** How tightly an expression holds together, which decides where it needs brackets. */
-    internal fun level(e: Expr): Int = when (e) {
+    /** How tightly an expression holds together, which decides where it needs brackets. That depends on how numbers are [written]. */
+    internal fun level(e: Expr, written: (Num) -> String = Format::edit): Int = when (e) {
         is Expr.Eq -> EQUATION
         is Expr.Add -> ADD
-        is Expr.Neg -> NEG
-        is Expr.Mul, is Expr.Div -> MUL
+        is Expr.Neg, is Expr.Mul, is Expr.Div -> MUL
         is Expr.Pow -> POW
-        is Expr.Lit -> level(e.n)
+        is Expr.Lit -> if (e.n.r.sign < 0 || written(e.n).any { it == '/' || it == 'E' }) MUL else ATOM
         is Expr.Sym, is Expr.Root, is Expr.Call, is Expr.Items -> ATOM
     }
 
-    private fun level(n: Num): Int = when {
-        n.r.sign < 0 -> NEG
-        Format.plain(n).any { it == '/' || it == 'E' } -> MUL
-        else -> ATOM
-    }
+    internal fun startsWithMinus(e: Expr) = e is Expr.Neg || (e is Expr.Lit && e.n.r.sign < 0)
 
-    private fun joinTerms(terms: List<String>) =
+    internal fun joinTerms(terms: List<String>) =
         terms.withIndex().joinToString("") { (k, t) -> if (k == 0 || t.startsWith("-")) t else "+$t" }
-
-    // --- As typed ---
 
     fun text(v: Value): String = text(v.expr)
 
@@ -48,12 +40,17 @@ object Write {
     }
 
     /** In brackets if it holds together less tightly than [min]. */
-    private fun text(e: Expr, min: Int) = if (level(e) < min) "(${text(e)})" else text(e)
+    internal fun text(e: Expr, min: Int) = if (level(e) < min) "(${text(e)})" else text(e)
+
+    /** Beside others with a sign between them. */
+    internal fun factor(f: Expr, first: Boolean) = text(f, MUL).let { if (!first && it.startsWith("-")) "($it)" else it }
 
     private fun productText(factors: List<Expr>): String {
+        withoutMinus(factors[0])?.let { return "-" + productText(listOf(it) + factors.drop(1)) }
         val b = StringBuilder()
         factors.forEachIndexed { k, f ->
-            val t = if (f is Expr.Div || (k > 0 && level(f) == NEG)) "(${text(f)})" else text(f, MUL)
+            val apart = f is Expr.Mul || isFraction(f) || (k > 0 && level(f) == MUL)
+            val t = if (apart) "(${text(f)})" else text(f, MUL)
             // 2x, 2√3, 2(x+1) and x° need no sign.
             val ended = b.lastOrNull()?.let { it.isDigit() || it in ")°" } == true
             val starts = t[0].isLetter() || t[0] in "√("
@@ -63,66 +60,11 @@ object Write {
         return b.toString()
     }
 
+    private fun isFraction(e: Expr) = e is Expr.Div || (e is Expr.Lit && '/' in text(e))
+
     private fun rootText(e: Expr.Root): String {
         if (e.n != 2) return "root(${e.n},${text(e.a)})"
         val t = text(e.a, ATOM)
         return if (t.length == 1 || t.all(Char::isDigit) || t.startsWith("(")) "√$t" else "√($t)"
-    }
-
-    // --- LaTeX ---
-
-    private val FUNCTIONS = listOf("sin", "cos", "tan", "ln", "log").associateWith { "\\$it" } +
-        listOf("sin", "cos", "tan").associate { "a$it" to "\\arc$it" }
-
-    /** The degree sign has a base of its own, because x² has something up there already. */
-    private val SIGNS = mapOf("π" to "\\pi ", "°" to "{}^{\\circ}")
-
-    fun tex(v: Value): String = when (v) {
-        is Num -> tex(v)
-        is Form -> tex(v.e)
-    }
-
-    fun tex(n: Num): String {
-        val s = Format.plain(n)
-        val t = s.removePrefix("-")
-        val body = when {
-            '/' in t -> "\\frac{${t.substringBefore('/')}}{${t.substringAfter('/')}}"
-            t.startsWith("1E") -> "10^{${t.drop(2)}}"
-            'E' in t -> "${t.substringBefore('E')}\\times 10^{${t.substringAfter('E')}}"
-            else -> t
-        }
-        return if (s.startsWith("-")) "-$body" else body
-    }
-
-    fun tex(e: Expr): String = when (e) {
-        is Expr.Lit -> tex(e.n)
-        is Expr.Sym -> SIGNS[e.name] ?: e.name
-        is Expr.Neg ->
-            "-" +
-                if (level(e.a) == ADD || e.a is Expr.Neg || (e.a is Expr.Lit && e.a.n.isNegative)) bracketsTex(e.a) else tex(e.a)
-        is Expr.Add -> joinTerms(e.terms.map { tex(it, MUL) })
-        is Expr.Mul -> productTex(e.factors)
-        is Expr.Div -> "\\frac{${tex(e.a)}}{${tex(e.b)}}"
-        is Expr.Pow -> (if (e.a is Expr.Call) bracketsTex(e.a) else tex(e.a, ATOM)) + "^{${tex(e.b)}}"
-        is Expr.Root -> (if (e.n == 2) "\\sqrt" else "\\sqrt[${e.n}]") + "{${tex(e.a)}}"
-        is Expr.Call -> callTex(e)
-        is Expr.Eq -> tex(e.a) + "=" + tex(e.b)
-        is Expr.Items -> e.items.joinToString(", ") { tex(it) }
-    }
-
-    private fun tex(e: Expr, min: Int) = if (level(e) < min) bracketsTex(e) else tex(e)
-
-    private fun bracketsTex(e: Expr) = "\\left(${tex(e)}\\right)"
-
-    private fun productTex(factors: List<Expr>) = factors.withIndex().joinToString("") { (k, f) ->
-        val t = if (k > 0 && level(f) == NEG) bracketsTex(f) else tex(f, MUL)
-        // 2x and 2√3 need no sign, 2·3 does.
-        if (k > 0 && (t[0].isDigit() || t.startsWith("\\frac"))) "\\cdot $t" else t
-    }
-
-    private fun callTex(e: Expr.Call): String {
-        if (e.name == "Abs" && e.args.size == 1) return "\\left|${tex(e.args[0])}\\right|"
-        val (name, args) = Functions.typed(e)
-        return (FUNCTIONS[name] ?: "\\mathrm{$name}") + args.joinToString(", ", "\\left(", "\\right)") { tex(it) }
     }
 }

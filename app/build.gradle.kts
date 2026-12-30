@@ -17,8 +17,8 @@ android {
         // Android 10. Before raising it, see "Which phones" in docs/ARCHITECTURE.md.
         minSdk = 29
         targetSdk = 37
-        versionCode = 17
-        versionName = "0.8-rc3"
+        versionCode = 19
+        versionName = "0.8-rc4"
     }
     // Android only accepts an update signed with the same key. Everyone who has this file, which git ignores, signs the preview alike.
     val previewKey = rootProject.file("preview.jks")
@@ -34,7 +34,7 @@ android {
             // Has no signing on purpose. The Release workflow signs it where none of the code that builds it can see the key, see docs/RELEASING.md.
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.pro")
         }
-        // The release, signed for trying out. It installs beside a released version instead of replacing it.
+        // The release, signed for trying out. It installs beside a released version instead of replacing it, with a name of its own.
         create("preview") {
             initWith(getByName("release"))
             applicationIdSuffix = ".test"

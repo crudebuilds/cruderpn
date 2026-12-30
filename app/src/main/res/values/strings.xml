@@ -154,8 +154,13 @@
     <!-- Sharing -->
     <string name="share">Share</string>
     <string name="worksheet">Worksheet</string>
-    <string name="share_text">As text</string>
-    <string name="share_picture">As a picture</string>
+    <string name="share_text">Text</string>
+    <string name="share_picture">Picture</string>
+    <string name="share_markdown">Markdown</string>
+    <string name="with_steps">With steps</string>
+    <string name="without_steps">Stack only</string>
+    <string name="worksheet_stack">Stack</string>
+    <string name="reuse">Put the result on the stack</string>
     <string name="no_space">The picture couldn’t be made. There may be no space left on the phone.</string>
     <string name="worksheet_title">Title, if you like</string>
 
@@ -170,9 +175,14 @@
     <string name="phone_colours_text">Follows your wallpaper</string>
     <string name="red_negatives">Negative numbers in red</string>
     <string name="red_negatives_text">A slight tint on the stack</string>
+    <string name="decimals">Decimal places</string>
+    <!-- 1 is the number of places, 2 what a number looks like with that many. -->
+    <string name="decimals_all">All, as in %1$s</string>
+    <string name="decimals_some">%1$d, as in %2$s</string>
     <string name="input">Input</string>
     <string name="vibrate">Vibrate on key press</string>
     <string name="vibrate_blocked">Nothing to feel now: vibration on touch is off in the phone’s own settings.</string>
+    <string name="vibrate_impossible">This device can’t vibrate. Many tablets have no motor for it.</string>
     <string name="key_layout">Key layout</string>
     <string name="layout_modern">Modern</string>
     <string name="layout_classic">Classic RPN</string>

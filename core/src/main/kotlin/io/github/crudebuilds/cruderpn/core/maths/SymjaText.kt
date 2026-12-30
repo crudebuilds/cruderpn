@@ -57,7 +57,7 @@ internal object SymjaText {
     /** Symja has the highest power last. A sum shouldn't start with a minus if it can start without. */
     private fun sum(e: Expr.Add): Expr {
         val terms = if (e.unknowns.isEmpty()) e.terms else e.terms.reversed()
-        val first = terms.indexOfFirst { Write.level(it) != Write.NEG }
+        val first = terms.indexOfFirst { !Write.startsWithMinus(it) }
         return Expr.Add(if (first > 0) listOf(terms[first]) + terms.filterIndexed { k, _ -> k != first } else terms)
     }
 

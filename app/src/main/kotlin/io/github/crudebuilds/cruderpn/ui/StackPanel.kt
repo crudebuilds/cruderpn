@@ -67,7 +67,6 @@ import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.State
 import io.github.crudebuilds.cruderpn.core.maths.Format
 import io.github.crudebuilds.cruderpn.core.maths.Value
-import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.core.maths.isNegative
 import io.github.crudebuilds.cruderpn.pen.PenOnItem
 import io.github.crudebuilds.cruderpn.pen.crossOut
@@ -336,7 +335,7 @@ private fun Level(
             Text("$level", Modifier.testTag("number$level"), quiet, fontSize = 14.sp)
             val size = if (level == 1) 32.sp else 24.sp
             val color = colorOf(value, redNegatives, if (chosen) colors.onSecondaryContainer else colors.onSurface)
-            MathText(Write.tex(value), Format.show(value), size, color, Modifier.weight(1f).testTag("level$level"))
+            ValueText(value, size, color, Modifier.weight(1f).testTag("level$level"))
         }
         if (on) {
             val frame = RoundedCornerShape(14.dp)

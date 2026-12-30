@@ -5,11 +5,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class WriteTest {
-    private fun tex(typed: String) = Write.tex(Expr.parse(typed).toValue())
-
     @Spec("SHOW-1")
     @Test
     fun `maths looks as it does in print`() {
+        fun tex(typed: String) = Print().tex(Expr.parse(typed))
         assertEquals("\\frac{1}{3}+\\frac{1}{4}", tex("1/3+1/4"))
         assertEquals("2\\sqrt{2}", tex("2√2"))
         assertEquals("\\left(x+1\\right)^{2}", tex("(x+1)^2"))
@@ -21,7 +20,35 @@ class WriteTest {
         assertEquals("\\sin\\left(30{}^{\\circ}\\right)", tex("sin(30°)"))
         assertEquals("\\arctan\\left(x\\right)", tex("atan(x)"))
         assertEquals("\\ln\\left(2\\right)+\\log\\left(2\\right)", tex("ln(2)+log(2)"))
-        assertEquals("-\\frac{1}{3}", Write.tex(Num(Rational.parse("-1/3"))))
+        assertEquals("\\frac{d}{dx}\\left(x^{2}\\right)", tex("diff(x^2,x)"))
+        assertEquals("\\int \\left(x+1\\right)\\,dx", tex("int(x+1,x)"))
+        assertEquals("17\\bmod 5", tex("mod(17,5)"))
+        assertEquals("x\\cdot \\frac{1}{3}", tex("x*(1/3)"))
+        assertEquals("-\\frac{1}{3}", Print().tex(Num(Rational.parse("-1/3"))))
+    }
+
+    @Spec("SHOW-7")
+    @Test
+    fun `decimals can be rounded to look at them`() {
+        fun shown(places: Int, typed: String) = Print(places).show(Expr.parse(typed).asCalculated().toValue()).replace('−', '-')
+        assertEquals("1.22", shown(2, "1.22444545"))
+        assertEquals("12.50", shown(2, "12.5"))
+        assertEquals("-0.67", shown(2, "-0.666"))
+        assertEquals("1", shown(0, "1.22444545"))
+        assertEquals("0.00", shown(2, "0.0"))
+        // These say exactly what they are.
+        for (exact in listOf("5", "1/3", "√2", "123456789012345678")) assertEquals(exact, shown(2, exact))
+        // Nothing is shown as less than it is.
+        assertEquals("1.23E-3", shown(2, "0.00123"))
+        assertEquals("1.00E-3", shown(2, "0.0009999"))
+        assertEquals("1E-3", shown(0, "0.0012"))
+        assertEquals("1.23E15", shown(2, "1234567890123456.7"))
+        assertEquals("1234567890.12", shown(2, "1234567890.123"))
+        assertEquals("12345678901.2", shown(2, "12345678901.234"))
+        assertEquals("1.22444545", Print().show(Num.parse("1.22444545")!!))
+        // Formulas too, and what is small there needs brackets of its own.
+        assertEquals("1.22x", Print(2).tex(Expr.parse("1.22444545x")))
+        assertEquals("\\left(1.00\\times 10^{-3}\\right)^{x}", Print(2).tex(Expr.parse("0.001^x")))
     }
 
     @Spec("SHARE-4")

@@ -48,14 +48,14 @@ class MacroTest : UiTest() {
         for (text in listOf("1/3", "1/4", "-2", "√2")) on(Action.Paste(text))
         type(Key.D5)
         press(Key.ADD)
-        assertShown("result", "√2+43/12")
+        assertShown("result", "43/12+√2")
         assertEquals("1/3 | 1/4 | -2 | √2", stack())
         // Nothing of it is cut off.
         ui.mainClock.advanceTimeBy(1000)
         draw("sum")
         key(Key.ADD).performTouchInput { up() }
         settle()
-        assertEquals("√2+43/12", stack())
+        assertEquals("43/12+√2", stack())
         assertNull(state.held)
         type(Key.UNDO)
         assertEquals("1/3 | 1/4 | -2 | √2" to "5", stack() to line())

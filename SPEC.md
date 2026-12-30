@@ -4,7 +4,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 
 - Each requirement has a number, and at least one test marked `@Spec("…")` with it. `SpecTest` fails if one is missing, or if a test names a requirement that isn't here.
 - The tables are tests themselves. `SpecTest` types the keys on the left into an empty calculator and compares the stack with the right side, from the highest level to level 1, separated by `;`.
-  `!` stands for a message, followed by the stack if it matters. STO:A and RCL:A are the memories.
+  `!` stands for a message, followed by the stack if it matters. STO:A and RCL:A are the memories. Where the column is headed Steps, it is the lines of the worksheet.
 
 ## 1. Principles
 
@@ -12,7 +12,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 - **GEN-2** The pen is a full way to use the calculator, not an extra. Pressing keys, moving, combining and deleting all work with the pen alone.
 - **GEN-3** Everything stays on the phone, unless the person shares it (SHARE-1) or sends a report (GEN-7). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
-- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
+- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the steps that led to it, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 - **GEN-6** It runs on Android 10 and later, and is made for the newest version. Older phones aren't worth keeping the code back for.
 - **GEN-7** If the app fails all the same, it doesn't just disappear: a page says so and shows a report of what went wrong, with the version, the phone and the place in the program. One button copies it, for a bug report, and one puts it into an e-mail to the makers, which the person can read and change before sending it. Nothing is sent by itself. From there the work goes on where it stopped. A fault while the app isn't on the screen is shown the next time it is opened.
 - **GEN-8** No value gets so large that it couldn't be drawn or saved any more: one with more than 10,000 parts, or with more than 100 inside each other, such as the sine of x taken fifty times, is called too large, and everything stays as it was.
@@ -262,6 +262,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `2 √ 2 − ABS` | `2−√2` |
 | `3 √ 2 ÷ 270 xʸ` | `1.35915991579E−17` |
 | `2 √ 1 +` | `1+√2` |
+| `2 x ENTER 1 +` | `2x+1` |
 | `5 STO:A CLEAR () RCL:A x ENTER =` | `5x` |
 | `2 √ 1.5 +` | `2.91421356237` |
 | `2 π ×` | `2π` |
@@ -303,6 +304,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 - **SHOW-4** Negative values on the stack are slightly red. That goes by the value, not the sign: 1 − √5 is, 5 − 1 is not, and what has a letter or is an equation never is. The minus sign always stays, so nothing depends on seeing the colour. It can be switched off.
 - **SHOW-5** Where there is more than fits, a slim bar says so: beside the stack, the keys, the lists of C, M and L, a long macro and the settings.
 - **SHOW-6** An empty stack is just empty: no text takes its place, and a key that finds nothing there does nothing, without a message.
+- **SHOW-7** Decimals show up to 12 digits. A setting rounds them to a number of places instead, from 0 to 6, which are then always there: 1.22444545 shows as 1.22 and 12.5 as 12.50. Whole numbers, fractions and roots stay what they are. What would become nothing, or has more digits than fit, is still shown: 0.00123 as 1.23 × 10⁻³. Only the look changes: calculating, editing, copying and sharing as text go on with all digits.
 
 ## 5. Pen
 
@@ -336,7 +338,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-4** A hardware keyboard works too, also in the macro editor.
 - **KEY-5** An update may change a layout that was never arranged, but not one that was.
 - **KEY-6** Holding + adds up the whole stack, holding × multiplies it. With a level selected, that is from there up. While the key is held, everything that takes part is highlighted and the result is shown, and only letting go carries it out. Moving away drags the key instead, and changes nothing. Both are also keys of their own that can be placed.
-- **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, the setting here says so.
+- **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, or if it has no motor for that, the setting here says so.
 - **KEY-8** The functions come in three groups: angles and logarithms, algebra, and percent with other numbers. Tabs beside the 123 key switch between them, and the group that was used last is in front the next time. The last row is the same in all three.
 - **KEY-9** The magnifier beside the tabs opens a filter over the functions of all groups, and whatever else works on the stack. It leaves those with a name or a sign where a word begins with what is typed, or, if there are none, where it is anywhere. So *sin* finds sin and sin⁻¹, but not cosine, and *asin* finds sin⁻¹. The phone's keyboard doesn't cover them, and what doesn't fit scrolls. Done on that keyboard uses the function if only one is left. The cross, the back button and a function that was used end the filter.
 - **KEY-10** Holding 3 gives π at once, just as the π key would, also between brackets and in a field. The 3 itself isn't typed then. A small π on the key says so.
@@ -357,13 +359,56 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 9. Sharing
 
-- **SHARE-1** The stack can be handed to another app as a worksheet: a picture of the whole stack as in print, in the order of the screen. The person picks the app, and only that one can read the picture. If there is no space for the picture, the app says so.
+- **SHARE-1** The stack can be handed to another app as a worksheet: a picture of the whole of it as in print, in the order of the screen. The person picks the app, and only that one can read the picture. If there is no space for the picture, the app says so.
 - **SHARE-2** The worksheet is shown before anything is sent. It is always dark on white, whatever the screen looks like, and carries the date and, if one is typed, a title.
 - **SHARE-3** Values too wide for the sheet become smaller until they fit. Nothing is cut off.
 - **SHARE-4** The stack can also be shared as text to go on with, one value on each line, so that a table gets a column. Fractions, roots and formulas stay what they are. Decimals that don't end have 15 digits, three more than the screen.
 - **SHARE-5** Text that is shared with the app goes on the stack, below what is there, in one step that undo takes back. What was shared by SHARE-4 gives the same stack again. The same text isn't taken twice when the app is opened again or the phone is turned, and none is lost while the app is still starting.
 
+- **SHARE-6** The worksheet can show the steps too, which is what it does where there are any: each calculation that led to what is on the stack, one line for each, in the order they were made, and the stack below. Moving, copying, typing and changing a sign are no steps, and neither is what was undone or isn't needed for what is there now. What says nothing, such as 1/3 = 1/3, is left out. ≈ says that the result is rounded, ⇒ that one equation follows from another. The last 100 are kept.
+
+| Keys | Steps |
+|---|---|
+| `4.2 ENTER 3.5 × 2.2 −` | `4.2 × 3.5 = 14.7 ; 14.7 − 2.2 = 12.5` |
+| `1 ENTER 2 + 5 ENTER 4 + SWAP DROP 2 ×` | `5 + 4 = 9 ; 9 × 2 = 18` |
+| `2 ENTER 3 + 5 ENTER 4 + UNDO ⌫ 2 ×` | `2 + 3 = 5 ; 5 × 2 = 10` |
+| `1 ENTER 3 ÷` |  |
+| `1 ENTER 3 ÷ 1 ENTER 4 ÷ +` | `1/3 + 1/4 = 7/12` |
+| `6 ENTER 4 ÷ 5 +/− ×` | `6 / 4 = 3/2 ; 3/2 × (−5) = −15/2` |
+| `1 ENTER 2 + 5 ÷` | `1 + 2 = 3` |
+| `1 ENTER 2 + +/− 5 ×` | `1 + 2 = 3 ; −3 × 5 = −15` |
+| `1 ENTER 2 + ENTER ×` | `1 + 2 = 3 ; 3 × 3 = 9` |
+| `12.5 ENTER 3 ENTER 4 +/− SUM` | `12.5 + 3 − 4 = 11.5` |
+| `2 ENTER 3 ENTER 4 PRODUCT` | `2 × 3 × 4 = 24` |
+| `12.5 ENTER 7 ÷` | `12.5 / 7 ≈ 1.78571428571429` |
+| `119 ENTER 19 −%` | `119 × (1−19/100) = 96.39` |
+| `100 ENTER 19 +%` | `100 × (1+19/100) = 119` |
+| `200 ENTER 15 %` | `200 × 15/100 = 30` |
+| `80 ENTER 100 Δ%` | `(100−80)/80 × 100 = 25` |
+| `200 ENTER 50 %of` | `50/200 × 100 = 25` |
+| `9 √ 3 xʸ` | `√9 = 3 ; 3^3 = 27` |
+| `8 ENTER 3 ʸ√x` | `root(3,8) = 2` |
+| `2 √ ½.5` | `√2 ≈ 1.4142135623731` |
+| `2 √ ½.5 ½.5` |  |
+| `3.14159 .00` | `3.14159 ≈ 3.14` |
+| `17 ENTER 5 MOD` | `mod(17,5) = 2` |
+| `3 ENTER 8 MAX` | `max(3,8) = 8` |
+| `7.25 WHOLE` | `trunc(7.25) = 7` |
+| `30 SIN` | `sin(30°) = 1/2` |
+| `1 ENTER 2 ÷ ASIN` | `180asin(1/2) / π = 30` |
+| `7 STO:A CLEAR () RCL:A + 1 =` | `7 + 1 = 8` |
+| `x x² DIFF` | `diff(x^2,x) = 2x` |
+| `2 x INTEGRATE` | `int(2x,x) = x^2` |
+| `x ENTER 1 + x² EXPAND` | `(x+1)^2 = x^2+2x+1` |
+| `2 x ENTER 78 a=b SOLVE = 3 ×` | `2x = 78 ⇒ x = 39 ; 39 × 3 = 117` |
+| `2 x ENTER 1 + 79 a=b 1 − 2 ÷` | `(2x+1) − 1 = 79 − 1 ⇒ 2x = 78 ; 2x / 2 = 78 / 2 ⇒ x = 39` |
+| `x x² 4 − SOLVE` | `x^2 − 4 = 0 ⇒ x = −2, x = 2` |
+
+- **SHARE-7** With the steps, the text begins with the title and the date, has a number in front of each step, and ends with "Stack:" and the values as in SHARE-4, so it can be read in any chat. Shared with the app, as in SHARE-5, it brings back both the stack and the steps.
+- **SHARE-8** For notes and papers, the worksheet can be shared as Markdown with LaTeX: `1. $14.7 - 2.2 = 12.5$`. That is for reading only. It isn't taken back in.
+- **SHARE-9** A tap on a step puts its result on the stack and leads back to the calculator.
+
 ## 10. Settings
 
-- **SET-1** Theme, red for negative values, layout and vibration can be set, take effect at once and are kept.
+- **SET-1** Theme, red for negative values, decimal places, layout and vibration can be set, take effect at once and are kept.
 - **SET-2** The settings show the version with the number of its build. They lead to an e-mail to the project, which names that version, to the source code and to the privacy policy, or say the address if the phone has no app for it, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.

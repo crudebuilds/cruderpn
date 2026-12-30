@@ -25,10 +25,12 @@ sin, cos, tan and their inverses in degrees or radians, logarithms and powers, a
 Made to suit you
 • Two key layouts, with a wide Enter above the digits or with Enter at the bottom. You can drag any key to another place
 • Light, dark or as your phone is set
+• All digits, or as many decimal places as you like
 • Phones, tablets, split screen and hardware keyboards
 • Labels for screen readers
 
-Share the stack as a worksheet: as a picture, or as text to go on with elsewhere.
+See how you got there
+A worksheet lists every step that led to the result, such as 14.7 − 2.2 = 12.5. Share it as a picture, as Markdown with LaTeX, or as text that the app takes back in to go on with.
 
 Private
 No ads, no account, no permissions, no internet access. Your work stays on your phone and is still there when you come back.

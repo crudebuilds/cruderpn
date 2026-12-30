@@ -1,14 +1,17 @@
 package io.github.crudebuilds.cruderpn.ui
 
 import android.content.Intent
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.util.withJson
 import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.UiTest
+import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Spec
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Page
@@ -35,6 +38,36 @@ class SettingsTest : UiTest() {
         ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
         settle()
         assertEquals(Page.CALCULATOR, state.page)
+    }
+
+    @Spec("SET-1", "SHOW-7")
+    @Test
+    fun decimalsCanBeRounded() {
+        on(Action.Paste("1.22444545"), Action.Paste("12.5"), Action.Paste("5"), Action.Paste("1/3"))
+
+        fun shown() = (4 downTo 1).map {
+            ui
+                .onNodeWithTag(
+                    "level$it",
+                    useUnmergedTree = true,
+                ).fetchSemanticsNode()
+                .config[SemanticsProperties.ContentDescription]
+                .single()
+        }
+        assertEquals(listOf("1.22444545", "12.5", "5", "1/3"), shown())
+        tapNamed("Settings")
+        tapText("Decimal places")
+        drawMenu("decimals")
+        tapTag("places 2")
+        ui.onNodeWithText("2, as in 1.22").assertIsDisplayed()
+        checkSaved()
+        tapNamed("Back")
+        assertEquals(listOf("1.22", "12.50", "5", "1/3"), shown())
+        // All digits are still there.
+        on(Action.EditInPlace(4))
+        assertEquals("1.22444545", line())
+        on(Action.Press(Key.CANCEL), Action.Change(state.settings.copy(places = null)))
+        assertEquals(listOf("1.22444545", "12.5", "5", "1/3"), shown())
     }
 
     @Spec("SET-2")

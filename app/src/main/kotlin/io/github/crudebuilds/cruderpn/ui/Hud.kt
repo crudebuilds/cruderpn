@@ -31,7 +31,6 @@ import io.github.crudebuilds.cruderpn.core.Session
 import io.github.crudebuilds.cruderpn.core.State
 import io.github.crudebuilds.cruderpn.core.maths.Format
 import io.github.crudebuilds.cruderpn.core.maths.Value
-import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.state.Aim
 import io.github.crudebuilds.cruderpn.state.Dragged
 import io.github.crudebuilds.cruderpn.state.Landing
@@ -95,9 +94,8 @@ fun AimLine(aim: Aim, now: State, result: Session?, modifier: Modifier = Modifie
 }
 
 @Composable
-private fun Maths(value: Value, modifier: Modifier = Modifier) = MathText(
-    Write.tex(value),
-    Format.show(value),
+private fun Maths(value: Value, modifier: Modifier = Modifier) = ValueText(
+    value,
     22.sp,
     MaterialTheme.colorScheme.onPrimary,
     modifier,
@@ -114,7 +112,7 @@ private fun Result(result: Session?, level: Int = result?.now?.selected ?: 1) {
         val value = result?.now?.level(level)
         when {
             error != null -> Text(wordsFor(Notice.Problem(error)), color = color, fontSize = 15.sp, maxLines = 2)
-            value != null -> MathText(Write.tex(value), Format.show(value), 28.sp, color, Modifier.weight(1f), smallest = .3f)
+            value != null -> ValueText(value, 28.sp, color, Modifier.weight(1f), smallest = .3f)
             else -> CircularProgressIndicator(Modifier.size(24.dp), color, strokeWidth = 3.dp)
         }
     }
