@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Both can be on one phone, where only the name tells them apart. -->
+    <string name="app_name">CrudeRPN Test</string>
+</resources>
