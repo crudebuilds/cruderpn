@@ -1,6 +1,7 @@
 package io.github.crudebuilds.cruderpn.ui
 
-import android.view.MotionEvent
+import android.content.Intent
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -74,6 +75,27 @@ class SettingsTest : UiTest() {
             tapText(name)
             assertTrue(ShadowToast.getTextOfLatestToast(), address in ShadowToast.getTextOfLatestToast())
         }
+    }
+
+    @Spec("SET-2")
+    @Test
+    fun anEmailNamesTheVersion() {
+        on(Action.Open(Page.SETTINGS))
+        val app = ui.activity.packageManager.getPackageInfo(ui.activity.packageName, 0)
+        val version = "CrudeRPN ${app.versionName} (build ${app.longVersionCode})"
+        ui.onNodeWithText(version).performScrollTo().assertIsDisplayed()
+        val address = "cruderpn@crudebuilds.de"
+        ui.onNodeWithText(address).performScrollTo()
+        draw("about")
+        tapText("E-mail")
+        val mail = shadowOf(ui.activity).nextStartedActivity
+        assertEquals(Intent.ACTION_SENDTO to "mailto:", mail.action to mail.dataString)
+        assertEquals(listOf(address), mail.getStringArrayExtra(Intent.EXTRA_EMAIL)!!.toList())
+        assertEquals(version, mail.getStringExtra(Intent.EXTRA_SUBJECT))
+        // A phone without a mail app.
+        shadowOf(ui.activity.application).checkActivities(true)
+        tapText("E-mail")
+        assertTrue(ShadowToast.getTextOfLatestToast(), address in ShadowToast.getTextOfLatestToast())
     }
 
     /** MIT and BSD want the names of the authors passed on, so what is under them is named in the text, next to its authors. */

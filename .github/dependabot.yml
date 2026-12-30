@@ -1,10 +1,13 @@
 # Proposes new versions once a month, each kind in one pull request. The checks say whether they work.
+# Only those that have been out for two weeks: most versions with something planted in them are found and withdrawn by then.
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 14
     groups:
       # These have to match each other.
       kotlin:
@@ -17,6 +20,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 14
     groups:
       actions:
         patterns: ["*"]

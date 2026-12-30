@@ -182,7 +182,10 @@
     <string name="reset">Reset</string>
     <string name="done">Done</string>
     <string name="about">About</string>
-    <string name="version">CrudeRPN %1$s</string>
+    <string name="version">CrudeRPN %1$s (build %2$d)</string>
+    <string name="mail">E-mail</string>
+    <string name="mail_address" translatable="false">cruderpn@crudebuilds.de</string>
+    <string name="no_mail">There is no e-mail app here. The address is %1$s</string>
     <string name="privacy">Privacy policy</string>
     <string name="privacy_text">Everything stays on this phone, unless you share it. The app has no access to the internet.</string>
     <string name="free_software">Free software under the GNU General Public License, version 3 or later.</string>
@@ -197,11 +200,9 @@
     <!-- After the app has failed -->
     <string name="report_title">Something went wrong</string>
     <string name="report_text">CrudeRPN had a fault and had to stop. Your stack is still there.\n\nThe report below helps to mend it. Please send it by e-mail, or copy it into a bug report. It stays on this phone until you do.</string>
-    <string name="report_address" translatable="false">cruderpn@crudebuilds.de</string>
     <string name="report_subject">CrudeRPN: something went wrong</string>
     <!-- The report comes last. -->
     <string name="report_mail">What I did just before:\n\n\n\n%1$s</string>
-    <string name="report_send">E-mail</string>
     <string name="report_no_mail">There is no e-mail app here. Please copy the report instead.</string>
     <string name="report_go_on">Go on</string>
 </resources>

@@ -81,7 +81,7 @@ Needs JDK 17 or later and the Android SDK (platform 37.1).
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to change something, all checks, and recipes such as adding a key
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the parts, where state lives, and why things are as they are
 - [docs/RELEASING.md](docs/RELEASING.md): how a version gets out
-- [CHANGELOG.md](CHANGELOG.md): what changed
+- [CHANGELOG.md](CHANGELOG.md): what is new in each version
 
 All words of the app are in `app/src/main/res/values/strings.xml`, ready to be translated.
 

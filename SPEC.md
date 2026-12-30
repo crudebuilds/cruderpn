@@ -366,4 +366,4 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 ## 10. Settings
 
 - **SET-1** Theme, red for negative values, layout and vibration can be set, take effect at once and are kept.
-- **SET-2** The settings lead to the source code and the privacy policy, or say where they are if the phone has no browser, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.
+- **SET-2** The settings show the version with the number of its build. They lead to an e-mail to the project, which names that version, to the source code and to the privacy policy, or say the address if the phone has no app for it, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.

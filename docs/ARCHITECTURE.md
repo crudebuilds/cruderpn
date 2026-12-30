@@ -76,7 +76,7 @@ The interface tests run on both ends, `NEWEST` and `OLDEST` in `UiTest`, and so 
 - **Own number type instead of a library.** Exact fractions are the heart of the app: `Rational` is two `BigInteger`s and little else.
 - **Symja only where it is needed.** Everyday arithmetic works without it, at once. It sits behind the interface `Algebra`, on a thread of its own with a large stack and a time limit. That thread is the only one: Symja starts none itself, so a fault in it becomes a message.
 - **No dependency injection framework.** `CrudeRpnApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.
-- **No handwriting.** The app could read it, by its own means and on the phone. It didn't work well enough, so 0.8 is without it.
+- **No handwriting.** What can read it on the phone, without the internet, doesn't do so well enough.
 - **Own crash report.** The libraries for it are made to send reports, which this app must not do. `CrashReport` writes a file, and `ReportActivity` shows it in a process of its own.
 - **Own drag source.** Compose's can't be combined with a tap or picked up by a pen at once. The rest of drag and drop is Android's own, so it works between apps.
 - **The formatter decides about style**, and warnings are errors, in Kotlin and in lint. Neither is up for discussion in a review.
