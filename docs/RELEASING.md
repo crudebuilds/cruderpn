@@ -43,11 +43,19 @@ To build a signed release on your own computer, use Build, Generate Signed App B
 
 Google takes a bundle (`.aab`) instead of an app file. Every run of the Release workflow keeps one, called `google-play`, at the bottom of its page under Actions.
 
-Before the first upload, give Google the key from above under Play App Signing, instead of letting it make one. Then the app from Google Play and the one from GitHub are signed alike,
-and each can update the other.
+For a new app Google makes a key of its own. Under Play app signing, choose "Change key" and give it a copy of the one from above. That only works before the app gets to open testing or production.
+Then the app from Google Play and the one from GitHub are signed alike, and each can update the other.
 
 The texts and pictures for the store page are in `fastlane/metadata/android/en-US`. `docs/store.sh` makes the pictures anew from the app itself, after its look has changed.
 
 Settle the price before the app is first published: Google never lets a free app become a paid one, only the other way round.
 
-The privacy policy that Google asks for is `PRIVACY.md`. In the Data safety form, the app collects and shares nothing.
+The privacy policy that Google asks for is `PRIVACY.md`, and the settings of the app lead to it, which Google asks for too. In the Data safety form, the app collects and shares nothing.
+
+Someone with a new personal account needs a closed test first, with at least 12 people who take part for 14 days without a break.
+
+## F-Droid
+
+F-Droid takes apps that have been developed in public for at least 6 months, which is the end of June 2027 here, or that already have users. It builds them from the source itself.
+Its scanner finds nothing to object to. Ask for the app to be included with a merge request at [fdroiddata](https://gitlab.com/fdroid/fdroiddata), and set `Binaries` and `AllowedAPKSigningKeys` there:
+then F-Droid compares its own build with the one from GitHub and hands that out, signed with the key from above.

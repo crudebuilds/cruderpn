@@ -76,10 +76,10 @@ fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: ()
 
             Heading(R.string.about)
             Paragraph(stringResource(R.string.version, versionName()))
-            Paragraph(stringResource(R.string.privacy))
             Paragraph(stringResource(R.string.free_software))
             val context = LocalContext.current
-            Link(R.string.source, R.string.source_text) { context.openSource() }
+            Link(R.string.privacy, R.string.privacy_text) { context.browse(R.string.privacy_url) }
+            Link(R.string.source, R.string.source_text) { context.browse(R.string.source_url) }
             Link(R.string.licences, R.string.licences_text, onLicences)
         }
     }
@@ -90,10 +90,12 @@ private fun versionName(): String = LocalContext.current.let { context ->
     remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
 }
 
-private fun Context.openSource() = try {
-    startActivity(Intent(Intent.ACTION_VIEW, getString(R.string.source_url).toUri()))
+private fun Context.browse(
+    @StringRes address: Int,
+) = try {
+    startActivity(Intent(Intent.ACTION_VIEW, getString(address).toUri()))
 } catch (_: ActivityNotFoundException) {
-    say(R.string.no_browser)
+    say(R.string.no_browser, getString(address))
 }
 
 @Composable

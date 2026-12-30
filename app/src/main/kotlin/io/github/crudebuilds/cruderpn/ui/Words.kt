@@ -14,7 +14,8 @@ import io.github.crudebuilds.cruderpn.state.Theme
 /** A short message over whatever is open. */
 fun Context.say(
     @StringRes words: Int,
-) = Toast.makeText(this, words, Toast.LENGTH_LONG).show()
+    vararg details: Any,
+) = Toast.makeText(this, getString(words, *details), Toast.LENGTH_LONG).show()
 
 @Composable
 fun wordsFor(notice: Notice): String = when (notice) {
