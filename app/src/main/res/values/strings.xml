@@ -42,6 +42,7 @@
     <string name="overflow">Too large</string>
     <string name="no_answer">No answer found</string>
     <string name="no_solution">No solution</string>
+    <string name="always_true">True for every value</string>
     <string name="too_slow">That takes too long</string>
     <string name="failed">Can’t work that out</string>
 
@@ -182,12 +183,14 @@
     <string name="done">Done</string>
     <string name="about">About</string>
     <string name="version">CrudeRPN %1$s</string>
-    <string name="privacy">Everything stays on this phone, unless you share it. The app has no access to the internet.</string>
+    <string name="privacy">Privacy policy</string>
+    <string name="privacy_text">Everything stays on this phone, unless you share it. The app has no access to the internet.</string>
     <string name="free_software">Free software under the GNU General Public License, version 3 or later.</string>
+    <string name="privacy_url" translatable="false">https://github.com/crudebuilds/cruderpn/blob/main/PRIVACY.md</string>
     <string name="source">Source code</string>
     <string name="source_text">On GitHub, in the browser</string>
     <string name="source_url" translatable="false">https://github.com/crudebuilds/cruderpn</string>
-    <string name="no_browser">There is no browser here. The address is github.com/crudebuilds/cruderpn</string>
+    <string name="no_browser">There is no browser here. The address is %1$s</string>
     <string name="licences">Licences</string>
     <string name="licences_text">Everything the app is built from</string>
 

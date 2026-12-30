@@ -151,15 +151,23 @@ fun RecordingKey(key: Key, onAction: (Action) -> Unit, modifier: Modifier) {
     }
 }
 
-/** A key that also accepts a stack level, and can be dropped on one itself. Some do more when they are held. */
+/** A key that does its work. Some are another key while they are held, which one that changes the stack shows first. */
 @Composable
 fun WorkingKey(key: Key, look: Look, onAction: (Action) -> Unit, modifier: Modifier) {
     var hover by remember { mutableStateOf(false) }
     val held = key.held
-    val hold = held?.let { Hold(nameOf(it.look), { onAction(Action.Hold(it)) }, { yes -> onAction(Action.LetGo(yes)) }) }
-    KeyButton(look, modifier.testTag("key $key"), hover, hint = (held?.look?.face as? Face.Sign)?.text) { press, name ->
-        dropTarget({ d -> (d as? Dragged.Level)?.takeIf { key.usesStack } }, { hover = it }) { onAction(Action.PressAt(it.level, key)) }
-            .tapOrDrag(Dragged.OfKey(key).takeIf { key.usesStack }, name, press, hold = hold) { onAction(Action.Tap(key)) }
+    val tap = { onAction(Action.Tap(key)) }
+    KeyButton(look, modifier.testTag("key $key"), hover, hint = held?.look?.face) { press, name ->
+        if (key.usesStack) {
+            // It also accepts a level, and can be dropped on one itself.
+            val hold = held?.let { Hold(nameOf(it.look), { onAction(Action.Hold(it)) }, { yes -> onAction(Action.LetGo(yes)) }) }
+            dropTarget({ it as? Dragged.Level }, { hover = it }) { onAction(Action.PressAt(it.level, key)) }
+                .tapOrDrag(Dragged.OfKey(key), name, press, hold = hold, onTap = tap)
+        } else if (held != null) {
+            tapOrHold(press, nameOf(held.look), { onAction(Action.Tap(held)) }, tap)
+        } else {
+            tapOrDrag(null, name, press, onTap = tap)
+        }
     }
 }
 

@@ -37,9 +37,19 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
 
     fun combine(k: Key, a: Value, b: Value): Value = when (k) {
         in SIGNS -> both(a, b) { p, q -> together(k, p, q) }
-        Key.ROOT -> both(a, b) { p, q -> Expr.Pow(p, Expr.Div(Expr.int(1), q)) }
+        Key.ROOT -> both(a, b, ::root)
+        Key.MIN -> if (number(b) < number(a)) plain(b) else plain(a)
+        Key.MAX -> if (number(b) > number(a)) plain(b) else plain(a)
         Key.EQUATION -> equation(fill(a), fill(b))
         else -> numbers(k, number(a), number(b))
+    }
+
+    /** The [n]th root. An odd one of a negative number is negative, while a power of 1/3 is the complex one, as in most of mathematics. */
+    private fun root(x: Expr, n: Expr): Expr {
+        val odd = exact(n)?.r?.let { it.isInteger && it.num.testBit(0) } == true
+        val negative = odd && decimal(x)?.let { it.r.sign < 0 } == true
+        val power = Expr.Pow(if (negative) Expr.Neg(x) else x, Expr.Div(Expr.int(1), n))
+        return if (negative) Expr.Neg(power) else power
     }
 
     private fun equation(a: Expr, b: Expr): Value {
@@ -57,8 +67,6 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
             Key.PCT_CHANGE -> price((b - a) * Num.HUNDRED / a)
             Key.PCT_TOTAL -> price(b * Num.HUNDRED / a)
             Key.MOD -> a.mod(b)
-            Key.MIN -> if (b < a) b else a
-            Key.MAX -> if (b > a) b else a
             else -> error("$k doesn't take two values")
         }
     }
@@ -83,7 +91,7 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         Key.EQUALS -> evaluate(v)
         Key.APPROX -> switchDecimal(v)
         Key.ROUND2 -> number(v).round(2)
-        Key.ABS -> number(v).let { if (it.r.sign < 0) -it else it }
+        Key.ABS -> if (number(v).r.sign < 0) change(Key.NEG, plain(v)) else plain(v)
         Key.WHOLE -> number(v).whole()
         Key.FRACTION -> number(v).let { it - it.whole() }
         Key.SIN -> sides(fill(v)) { worth(Expr.Call("Sin", listOf(angle(it)))) }
@@ -151,8 +159,11 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         return if (rounded) n else n.copy(exact = Form(e))
     }
 
-    /** A number as an angle in the unit that is set. */
-    private fun angle(x: Expr) = if (degrees && !x.any { it == DEGREE }) Expr.Mul(listOf(x, DEGREE)) else x
+    /** A number as an angle in the unit that is set, if it isn't one already. */
+    private fun angle(x: Expr) = if (degrees && !hasUnit(x)) Expr.Mul(listOf(x, DEGREE)) else x
+
+    /** Whether it has a degree sign of its own. One inside a function doesn't count: sin(10°) is a plain number. */
+    private fun hasUnit(x: Expr): Boolean = x == DEGREE || (x !is Expr.Call && x.parts.any(::hasUnit))
 
     /** What the inverse function [e] is worth in the unit that is set. */
     private fun angleOf(e: Expr.Call): Value {
@@ -175,7 +186,6 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         val equation = SymjaText.write(if (e is Expr.Eq) e else Expr.Eq(e, Expr.int(0)))
         val found = if (e.unknowns.size == 1) solveForNumbers(equation, x) else solutions("Solve($equation,$x)")
         if (found == null) throw CalcError(Problem.NO_ANSWER)
-        if (found.isEmpty()) throw CalcError(Problem.NO_SOLUTION)
         return found.distinct().map(::Form)
     }
 
@@ -183,7 +193,8 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     private fun solveForNumbers(equation: String, x: String): List<Expr>? {
         val exact = try {
             solutions("Solve($equation,$x)")
-        } catch (_: CalcError) {
+        } catch (e: CalcError) {
+            if (e.problem == Problem.NO_SOLUTION || e.problem == Problem.ALWAYS_TRUE) throw e
             null
         }
         if (exact != null && exact.all { Write.text(it).length <= MAX_READABLE }) return exact
@@ -193,6 +204,9 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     /** Null if Symja has answered with something else. */
     private fun solutions(command: String): List<Expr>? {
         val sets = (symja(command) as? Expr.Items)?.items ?: return null
+        if (sets.isEmpty()) throw CalcError(Problem.NO_SOLUTION)
+        // A solution that asks nothing of the letter.
+        if (Expr.Items(emptyList()) in sets) throw CalcError(Problem.ALWAYS_TRUE)
         return sets.flatMap { (it as? Expr.Items)?.items ?: return null }
     }
 
@@ -208,13 +222,17 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
 
     /** Puts in the memories. */
     private fun fill(e: Expr): Expr {
-        if (e !is Expr.Sym || e.name[0] !in MEMORIES) return e.map(::fill)
-        return (memory[e.name[0]] ?: throw CalcError(Problem.EMPTY_MEMORY, e.name)).expr
+        if (e is Expr.Sym && e.name[0] in MEMORIES) return (memory[e.name[0]] ?: throw CalcError(Problem.EMPTY_MEMORY, e.name)).expr
+        // An equation can be kept in a memory, but not be a part of something else.
+        return e.map { part -> fill(part).also { if (it is Expr.Eq) throw CalcError(Problem.ALREADY_EQUATION) } }
     }
 
     private fun exact(e: Expr) = Evaluator.exact(e)
 
     private fun decimal(e: Expr) = Evaluator.decimal(e)
+
+    /** With the memories in it, but not worked out further than a number can be exactly. */
+    private fun plain(v: Value): Value = fill(v).let { exact(it) ?: it.toValue() }
 
     private fun number(v: Value): Num = fill(v).let { exact(it) ?: decimal(it) } ?: throw CalcError(Problem.NEEDS_NUMBER)
 

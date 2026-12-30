@@ -59,6 +59,9 @@ class WriteTest {
             "x*asin(x)",
             "log(x)/ln(2)",
             "abs(x)",
+            "4*EX",
+            "4*Ey",
+            "sin(sin(x°)°)",
         )
         for (t in typed) {
             val e = Expr.parse(t)
@@ -70,6 +73,8 @@ class WriteTest {
     @Test
     fun `functions are read as people and Symja write them`() {
         fun shown(typed: String) = Write.text(Expr.parse(typed))
+        assertEquals(shown("A*x*(x+1)"), shown("Ax(x+1)"))
+        assertEquals(shown("2*C*π"), shown("2Cπ"))
         assertEquals("sin(x)+cos(x)", shown("Sin(x)+cos(x)"))
         assertEquals("asin(x)", shown("arcsin(x)"))
         assertEquals("ln(x)", shown("Log(x)"))

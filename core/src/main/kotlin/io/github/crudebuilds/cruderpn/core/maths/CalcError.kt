@@ -19,6 +19,7 @@ enum class Problem {
     OVERFLOW,
     NO_ANSWER,
     NO_SOLUTION,
+    ALWAYS_TRUE,
     TOO_SLOW,
 
     /** A mistake in the program or in Symja. */

@@ -3,6 +3,7 @@ package io.github.crudebuilds.cruderpn.ui
 import android.content.ClipData
 import android.view.View
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -107,15 +108,26 @@ fun Modifier.tapOrDrag(
             }
         }
     }
-    if (press != null) {
-        // A key answers when it goes down, as a real one does.
-        LaunchedEffect(press, haptic) {
-            press.interactions.collect { if (it is PressInteraction.Press) haptic.performHapticFeedback(HapticFeedbackType.VirtualKey) }
-        }
-    }
+    if (press != null) AnswerTo(press)
     return holdable.clickable(press, indication = null, role = Role.Button) {
         if (press == null) haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
         onTap()
+    }
+}
+
+/** Tap to use, hold for something else, which happens at once. */
+@Composable
+fun Modifier.tapOrHold(press: MutableInteractionSource, label: String, onHold: () -> Unit, onTap: () -> Unit): Modifier {
+    AnswerTo(press)
+    return combinedClickable(press, indication = null, role = Role.Button, onLongClickLabel = label, onLongClick = onHold, onClick = onTap)
+}
+
+/** A key can be felt when it goes down, as a real one can. */
+@Composable
+private fun AnswerTo(press: MutableInteractionSource) {
+    val haptic = LocalHapticFeedback.current
+    LaunchedEffect(press, haptic) {
+        press.interactions.collect { if (it is PressInteraction.Press) haptic.performHapticFeedback(HapticFeedbackType.VirtualKey) }
     }
 }
 

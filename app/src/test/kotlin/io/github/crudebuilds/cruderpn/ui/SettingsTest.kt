@@ -56,16 +56,24 @@ class SettingsTest : UiTest() {
 
     @Spec("SET-2")
     @Test
-    fun theSourceIsOneTapAway() {
+    fun theSourceAndThePrivacyPolicyAreOneTapAway() {
         on(Action.Open(Page.SETTINGS))
-        ui.onNodeWithText("Source code").performScrollTo()
-        tapText("Source code")
-        val address = "github.com/crudebuilds/cruderpn"
-        assertEquals("https://$address", shadowOf(ui.activity).nextStartedActivity.dataString)
+        val pages =
+            mapOf(
+                "Source code" to "https://github.com/crudebuilds/cruderpn",
+                "Privacy policy" to "https://github.com/crudebuilds/cruderpn/blob/main/PRIVACY.md",
+            )
+        for ((name, address) in pages) {
+            ui.onNodeWithText(name).performScrollTo()
+            tapText(name)
+            assertEquals(address, shadowOf(ui.activity).nextStartedActivity.dataString)
+        }
         // A phone without a browser.
         shadowOf(ui.activity.application).checkActivities(true)
-        tapText("Source code")
-        assertTrue(ShadowToast.getTextOfLatestToast(), address in ShadowToast.getTextOfLatestToast())
+        for ((name, address) in pages) {
+            tapText(name)
+            assertTrue(ShadowToast.getTextOfLatestToast(), address in ShadowToast.getTextOfLatestToast())
+        }
     }
 
     /** MIT and BSD want the names of the authors passed on, so what is under them is named in the text, next to its authors. */

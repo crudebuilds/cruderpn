@@ -4,7 +4,7 @@
 
 - The app is called CrudeRPN now, and has a new icon. Up to here it was Stylo RPN
 - To Android it is another app, which starts empty beside the old one. To take the stack along, share it as text from the old app and pick CrudeRPN
-- The settings lead to the source code and to the licences of everything the app is built from
+- The settings lead to the source code, the privacy policy and the licences of everything the app is built from
 - sin, cos, tan and their inverses, ln, eˣ, log, 10ˣ and the constant e. 30 sin is ½ and 45 sin is √2/2; ½.5 shows where a decimal came from. DEG switches to radians
 - The functions are in three groups with tabs: sin and ln, algebra, percent and numbers
 - A tap on a level selects it, without a menu. Keys then work there as if it were level 1: with 1, 3 and 5 on the stack and 3 selected, ⌫ leaves 1 and 5, and + leaves 4 and 5
@@ -19,6 +19,13 @@
 - If the app should ever fail, it says so and shows a report, which you can copy or send by e-mail. Your stack stays, and nothing is sent by itself
 - The app needs less than half the memory for algebra. Only the first integral after a start takes a moment longer
 - A filter over all functions: tap the magnifier and type, for example, asin
+- Holding 3 gives π
+- Between brackets, A, B or C can stand right before another letter: with 5 kept as A, Ax is 5x
+- sin, cos and tan of something like sin(10°) take that as degrees too, as they do with its decimal
+- An odd root of a negative number is negative: the third root of -8 is -2
+- Large powers and long formulas that ended in “Can’t read that formula” work, such as (x+1)^400 expanded
+- Min, Max and Abs keep a root as a root
+- Solve says so if an equation is true for every value
 - A value that would get too large to draw or save is refused with a message, and the stack stays as it was
 - With a screen reader, each level is one item, with its number, its value and what can be done with it
 - Keys keep a size that is easy to hit in a small window, such as half of a split screen, and scroll there

@@ -112,6 +112,9 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `x ENTER 2 a=b 3 a=b` | `! ALREADY_EQUATION` |
 | `x ENTER x − 1 + SOLVE` | `! NEEDS_LETTER` |
 | `5 ENTER SOLVE` | `! NEEDS_LETTER ; 5` |
+| `x ENTER x a=b SOLVE` | `! ALWAYS_TRUE` |
+| `x ENTER ENTER 1 + a=b SOLVE` | `! NO_SOLUTION` |
+| `x ENTER 2 a=b STO:C () RCL:C + 1 ENTER =` | `! ALREADY_EQUATION` |
 | `9 10ⁿ () 2 () ENTER` | `! UNREADABLE` |
 | `UNDO` | `! NOTHING_TO_UNDO` |
 
@@ -197,6 +200,8 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `ANGLE_UNIT 1 ATAN` | `π/4` |
 | `90 SIN ANGLE_UNIT UNDO CLEAR 1 SIN` | `0.841470984808` |
 | `x SIN ANGLE_UNIT x SIN` | `sin(x°) ; sin(x)` |
+| `x SIN SIN` | `sin(sin(x°)°)` |
+| `10 SIN ½.5 SIN` | `0.00303072780066` |
 
 - **CALC-13** π and e are constants with a key. They stay as they are until ½.5 makes a decimal of them, and are written between brackets and in a field. One's own values can be kept as A, B and C, see LAST-2.
 
@@ -251,7 +256,13 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `2 √ 8 √ +` | `3√2` |
 | `8 ENTER 3 ʸ√x` | `2` |
 | `2 ENTER 3 ʸ√x` | `root(3,2)` |
+| `8 +/− ENTER 3 ʸ√x` | `−2` |
+| `2 +/− ENTER 3 ʸ√x` | `−root(3,2)` |
+| `3 √ 2 √ MAX` | `√3` |
+| `2 √ 2 − ABS` | `2−√2` |
+| `3 √ 2 ÷ 270 xʸ` | `1.35915991579E−17` |
 | `2 √ 1 +` | `1+√2` |
+| `5 STO:A CLEAR () RCL:A x ENTER =` | `5x` |
 | `2 √ 1.5 +` | `2.91421356237` |
 | `2 π ×` | `2π` |
 | `4 +/− √` | `2i` |
@@ -272,6 +283,8 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `x ENTER 2 xʸ 1 + SOLVE` | `x=−i ; x=i` |
 | `x 1/x ∫dx` | `ln(x)` |
 | `ANGLE_UNIT x SIN d/dx` | `cos(x)` |
+| `ANGLE_UNIT x TAN d/dx` | `sec(x)^2` |
+| `10 SIN ½.5 1/x 5 MAX` | `csc(π/18)` |
 | `ANGLE_UNIT π 6 ÷ SIN` | `1/2` |
 | `45 SIN 2 ×` | `√2` |
 | `10 SIN ½.5 x²` | `sin(π/18)^2` |
@@ -326,6 +339,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-7** A key can be felt at the moment it is touched, unless that is switched off, here or for the whole phone. If it is the phone, the setting here says so.
 - **KEY-8** The functions come in three groups: angles and logarithms, algebra, and percent with other numbers. Tabs beside the 123 key switch between them, and the group that was used last is in front the next time. The last row is the same in all three.
 - **KEY-9** The magnifier beside the tabs opens a filter over the functions of all groups, and whatever else works on the stack. It leaves those with a name or a sign where a word begins with what is typed, or, if there are none, where it is anywhere. So *sin* finds sin and sin⁻¹, but not cosine, and *asin* finds sin⁻¹. The phone's keyboard doesn't cover them, and what doesn't fit scrolls. Done on that keyboard uses the function if only one is left. The cross, the back button and a function that was used end the filter.
+- **KEY-10** Holding 3 gives π at once, just as the π key would, also between brackets and in a field. The 3 itself isn't typed then. A small π on the key says so.
 
 ### Constants, macros, the last function
 
@@ -352,4 +366,4 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 ## 10. Settings
 
 - **SET-1** Theme, red for negative values, layout and vibration can be set, take effect at once and are kept.
-- **SET-2** The settings lead to the source code, or say where it is if the phone has no browser, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.
+- **SET-2** The settings lead to the source code and the privacy policy, or say where they are if the phone has no browser, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.

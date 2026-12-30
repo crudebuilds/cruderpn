@@ -102,6 +102,41 @@ class MacroTest : UiTest() {
         assertEquals("10", stack())
     }
 
+    @Spec("KEY-10")
+    @Test
+    fun holdingThreeGivesPi() {
+        type(Key.D2)
+        press(Key.D3)
+        // At once, and letting go adds nothing.
+        assertEquals("2 | π" to "", stack() to line())
+        key(Key.D3).performTouchInput { up() }
+        settle()
+        assertEquals("2 | π" to "", stack() to line())
+        tap(Key.D3)
+        assertEquals("2 | π" to "3", stack() to line())
+        type(Key.UNDO)
+        assertEquals("" to "2", stack() to line())
+        // For a screen reader, and between brackets.
+        type(Key.CLEAR, Key.CLEAR, Key.PAREN, Key.D2, Key.MUL)
+        key(Key.D3).performSemanticsAction(SemanticsActions.OnLongClick)
+        type(Key.ENTER)
+        assertEquals("2π", stack())
+        on(Action.EditInPlace(1))
+        press(Key.D3)
+        key(Key.D3).performTouchInput { up() }
+        assertEquals("2ππ" to 1, line() to state.session.now.entry.level)
+        // Not after the finger has slipped off.
+        type(Key.CANCEL, Key.CLEAR)
+        key(Key.D3).performTouchInput {
+            down(center)
+            moveBy(Offset(300f, -300f))
+        }
+        ui.mainClock.advanceTimeBy(700)
+        key(Key.D3).performTouchInput { up() }
+        settle()
+        assertEquals("" to "", stack() to line())
+    }
+
     @Spec("MAC-1", "MAC-3", "MAC-4", "MAC-5")
     @Test
     fun writeAMacroAndRunIt() {

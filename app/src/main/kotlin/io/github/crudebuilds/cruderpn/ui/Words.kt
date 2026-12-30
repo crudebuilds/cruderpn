@@ -14,7 +14,8 @@ import io.github.crudebuilds.cruderpn.state.Theme
 /** A short message over whatever is open. */
 fun Context.say(
     @StringRes words: Int,
-) = Toast.makeText(this, words, Toast.LENGTH_LONG).show()
+    vararg details: Any,
+) = Toast.makeText(this, getString(words, *details), Toast.LENGTH_LONG).show()
 
 @Composable
 fun wordsFor(notice: Notice): String = when (notice) {
@@ -45,6 +46,7 @@ private fun wordsFor(problem: Problem): Int = when (problem) {
     Problem.OVERFLOW -> R.string.overflow
     Problem.NO_ANSWER -> R.string.no_answer
     Problem.NO_SOLUTION -> R.string.no_solution
+    Problem.ALWAYS_TRUE -> R.string.always_true
     Problem.TOO_SLOW -> R.string.too_slow
     Problem.FAILED -> R.string.failed
 }

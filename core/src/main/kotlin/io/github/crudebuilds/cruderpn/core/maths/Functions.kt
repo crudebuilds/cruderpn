@@ -24,6 +24,10 @@ internal object Functions {
         "ArcTan" to "atan",
         "Log" to "ln",
         "Abs" to "abs",
+        // They have no keys, but Symja writes 1/cos(x) and the like with them.
+        "Csc" to "csc",
+        "Sec" to "sec",
+        "Cot" to "cot",
     )
     private val CALLED = TYPED.entries.associate { (symja, typed) -> typed to symja } + TYPED.keys.associateBy { it.lowercase() } - "log"
     private val TEN = Expr.int(10)
@@ -67,6 +71,9 @@ internal object Functions {
             "Sin" -> approx(sine(degrees(x.r)))
             "Cos" -> approx(sine(degrees(x.r) + QUARTER))
             "Tan" -> quotient(sine(degrees(x.r)), sine(degrees(x.r) + QUARTER))
+            "Csc" -> quotient(1.0, sine(degrees(x.r)))
+            "Sec" -> quotient(1.0, sine(degrees(x.r) + QUARTER))
+            "Cot" -> quotient(sine(degrees(x.r) + QUARTER), sine(degrees(x.r)))
             "ArcSin" -> approx(asin(x.r.toDouble()))
             "ArcCos" -> approx(acos(x.r.toDouble()))
             "ArcTan" -> approx(atan(x.r.toDouble()))

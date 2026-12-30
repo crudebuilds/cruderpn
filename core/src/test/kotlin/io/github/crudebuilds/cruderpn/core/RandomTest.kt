@@ -1,0 +1,79 @@
+package io.github.crudebuilds.cruderpn.core
+
+import io.github.crudebuilds.cruderpn.core.maths.Expr
+import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
+import io.github.crudebuilds.cruderpn.core.maths.Write
+import kotlinx.serialization.json.Json
+import java.util.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** Does what nobody would think of: thousands of keys and gestures in no order, but the same ones every time. */
+class RandomTest {
+    private val quick = Calculator()
+    private val texts = listOf("1/3", "-2", "√2", "x+1", "2x=78", "1.5", "π", "1 2 3", "1,5", "sin(30°)", "", ")(", "1e999", "🙂", "((((")
+
+    /** Something to do, with words for it. */
+    private fun Random.next(s: Session): Pair<String, () -> Session> {
+        fun <T> oneOf(all: List<T>) = all[nextInt(all.size)]
+        // Also levels that aren't there.
+        val a = nextInt(s.now.stack.size + 2)
+        val b = nextInt(s.now.stack.size + 2)
+        val key = oneOf(Key.entries)
+        val digit = Key.digit(nextInt(10))
+        val letter = oneOf(MEMORIES.toList())
+        val text = oneOf(texts)
+        val macro = Macro(keys = List(3) { oneOf(Macro.KEYS.toList()) })
+        return when (nextInt(24)) {
+            0 -> "select $a" to { quick.select(s, a) }
+            1 -> "remove $a" to { quick.remove(s, a) }
+            2 -> "move $a to $b" to { quick.move(s, a, b) }
+            3 -> "insert the line at $a" to { quick.insertLine(s, a) }
+            4 -> "drop $a on $b" to { quick.combine(s, a, b, Key.SUB) }
+            5 -> "edit $a" to { quick.edit(s, a) }
+            6 -> "open $a" to { quick.open(s, a) }
+            7 -> "store $letter" to { quick.store(s, letter) }
+            8 -> "recall $letter" to { quick.recall(s, letter) }
+            9 -> "paste $text" to { quick.paste(s, text) }
+            10 -> "run ${macro.keys}" to { quick.run(s, macro) }
+            in 11..16 -> "$digit" to { quick.press(s, digit) }
+            else -> "$key" to { quick.press(s, key) }
+        }
+    }
+
+    @Spec("GEN-5", "CALC-5")
+    @Test
+    fun `no order of keys breaks anything`() {
+        repeat(600) { seed ->
+            val random = Random(seed.toLong())
+            var s = Session()
+            val done = ArrayList<String>()
+            repeat(50) {
+                val (name, act) = random.next(s)
+                done += name
+                try {
+                    val next = act()
+                    check(s, next)
+                    s = next
+                } catch (_: NeedsAlgebra) {
+                    // Not here.
+                } catch (e: Throwable) {
+                    throw AssertionError("After $done", e)
+                }
+            }
+            assertEquals(s.copy(error = null), Json.decodeFromString<Session>(Json.encodeToString(s)), "$done")
+        }
+    }
+
+    private fun check(before: Session, after: Session) {
+        // What can't be done changes nothing.
+        if (after.error != null) assertEquals(before.now.stack to before.now.memory, after.now.stack to after.now.memory)
+        val new = after.now.stack - before.now.stack.toSet()
+        // What is shown can be edited, so it has to be readable.
+        for (v in new) Expr.parse(Write.text(v))
+        if (new.isEmpty() || after.future.isNotEmpty() || after.now.entry.level != null) return
+        val undone = quick.press(after, Key.UNDO)
+        assertEquals(before.now.stack to before.now.memory, undone.now.stack to undone.now.memory)
+        assertEquals(after.now.stack, quick.press(undone, Key.REDO).now.stack)
+    }
+}

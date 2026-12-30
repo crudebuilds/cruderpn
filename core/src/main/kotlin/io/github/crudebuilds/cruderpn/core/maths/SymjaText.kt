@@ -18,7 +18,8 @@ internal object SymjaText {
 
     /** Reads an answer, or says that there is none. */
     fun read(answer: String): Expr {
-        val e = Expr.parse(answer)
+        // It breaks long lines, and with a backslash also in the middle of a number.
+        val e = Expr.parse(answer.replace("\\\n", "").replace("\n", ""))
         if (e.any { it is Expr.Call && it.name in INFINITE }) throw CalcError(Problem.DIVISION_BY_ZERO)
         if (e.any { it is Expr.Call && it.name in UNANSWERED }) throw CalcError(Problem.NO_ANSWER)
         return tidy(e)

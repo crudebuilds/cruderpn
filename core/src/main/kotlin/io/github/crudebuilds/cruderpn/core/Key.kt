@@ -114,11 +114,12 @@ enum class Key(val kind: KeyKind) {
     /** The digit this key types, or null. */
     val digit: Int? get() = DIGITS.indexOf(this).takeIf { it >= 0 }
 
-    /** What the key does to the whole stack when it is held, or null. Only where the order of the values doesn't matter. */
+    /** The key this one is while it is held, or null. For the whole stack only where the order of the values doesn't matter. */
     val held: Key?
         get() = when (this) {
             ADD -> SUM
             MUL -> PRODUCT
+            D3 -> PI
             else -> null
         }
 
