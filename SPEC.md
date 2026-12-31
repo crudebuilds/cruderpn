@@ -381,6 +381,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is. It begins with the digits and signs in front; f(x) and 123 switch between the boards as often as needed. Done leads back to the calculator, where M has the macro ready.
 - **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after, from the same list.
 - **MAC-6** An update keeps every macro. A key that was in one once goes on doing the same, even if it no longer has a place on a board.
+- **MAC-7** All macros can be shared as text, from the list of M. Each has a line with its name and its keys, so it can be read, and written by hand: `VAT: 1 9 PCT_ADD`. The text shared with the app, as in SHARE-5, puts those macros at the end of the list that aren't there yet, and says how many. None is overwritten. If a line can't be read, nothing is added, and the app says so.
 
 ## 9. Sharing
 

@@ -138,7 +138,7 @@ private fun Rename(before: String, onCancel: () -> Unit, onName: (String) -> Uni
             OutlinedTextField(
                 name,
                 Modifier.focusRequester(focus).testTag("name field"),
-                inputTransformation = atMost(MAX_NAME),
+                inputTransformation = atMost(Macro.MAX_NAME),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 onKeyboardAction = { done() },
@@ -147,8 +147,6 @@ private fun Rename(before: String, onCancel: () -> Unit, onName: (String) -> Uni
         },
     )
 }
-
-private const val MAX_NAME = 20
 
 /** The keys in their order. Tap one to put the cursor behind it, and again to put it before it. */
 @Composable

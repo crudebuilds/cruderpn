@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import androidx.core.content.FileProvider
-import androidx.test.platform.app.InstrumentationRegistry
 import io.github.crudebuilds.cruderpn.NEWEST
 import io.github.crudebuilds.cruderpn.OLDEST
 import io.github.crudebuilds.cruderpn.PHONE_AT_NIGHT
@@ -38,17 +37,11 @@ class WorksheetTest : UiTest() {
     @Before
     fun forgetFolders() = ReflectionHelpers.getStaticField<MutableMap<*, *>>(FileProvider::class.java, "sCache").clear()
 
-    /** What the app that was picked gets. */
-    @Suppress("DEPRECATION") // The replacement needs Android 13.
     private fun sent(button: String): Intent {
         tapText(button)
         // The sheet is photographed when it is drawn, which simulated old phones don't do by themselves.
         picture()
-        var chooser: Intent? = null
-        ui.waitUntil(10_000) { shadowOf(ui.activity).nextStartedActivity?.also { chooser = it } != null }
-        assertEquals(Intent.ACTION_CHOOSER, chooser!!.action)
-        assertEquals(listOf(ui.activity.componentName), chooser.getParcelableArrayExtra(Intent.EXTRA_EXCLUDE_COMPONENTS)!!.toList())
-        return chooser.getParcelableExtra(Intent.EXTRA_INTENT)!!
+        return handedOver()
     }
 
     @Suppress("DEPRECATION")
@@ -63,12 +56,6 @@ class WorksheetTest : UiTest() {
             .use { it.readBytes() }
         File("build/screens").apply { mkdirs() }.resolve("$name.png").writeBytes(bytes)
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-    }
-
-    private fun receive(text: String) {
-        val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-        ui.runOnUiThread { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(ui.activity, intent) }
-        settle()
     }
 
     private fun Bitmap.part(top: Float, bottom: Float) =

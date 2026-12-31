@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.core.maths.Problem
@@ -22,6 +23,10 @@ fun wordsFor(notice: Notice): String = when (notice) {
     Notice.Removed -> stringResource(R.string.removed)
     Notice.Cleared -> stringResource(R.string.cleared)
     Notice.Copied -> stringResource(R.string.copied)
+    is Notice.MacrosAdded -> when (notice.count) {
+        0 -> stringResource(R.string.macros_known)
+        else -> pluralStringResource(R.plurals.macros_added, notice.count, notice.count)
+    }
     is Notice.Problem -> stringResource(wordsFor(notice.error.problem), notice.error.detail)
 }
 
@@ -39,6 +44,7 @@ private fun wordsFor(problem: Problem): Int = when (problem) {
     Problem.EMPTY_MEMORY -> R.string.empty_memory
     Problem.NOTHING_TO_STORE -> R.string.nothing_to_store
     Problem.UNREADABLE -> R.string.unreadable
+    Problem.UNREADABLE_MACROS -> R.string.unreadable_macros
     Problem.ALREADY_EQUATION -> R.string.already_equation
     Problem.NO_FRACTION -> R.string.no_fraction
     Problem.DIVISION_BY_ZERO -> R.string.division_by_zero

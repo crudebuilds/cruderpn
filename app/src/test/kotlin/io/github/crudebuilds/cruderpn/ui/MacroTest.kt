@@ -1,5 +1,6 @@
 package io.github.crudebuilds.cruderpn.ui
 
+import android.content.Intent
 import android.view.KeyEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
@@ -218,6 +219,43 @@ class MacroTest : UiTest() {
         assertEquals("5", line())
         tapTag("shortcut M")
         assertEquals("99", stack())
+    }
+
+    @Spec("MAC-7")
+    @Test
+    fun macrosGoFromOneAppToAnother() {
+        val vat = Macro("VAT", listOf(Key.D1, Key.D9, Key.PCT_ADD))
+        val double = Macro(keys = listOf(Key.ENTER, Key.ENTER, Key.ADD))
+        tapTag("shortcut M")
+        ui.onAllNodesWithTag("share macros").assertCountEquals(0)
+        on(Action.Show(null))
+        receive(Macro.text(listOf(vat)))
+        ui.onNodeWithText("1 macro added. Hold M for the list.").assertIsDisplayed()
+        on(Action.NewMacro, Action.Record(Key.ENTER), Action.Record(Key.ENTER), Action.Record(Key.ADD), Action.Open(Page.CALCULATOR))
+        ui.onNodeWithTag("shortcut M").performTouchInput { longClick() }
+        settle()
+        drawMenu("macrosshare")
+        tapTag("share macros")
+        assertNull(state.menu)
+        val send = handedOver()
+        assertEquals("text/plain", send.type)
+        val text = send.getStringExtra(Intent.EXTRA_TEXT)!!
+        assertEquals("CrudeRPN macros:\n\nENTER ENTER ADD\nVAT: 1 9 PCT_ADD", text)
+
+        // They are there already, and nothing else happens.
+        type(Key.D5)
+        receive(text)
+        ui.onNodeWithText("You have these macros already").assertIsDisplayed()
+        assertEquals(listOf(double, vat), state.macros)
+        // Another one with the same name is another one. It comes last, so M still runs the same.
+        receive("CrudeRPN macros:\nVAT: 7 PCT_ADD\nVAT: 1 9 PCT_ADD\nVAT: 7 PCT_ADD\nTriple: DUP DUP SUM")
+        ui.onNodeWithText("2 macros added. Hold M for the list.").assertIsDisplayed()
+        assertEquals(listOf("", "VAT", "VAT", "Triple"), state.macros.map { it.name })
+        checkSaved()
+        receive("CrudeRPN macros:\nFourth: 4\nFifth: LATER")
+        ui.onNodeWithText("Can’t read these macros").assertIsDisplayed()
+        assertEquals(4, state.macros.size)
+        assertEquals("" to "5", stack() to line())
     }
 
     @Spec("KEY-4", "MAC-4")

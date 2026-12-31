@@ -27,6 +27,9 @@ sealed interface Notice {
 
     data object Copied : Notice
 
+    /** From a text that was shared. None, if all of them were there already. */
+    data class MacrosAdded(val count: Int) : Notice
+
     data class Problem(val error: CalcError) : Notice
 }
 

@@ -1,5 +1,6 @@
 package io.github.crudebuilds.cruderpn.ui
 
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -227,6 +228,17 @@ private fun Macros(macros: List<Macro>, canRestore: Boolean, onAction: (Action) 
         { onAction(Action.NewMacro) },
         Modifier.testTag("new macro"),
         leadingIcon = { Icon(painterResource(R.drawable.ic_add), null) },
+    )
+    if (macros.isEmpty()) return
+    val activity = LocalActivity.current
+    DropdownMenuItem(
+        { Text(stringResource(R.string.macros_share)) },
+        {
+            onAction(Action.Show(null))
+            activity?.share(Macro.text(macros), "")
+        },
+        Modifier.testTag("share macros"),
+        leadingIcon = { Icon(painterResource(R.drawable.ic_share), null) },
     )
 }
 
