@@ -5,7 +5,7 @@
 3. If the app looks different now, make the film in the README anew with `docs/film.sh`. What happens in it is in `FilmTest.kt`.
 4. Merge that into `main`. Then, on GitHub: Actions, Release, Run workflow.
 
-The workflow runs every check, builds the app, signs it and publishes it with its SHA-256 sum, under a new tag such as `v0.8-rc1`. A candidate is marked as a pre-release.
+The workflow runs every check, unless the same files have passed in the last seven days, builds the app, signs it and publishes it with its SHA-256 sum, under a new tag such as `v0.8-rc1`. A candidate is marked as a pre-release.
 It stops if there is such a tag already, or if the changelog says nothing about the version.
 
 The app is built in one job and signed in another. The build runs the code of every library and plugin it uses, and one that was hijacked could steal a key it can see.

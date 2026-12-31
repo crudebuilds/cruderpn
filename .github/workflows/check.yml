@@ -16,23 +16,55 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A branch is checked before anyone is asked to merge it. What has passed there needs no second check in the pull request, nor a third
+  # one for the release, as long as every file is the same. A branch and main are always checked, main also to fill the cache.
+  before:
+    name: Whether the same files have passed
+    if: github.event_name == 'pull_request' || github.workflow == 'Release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      # Never a run for a pull request: it may have checked other files than those of the commit it names.
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?status=success&per_page=50&created=%3E%3D$(date -ud '7 days ago' +%F)"
+          run=$(gh api "$runs" --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | [.head_commit.tree_id, .html_url] | @tsv' \
+            | awk -v files="$files" '$1 == files { print $2; exit }')
+          echo "passed=$run" >> "$GITHUB_OUTPUT"
+          echo "${run:+These files have passed: }${run:-These files have not passed yet.}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The jobs below run in any case, because a skipped one would count as passed. Only their steps are left out.
   test:
     name: Format, unit and interface tests, lint
+    needs: before
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.before.outputs.passed == ''
         with:
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: needs.before.outputs.passed == ''
         with:
           distribution: temurin
           java-version: 21
       # Also checks that the Gradle wrapper is an official one.
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew spotlessCheck :core:test :app:testDebugUnitTest :app:lintPreview :app:assemblePreview --continue
+        if: needs.before.outputs.passed == ''
+      - run: ./gradlew spotlessCheck :core:test :app:testDebugUnitTest :app:lintPreview --continue
+        if: needs.before.outputs.passed == ''
       - name: Keep the pictures of every screen
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && needs.before.outputs.passed == '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screens
@@ -44,14 +76,11 @@ jobs:
         with:
           name: reports
           path: "*/build/reports"
-      - name: Keep the app for trying out
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: preview
-          path: app/build/outputs/apk/preview/*.apk
 
   phone:
     name: The finished app on Android ${{ matrix.android }}
+    needs: before
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -63,20 +92,32 @@ jobs:
           - { android: 16, api: 36, target: google_apis }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.before.outputs.passed == ''
         with:
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: needs.before.outputs.passed == ''
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: needs.before.outputs.passed == ''
       - name: Let the emulator use the processor directly
+        if: needs.before.outputs.passed == ''
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: ./gradlew :app:assemblePreview :smoke:assemblePreview
+        if: needs.before.outputs.passed == ''
+      - name: Keep the app for trying out
+        if: needs.before.outputs.passed == '' && matrix.android == 16
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: app/build/outputs/apk/preview/*.apk
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        if: needs.before.outputs.passed == ''
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
