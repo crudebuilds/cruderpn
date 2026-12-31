@@ -172,13 +172,15 @@ class SmokeTest {
         move(middle("11"), middle("13").apply { y += device.displayHeight / 80 })
         device.waitForIdle()
         assertTrue("11 is still on top", middle("11").y > middle("13").y)
-        // 13 comes to rest on 12.
-        rest(middle("13"), middle("12"))
-        tap("12−13")
-        see("−1")
-        // A tap selects it for the keys, although 11 is below.
-        tap("−1", "Delete")
-        assertTrue(device.wait(Until.gone(By.pkg(APP).desc("−1")), PATIENCE))
+        // 13 rests over 12, above its middle, and still only goes there.
+        rest(middle("13"), middle("12").apply { y -= device.displayHeight / 80 })
+        device.waitForIdle()
+        assertTrue("13 isn't above 12", middle("13").y < middle("12").y)
+        // A tap selects 12 for the keys, although 11 is below.
+        tap("12", "Times")
+        see("156")
+        tap("Delete")
+        assertTrue(device.wait(Until.gone(By.pkg(APP).desc("156")), PATIENCE))
         see("11")
     }
 
