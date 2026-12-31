@@ -31,6 +31,7 @@ private val NAMES = mapOf(
     "d/dx" to Key.DIFF,
     "∫dx" to Key.INTEGRATE,
     "a=b" to Key.EQUATION,
+    "[=]" to Key.EQUALS_SIGN,
 )
 
 private val DIGITS = mapOf('.' to Key.DOT, 'E' to Key.EEX) + (0..9).associate { '0' + it to Key.digit(it) }

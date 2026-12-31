@@ -23,6 +23,9 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
 
     /** The number that the cursor is in. */
     private val number get() = numberBefore + after.takeWhile(::inNumber)
+
+    /** The value that the cursor is in. */
+    private val value get() = before.substringAfterLast(' ') + after.substringBefore(' ')
     val inBrackets get() = open(before) > 0
 
     /**
@@ -37,6 +40,14 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
             Key.EEX -> if ('E' in number) this else type(if (numberBefore.any(Char::isDigit)) "E" else "1E")
             Key.X -> type("x")
             Key.Y -> type("y")
+            // On an empty line it makes an equation of two levels.
+            Key.EQUALS_SIGN -> if (!isOpen) {
+                null
+            } else if ('=' in value) {
+                this
+            } else {
+                type("=")
+            }
             Key.PAREN -> if (canLeaveBrackets) at(cursor + 1) else type("()", back = 1)
             Key.LEFT -> at(cursor - 1)
             Key.RIGHT -> at(cursor + 1)
@@ -118,7 +129,16 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
         /** Spaces within a number: 1 234 567 as it is often printed. The ordinary space separates numbers instead. */
         private const val GROUPING = "\u00A0\u2009\u202F"
         private val WHITE = Regex("\\s+")
+
+        /** The functions that take two values, up to the comma between them. */
+        private val SEVERAL = Regex("\\b(root|min|max|mod)\\(([^(),]|\\([^()]*\\))*,")
         private val PRINTED = mapOf('×' to '*', '·' to '*', '÷' to '/', '−' to '-', ',' to '.')
+
+        /** The comma in root(3,2) isn't a decimal one. */
+        private fun withTypedSigns(text: String): String {
+            val apart = SEVERAL.findAll(text).flatMapTo(HashSet()) { it.range }
+            return text.mapIndexed { i, c -> if (c == ',' && i in apart) c else PRINTED[c] ?: c }.joinToString("")
+        }
 
         private fun inNumber(c: Char) = c.isDigit() || c == '.' || c == 'E'
 
@@ -130,7 +150,7 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
          */
         fun of(text: String): Entry {
             if (text.length > MAX_PASTED) throw CalcError(Problem.UNREADABLE)
-            val typed = text.filterNot { it in GROUPING }.map { PRINTED[it] ?: it }.joinToString("").trim()
+            val typed = text.filterNot { it in GROUPING }.let(::withTypedSigns).trim()
             return Entry(
                 WHITE.replace(typed) { gap ->
                     val left = typed.take(gap.range.first)

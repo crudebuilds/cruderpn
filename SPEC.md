@@ -20,7 +20,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 
 ## 2. Calculating
 
-- **CALC-1** Whole numbers and fractions are calculated exactly. Numbers typed with a decimal point are shown as decimals. All this happens at once, without the algebra system.
+- **CALC-1** Whole numbers and fractions are calculated exactly. Numbers typed with a decimal point are shown as decimals, and so is what becomes of them, also beside a letter. All this happens at once, without the algebra system.
 
 | Keys | Stack |
 |---|---|
@@ -80,6 +80,9 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `() ⌫ 5 ENTER` | `5` |
 | `() ENTER` |  |
 | `12 +/− +/− +/− ENTER` | `−12` |
+| `2 x [=] 7 8 ENTER` | `2x=78` |
+| `2 x [=] 7 [=] 8 +/− ENTER` | `2x=−78` |
+| `2 x ENTER 78 ENTER [=]` | `2x=78` |
 | `1E5 +/− ENTER` | `0.00001` |
 | `() 5 − 3 +/− ENTER` | `5−(−3)` |
 
@@ -118,7 +121,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `9 10ⁿ () 2 () ENTER` | `! UNREADABLE` |
 | `UNDO` | `! NOTHING_TO_UNDO` |
 
-- **CALC-6** Text from elsewhere can be pasted, with a decimal comma too. White space and new lines separate values, so that a column of a table becomes levels. Next to a sign or between brackets a space means nothing: `x + 1` is one value.
+- **CALC-6** Text from elsewhere can be pasted, with a decimal comma too. White space and new lines separate values, so that a column of a table becomes levels. Next to a sign or between brackets a space means nothing: `x + 1` is one value. The comma in `root(3,2)`, or in min, max and mod, is no decimal one.
 
 - **CALC-7** Space separates numbers on the line, so that several can be typed in one go. The next key that isn't for typing puts them all on the stack. Space does nothing on an empty line, after another space, or between brackets.
 
@@ -270,6 +273,13 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `x ENTER 2 xʸ 5 x − 6 + SOLVE` | `x=2 ; x=3` |
 | `x ENTER 2 xʸ 5 x − 6 + FACTOR` | `(x−3)(x−2)` |
 | `() x + 1 ENTER 3 xʸ EXPAND` | `x^3+3x^2+3x+1` |
+| `2 x [=] 7 8 SOLVE` | `x=39` |
+| `1.5 x [=] 6 SOLVE` | `x=4` |
+| `x ENTER 1.25 ×` | `1.25x` |
+| `2 √ ½.5 ENTER ROUND2 x ×` | `1.41421356237 ; 1.41x` |
+| `ANGLE_UNIT x SIN 1.5 ×` | `1.5sin(x)` |
+| `2.25 +/− √` | `1.5i` |
+| `2000000000000 +/− FACTOR` | `−2^13×5^12` |
 | `x ENTER 3 xʸ d/dx` | `3x^2` |
 | `x ENTER 2 xʸ ∫dx` | `x^3/3` |
 | `360 FACTOR` | `2^3×3^2×5` |
@@ -292,8 +302,21 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `x √ d/dx` | `1/(2√x)` |
 | `3 STO:A () RCL:A × 2 =` | `3 ; 6` |
 
+- **ALG-4** No answer is better than a wrong one. What Symja answers is worked out with plain numbers and has to be worth as much as the question, an integral has to lead back by its derivative, and a solution has to solve the equation. Otherwise it is tried in another way, what was asked stays as it is, or a message says that there is no answer. What can't be checked is whether there are more solutions: of x² = 2ˣ it finds only some.
+
+| Keys | Stack |
+|---|---|
+| `π 4 − 2 +/− × √` | `√(−2(π−4))` |
+| `2 x ENTER +/− √` | `√(−2x)` |
+| `45 +/− √ √ 1/x` | `1/(√(3i)root(4,5))` |
+| `x √ 2 x − x² ∫dx` | `4x^3/3−8x^(5/2)/5+x^2/2` |
+| `ANGLE_UNIT x SIN SIN ∫dx` | `! NO_ANSWER` |
+| `() x xʸ 2 ÷ x ENTER 0 a=b SOLVE` | `! NO_SOLUTION` |
+| `ANGLE_UNIT x COS x a=b SOLVE` | `x=0.739085133215161` |
+| `x ENTER 3 xʸ 5 π × + SOLVE` | `x=−2.50441689942803 ; x=1.25220844971401−2.16888865657173i ; x=1.25220844971401+2.16888865657173i` |
+
 - **ALG-2** Algebra runs in the background. Keys pressed meanwhile are kept and follow in order.
-- **ALG-3** A calculation that takes too long is stopped with a message, and the next one works again.
+- **ALG-3** A calculation that takes too long is stopped with a message, and the next one works again, an integral too.
 
 ## 4. Showing
 
@@ -342,6 +365,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-8** The functions come in three groups: angles and logarithms, algebra, and percent with other numbers. Tabs beside the 123 key switch between them, and the group that was used last is in front the next time. The last row is the same in all three.
 - **KEY-9** The magnifier beside the tabs opens a filter over the functions of all groups, and whatever else works on the stack. It leaves those with a name or a sign where a word begins with what is typed, or, if there are none, where it is anywhere. So *sin* finds sin and sin⁻¹, but not cosine, and *asin* finds sin⁻¹. The phone's keyboard doesn't cover them, and what doesn't fit scrolls. Done on that keyboard uses the function if only one is left. The cross, the back button and a function that was used end the filter.
 - **KEY-10** Holding 3 gives π at once, just as the π key would, also between brackets and in a field. The 3 itself isn't typed then. A small π on the key says so.
+- **KEY-11** Holding x writes the = of an equation, so that it is typed as it is read: 2, x, =, 7, 8. The tables here call that `[=]`. On an empty line it makes an equation of levels 2 and 1, as a=b does. A small = on the key says so.
 
 ### Constants, macros, the last function
 

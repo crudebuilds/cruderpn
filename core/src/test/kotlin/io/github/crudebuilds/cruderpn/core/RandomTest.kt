@@ -1,9 +1,12 @@
 package io.github.crudebuilds.cruderpn.core
 
+import io.github.crudebuilds.cruderpn.core.maths.Check
 import io.github.crudebuilds.cruderpn.core.maths.Expr
 import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
 import io.github.crudebuilds.cruderpn.core.maths.Print
+import io.github.crudebuilds.cruderpn.core.maths.Symja
 import io.github.crudebuilds.cruderpn.core.maths.Write
+import io.github.crudebuilds.cruderpn.core.maths.expr
 import kotlinx.serialization.json.Json
 import java.util.Random
 import kotlin.test.Test
@@ -41,6 +44,37 @@ class RandomTest {
             in 11..16 -> "$digit" to { quick.press(s, digit) }
             else -> "$key" to { quick.press(s, key) }
         }
+    }
+
+    /** Own arithmetic and Symja check each other: what was asked has to be worth as much as the answer. */
+    @Spec("ALG-4")
+    @Test
+    fun `every step on the worksheet is true`() {
+        val calculator = Calculator(Symja())
+        val keys = Key.entries.filter { it.kind == KeyKind.ONE_VALUE || it.kind == KeyKind.TWO_VALUES } - Key.EQUATION - Key.ROUND2
+        val numbers = listOf("2", "3", "-3", "30", "1/3", "-2/3", "0.5", "-1.25", "19.99", "√2", "1-√5", "π", "e", "x", "x+1", "√x")
+        var checked = 0
+        for (seed in 0..<250) {
+            val random = Random(seed.toLong())
+            var s = Session()
+            repeat(12) {
+                val used = s.now.stack
+                s = if (used.size < 2 || random.nextInt(4) == 0) {
+                    calculator.paste(s, numbers[random.nextInt(numbers.size)])
+                } else {
+                    calculator.press(s, keys[random.nextInt(keys.size)])
+                }
+                val (task, results) = s.now.steps.lastOrNull() ?: return@repeat
+                // The cosine of an angle that large is too much for the plain numbers of the check, though not for the calculator.
+                if (task.any { it is Expr.Lit && it.n.r.bits > 60 && it.n.r.toDouble() > 1e6 }) return@repeat
+                assertTrue(
+                    Check.same(task, results.single().expr, unsure = true),
+                    "Seed $seed: ${Write.text(task)} = ${results.map(Write::text)}",
+                )
+                checked++
+            }
+        }
+        assertTrue(checked > 1000, "Only $checked")
     }
 
     @Spec("GEN-5", "CALC-5", "SHARE-7")

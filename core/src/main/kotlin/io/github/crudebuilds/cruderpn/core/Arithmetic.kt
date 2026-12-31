@@ -2,6 +2,7 @@ package io.github.crudebuilds.cruderpn.core
 
 import io.github.crudebuilds.cruderpn.core.maths.Algebra
 import io.github.crudebuilds.cruderpn.core.maths.CalcError
+import io.github.crudebuilds.cruderpn.core.maths.Check
 import io.github.crudebuilds.cruderpn.core.maths.Evaluator
 import io.github.crudebuilds.cruderpn.core.maths.Expr
 import io.github.crudebuilds.cruderpn.core.maths.Form
@@ -15,6 +16,7 @@ import io.github.crudebuilds.cruderpn.core.maths.SymjaText
 import io.github.crudebuilds.cruderpn.core.maths.Value
 import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.core.maths.expr
+import io.github.crudebuilds.cruderpn.core.maths.isNegative
 import io.github.crudebuilds.cruderpn.core.maths.rootOf
 import io.github.crudebuilds.cruderpn.core.maths.toValue
 
@@ -107,20 +109,31 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         Key.SIMPLIFY -> ask("Simplify", v)
         Key.EXPAND -> ask("Expand", v)
         Key.FACTOR -> exact(fill(v))?.let(::primes) ?: ask("Factor", v)
-        Key.DIFF -> sides(fill(v)) { symja("D(${SymjaText.write(it)},${letter(it)})").toValue() }
-        Key.INTEGRATE -> sides(fill(v)) { symja("Integrate(${SymjaText.write(it)},${letter(it)})").toValue() }
+        Key.DIFF -> sides(fill(v)) { derivative(it, letter(it)).toValue() }
+        Key.INTEGRATE -> sides(fill(v), ::integral)
         else -> error("$k doesn't take one value")
     }
 
     private fun root(e: Expr): Value = exact(e)?.takeIf { it.r.sign >= 0 }?.let(::rootOf) ?: work(Expr.Root(e))
 
-    private fun negative(e: Expr): Value =
-        exact(e)?.let { -it } ?: if (e is Expr.Neg) e.a.toValue() else symja(SymjaText.write(Expr.Neg(e))).toValue()
+    private fun negative(e: Expr): Value = exact(e)?.let { -it } ?: if (e is Expr.Neg) e.a.toValue() else simplified(Expr.Neg(e))
 
     private fun evaluate(v: Value): Value {
         if (v is Num) return v
         val e = fill(v)
         return answer(e)?.let(::work) ?: sides(e, ::work)
+    }
+
+    private fun derivative(e: Expr, x: String) = symja("D(${SymjaText.write(e)},$x)", isRounded(e))
+
+    /** Symja sometimes leaves out a part of it, mostly of a product with roots. Without its brackets that can be done. */
+    private fun integral(e: Expr): Value {
+        val x = letter(e)
+        for (way in listOf("", "Expand")) {
+            val found = symja("Integrate($way(${SymjaText.write(e)}),$x)", isRounded(e))
+            if (Check.same(e, derivative(found, x), unsure = true)) return found.toValue()
+        }
+        throw CalcError(Problem.NO_ANSWER)
     }
 
     /** Switches between exact and decimal: 1/3 and 0.333, √2 and 1.414. */
@@ -134,15 +147,17 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
                 else -> throw CalcError(Problem.NO_FRACTION)
             }
         }
-        val result = sides(fill(v)) { exact(it)?.copy(decimal = true) ?: decimal(it) ?: symja("N(${SymjaText.write(it)})").toValue() }
+        val result = sides(fill(v)) { exact(it)?.copy(decimal = true) ?: decimal(it) ?: simplified(it, "N", decimals = true) }
         return if (result is Num) result.copy(exact = v as Form) else result
     }
 
     private fun primes(n: Num): Value {
         if (!n.r.isInteger || n.r.bits > MAX_FACTOR_BITS) throw CalcError(Problem.NEEDS_WHOLE_NUMBER)
-        val powers = (symja("FactorInteger(${n.r.num})") as Expr.Items).items.map { (it as Expr.Items).items }
+        // Of a large negative number it forgets the sign.
+        val powers = (symja("FactorInteger(${n.r.num.abs()})", decimals = false) as Expr.Items).items.map { (it as Expr.Items).items }
         val f = powers.map { (prime, times) -> if (times == Expr.int(1)) prime else Expr.Pow(prime, times) }
-        return (f.singleOrNull() ?: Expr.Mul(f)).toValue()
+        val product = f.singleOrNull() ?: Expr.Mul(f)
+        return (if (n.r.sign < 0) opposite(product) else product).toValue()
     }
 
     // --- Functions ---
@@ -202,8 +217,12 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
             Key.PRODUCT -> given.singleOrNull() ?: Expr.Mul(given)
             in SIGNS -> together(k, a, given[1])
             Key.ROOT -> {
-                val n = exact(given[1])?.r?.takeIf { it.isInteger && it.num.bitLength() < 31 && it.sign > 0 }?.num?.toInt()
-                if (n != null) Expr.Root(a, n) else Expr.Pow(a, Expr.Div(Expr.int(1), given[1]))
+                val n = exact(given[1])?.r?.takeIf { it.isInteger && it.num.bitLength() < 31 && it.sign != 0 }?.num?.toInt()
+                when {
+                    n == null -> Expr.Pow(a, Expr.Div(Expr.int(1), given[1]))
+                    n > 0 -> Expr.Root(a, n)
+                    else -> Expr.Div(Expr.int(1), Expr.Root(a, -n))
+                }
             }
             Key.MIN -> call("Min", a, given[1])
             Key.MAX -> call("Max", a, given[1])
@@ -247,30 +266,52 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         val e = fill(v)
         val x = letter(e)
         val equation = SymjaText.write(if (e is Expr.Eq) e else Expr.Eq(e, Expr.int(0)))
-        val found = if (e.unknowns.size == 1) solveForNumbers(equation, x) else solutions("Solve($equation,$x)")
-        if (found == null) throw CalcError(Problem.NO_ANSWER)
-        return found.distinct().map(::Form)
-    }
-
-    /** Nobody wants to read the exact roots of most cubics, so long ones become decimals. */
-    private fun solveForNumbers(equation: String, x: String): List<Expr>? {
-        val exact = try {
-            solutions("Solve($equation,$x)")
-        } catch (e: CalcError) {
-            if (e.problem == Problem.NO_SOLUTION || e.problem == Problem.ALWAYS_TRUE) throw e
-            null
+        val exactly = "Solve($equation,$x)"
+        // Symja makes mistakes here, but not the same ones in every way.
+        val asNumbers = if (e.unknowns.size == 1) listOf("NSolve($equation,$x)", "NSolve(N($equation),$x)") else emptyList()
+        var long: List<Value>? = null
+        for (way in listOf(exactly) + asNumbers) {
+            val found = solutions(way, e, x, decimals = isRounded(e) || way != exactly, last = way != exactly) ?: continue
+            // Nobody wants to read the exact roots of most cubics, so long ones become decimals.
+            if (way != exactly || asNumbers.isEmpty() || found.all { isReadable(it.expr) }) return found
+            long = found
         }
-        if (exact != null && exact.all { Write.text(it).length <= MAX_READABLE }) return exact
-        return solutions("NSolve($equation,$x)") ?: exact
+        return long ?: throw CalcError(Problem.NO_ANSWER)
     }
 
-    /** Null if Symja has answered with something else. */
-    private fun solutions(command: String): List<Expr>? {
-        val sets = (symja(command) as? Expr.Items)?.items ?: return null
-        if (sets.isEmpty()) throw CalcError(Problem.NO_SOLUTION)
+    /** Null if there is no answer this way, or a wrong one. */
+    private fun solutions(way: String, e: Expr, x: String, decimals: Boolean, last: Boolean): List<Value>? {
+        val sets = try {
+            (symja(way, decimals) as? Expr.Items)?.items ?: return null
+        } catch (problem: CalcError) {
+            if (problem.problem == Problem.TOO_SLOW && last) throw problem
+            return null
+        }
         // A solution that asks nothing of the letter.
         if (Expr.Items(emptyList()) in sets) throw CalcError(Problem.ALWAYS_TRUE)
-        return sets.flatMap { (it as? Expr.Items)?.items ?: return null }
+        val found = sets.flatMap { (it as? Expr.Items)?.items ?: return null }.distinct().groupBy {
+            Check.solution(
+                e,
+                x,
+                (it as Expr.Eq).b,
+            )
+        }
+        val right = found[Check.Solution.RIGHT]
+        return when {
+            Check.Solution.WRONG in found -> null
+            right != null -> right.map(::Form)
+            // It says so too when it only hasn't found one of e^x = x + 7.
+            e.any { it is Expr.Call || (it is Expr.Pow && it.b.unknowns.isNotEmpty()) } -> null
+            else -> throw CalcError(Problem.NO_SOLUTION)
+        }
+    }
+
+    /** Not all three roots of x³ = −5 as something times (−5)^(1/3), and nothing with ProductLog. */
+    private fun isReadable(e: Expr): Boolean {
+        val strange = e.any {
+            ((it is Expr.Pow || it is Expr.Root) && it.parts[0].toValue().isNegative) || (it is Expr.Call && !Functions.isCommon(it))
+        }
+        return !strange && Write.text(e).length <= MAX_READABLE
     }
 
     /** The letter to solve for: x or y if there is one. */
@@ -287,8 +328,13 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     private fun fill(e: Expr): Expr {
         if (e is Expr.Sym && e.name[0] in MEMORIES) return (memory[e.name[0]] ?: throw CalcError(Problem.EMPTY_MEMORY, e.name)).expr
         // An equation can be kept in a memory, but not be a part of something else.
-        return e.map { part -> fill(part).also { if (it is Expr.Eq) throw CalcError(Problem.ALREADY_EQUATION) } }
+        val filled = e.map { part -> fill(part).also { if (it is Expr.Eq) throw CalcError(Problem.ALREADY_EQUATION) } }
+        // As with the key for roots.
+        val isOddOfNegative = filled is Expr.Root && filled.n % 2 == 1 && filled.a.toValue().isNegative
+        return if (isOddOfNegative) Expr.Neg(filled.copy(a = opposite(filled.a))) else filled
     }
+
+    private fun opposite(e: Expr) = if (e is Expr.Lit) Expr.Lit(-e.n) else Expr.Neg(e)
 
     private fun exact(e: Expr) = Evaluator.exact(e)
 
@@ -303,15 +349,20 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     private fun sides(e: Expr, f: (Expr) -> Value): Value = if (e is Expr.Eq) Form(Expr.Eq(f(e.a).expr, f(e.b).expr)) else f(e)
 
     private fun work(e: Expr): Value {
-        return exact(e) ?: (if (isRounded(e)) decimal(e) else null) ?: symja(SymjaText.write(e)).toValue()
+        return exact(e) ?: (if (isRounded(e)) decimal(e) else null) ?: simplified(e)
+    }
+
+    /** What Symja makes of [e], by itself or with one of its functions. If that is worth something else, [e] stays as it is. */
+    private fun simplified(e: Expr, function: String = "", decimals: Boolean = isRounded(e)): Value {
+        val answer = symja("$function(${SymjaText.write(e)})", decimals)
+        return (if (Check.same(e, answer)) answer else SymjaText.tidy(e, decimals)).toValue()
     }
 
     private fun isRounded(e: Expr) = e.any { it is Expr.Lit && it.n.decimal }
 
-    private fun ask(function: String, v: Value): Value =
-        if (v is Num) v else sides(fill(v)) { symja("$function(${SymjaText.write(it)})").toValue() }
+    private fun ask(function: String, v: Value): Value = if (v is Num) v else sides(fill(v)) { simplified(it, function) }
 
-    private fun symja(command: String): Expr = SymjaText.read((algebra ?: throw NeedsAlgebra()).run(command))
+    private fun symja(command: String, decimals: Boolean): Expr = SymjaText.read((algebra ?: throw NeedsAlgebra()).run(command), decimals)
 
     private companion object {
         const val MAX_FACTOR_BITS = 200

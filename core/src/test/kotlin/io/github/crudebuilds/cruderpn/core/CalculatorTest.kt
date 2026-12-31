@@ -223,6 +223,8 @@ class CalculatorTest {
         assertEquals("5-3", paste("5 -3"))
         assertEquals("2(3+4)", paste("2 × ( 3 + 4 )"))
         assertEquals("1234567.5", paste("1\u202F234\u00A0567,5"))
+        assertEquals("root(3,2) | min(√2,1.5)", paste("root(3,2) min(√(2),1.5)"))
+        assertEquals("sin(0.5)", paste("sin(0,5)"))
         assertEquals("UNREADABLE", paste("hello, world!"))
         assertEquals("UNREADABLE", paste("1".repeat(10_001)))
     }

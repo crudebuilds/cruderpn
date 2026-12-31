@@ -169,10 +169,14 @@ data class Calculation(val task: Expr, val results: List<Value>) {
         private val counts = HashMap<Any, Int>()
 
         /** 1/3 and 0.333 are the same number here, and so is what is left of one with 15 digits. A minus sign can end up elsewhere. */
-        private fun key(e: Expr): Any = if (e is Expr.Lit) short(e.n.r).abs() else e
+        private fun key(e: Expr): Any = when (e) {
+            is Expr.Lit -> short(e.n.r).abs()
+            is Expr.Neg -> key(e.a)
+            else -> e
+        }
 
         fun add(e: Expr) {
-            counts.merge(key(e), 1, Int::plus)
+            if (e !is Expr.Neg) counts.merge(key(e), 1, Int::plus)
             e.parts.forEach(::add)
             // 1 and 3 are in 1/3, where that is what is shown.
             val r = (e as? Expr.Lit)?.n?.takeIf { !it.decimal && !it.r.isInteger && Format.fitsAsFraction(it) }?.r ?: return
