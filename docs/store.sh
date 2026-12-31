@@ -8,7 +8,6 @@ to=fastlane/metadata/android/en-US/images
 mkdir -p $to/phoneScreenshots
 rm -f $to/phoneScreenshots/*.png
 cp app/build/screens/store-icon.png $to/icon.png
-cp app/build/screens/store-banner.png $to/featureGraphic.png
 for picture in app/build/screens/store-[0-9].png; do
     cp "$picture" "$to/phoneScreenshots/${picture##*store-}"
 done

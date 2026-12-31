@@ -93,20 +93,6 @@ class StoreTest : UiTest() {
             icon.foreground.drawAcross(this, 0, 0, ICON)
         }
         save("store-icon", picture)
-
-        val banner = createBitmap(1024, 500)
-        Canvas(banner).apply {
-            drawColor(BEHIND)
-            icon.foreground.drawAcross(this, 610, 50, 400)
-            val name = lines("CrudeRPN", 88f, 600, Layout.Alignment.ALIGN_NORMAL)
-            val what = lines("The RPN calculator\nfor every day", 38f, 600, Layout.Alignment.ALIGN_NORMAL)
-            withTranslation(72f, (height - name.height - what.height - 16) / 2f) {
-                name.draw(this)
-                translate(0f, name.height + 16f)
-                what.draw(this)
-            }
-        }
-        save("store-banner", banner.solid())
     }
 
     @Test

@@ -46,7 +46,7 @@ Google takes a bundle (`.aab`) instead of an app file. Every run of the Release 
 For a new app Google makes a key of its own. Under Play app signing, choose "Change key" and give it a copy of the one from above. That only works before the app gets to open testing or production.
 Then the app from Google Play and the one from GitHub are signed alike, and each can update the other.
 
-The texts and pictures for the store page are in `fastlane/metadata/android/en-US`. `docs/store.sh` makes the pictures anew from the app itself, after its look has changed.
+The texts and pictures for the store page are in `fastlane/metadata/android/en-US`. `docs/store.sh` makes the pictures anew from the app itself, after its look has changed. The banner is drawn by `docs/banner.py`.
 
 Settle the price before the app is first published: Google never lets a free app become a paid one, only the other way round.
 
