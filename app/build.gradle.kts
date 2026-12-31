@@ -17,8 +17,8 @@ android {
         // Android 10. Before raising it, see "Which phones" in docs/ARCHITECTURE.md.
         minSdk = 29
         targetSdk = 37
-        versionCode = 22
-        versionName = "0.8-rc7"
+        versionCode = 23
+        versionName = "0.8-rc8"
     }
     // Android only accepts an update signed with the same key. Everyone who has this file, which git ignores, signs the preview alike.
     val previewKey = rootProject.file("preview.jks")

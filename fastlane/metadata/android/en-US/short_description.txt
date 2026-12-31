@@ -1,1 +1,1 @@
-A daily RPN calculator with exact fractions and roots, and a stack to work on
+An RPN calculator with exact fractions and a stack you can rearrange by touch
