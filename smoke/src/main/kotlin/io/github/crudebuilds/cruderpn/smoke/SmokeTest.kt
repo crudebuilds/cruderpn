@@ -262,7 +262,12 @@ class SmokeTest {
         tap("4", "2", "Enter", "2", "Times", "Share")
         val picture = share("Picture")
         assertTrue("${picture.width} × ${picture.height}", picture.width > 300 && picture.height > 100)
-        val text = share("Text").text!!
+        // The text is shown first, on a page of its own.
+        read("Text").click()
+        read("Copy")
+        val shown = field().text
+        val text = share("Share").text!!
+        assertEquals(shown, text)
         assertTrue(text, text.endsWith("\n1. 42 × 2 = 84\n\nStack:\n1/3\n84"))
 
         // As if it was a new day, or another phone.

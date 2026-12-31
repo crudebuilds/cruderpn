@@ -15,7 +15,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Constants: π, e and three values of your own, A, B and C. Hold **C** to keep what you have typed, or a level of the stack
 - Macros: keys such as Enter, Enter, + that run with one tap. Hold **M** for all of them, to make a new one, and to share them as text
 - A filter: the magnifier beside the function groups finds a function by its name or sign, such as asin or √
-- A worksheet shows every step that led to the stack, such as 14.7 − 2.2 = 12.5. Share it as a picture as in print, as Markdown with LaTeX, or as text that the app takes back in with its steps. A tap on a step puts its result on the stack again. The stack alone goes into a table
+- A worksheet shows every step that led to the stack, such as 14.7 − 2.2 = 12.5. Share it as a picture as in print, as Markdown with LaTeX, or as text that the app takes back in with its steps. Text and Markdown can be looked at and changed before they are sent. A tap on a step puts its result on the stack again. The stack alone goes into a table
 - Everything can be dragged (see below)
 - Functions in three groups under **f(x)**: sin, cos, tan, ln, log and their inverses, in degrees or radians; algebra by Symja, with simplify, expand, factor, solve, derivative and integral; percent and other numbers
 - 30 sin is ½ and 45 sin is √2/2. What has no such value is a decimal, and **½ .5** shows where it came from. π and e are constants

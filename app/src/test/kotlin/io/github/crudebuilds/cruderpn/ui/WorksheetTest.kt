@@ -1,15 +1,20 @@
 package io.github.crudebuilds.cruderpn.ui
 
+import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.FileProvider
 import io.github.crudebuilds.cruderpn.NEWEST
 import io.github.crudebuilds.cruderpn.OLDEST
@@ -37,16 +42,36 @@ class WorksheetTest : UiTest() {
     @Before
     fun forgetFolders() = ReflectionHelpers.getStaticField<MutableMap<*, *>>(FileProvider::class.java, "sCache").clear()
 
-    private fun sent(button: String): Intent {
-        tapText(button)
+    private fun sentPicture(): Intent {
+        tapText("Picture")
         // The sheet is photographed when it is drawn, which simulated old phones don't do by themselves.
         picture()
         return handedOver()
     }
 
+    /** Opens the text, checks that what is sent is what is shown, and goes back to the worksheet. */
+    private fun sent(form: String): String {
+        tapText(form)
+        val shown = draft()
+        tapText("Share")
+        val send = handedOver()
+        assertEquals("text/plain", send.type)
+        val text = send.getStringExtra(Intent.EXTRA_TEXT)!!
+        assertEquals(shown, text)
+        tapNamed("Back")
+        return text
+    }
+
+    private fun draft() = ui.onNodeWithTag("draft").fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+
+    private fun change(text: String) {
+        ui.onNodeWithTag("draft").performTextReplacement(text)
+        settle()
+    }
+
     @Suppress("DEPRECATION")
     private fun sharedPicture(name: String): Bitmap {
-        val send = sent("Picture")
+        val send = sentPicture()
         assertEquals("image/png", send.type)
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         val bytes = ui.activity.contentResolver
@@ -80,7 +105,7 @@ class WorksheetTest : UiTest() {
         assertOnPaper(sharedPicture("shared"))
         // The stack is as it was, and it can be shared again.
         assertEquals(8, state.session.now.stack.size)
-        assertEquals("Shelf for the kitchen", sent("Picture").getStringExtra(Intent.EXTRA_SUBJECT))
+        assertEquals("Shelf for the kitchen", sentPicture().getStringExtra(Intent.EXTRA_SUBJECT))
         tapNamed("Back")
         assertEquals(Page.CALCULATOR, state.page)
     }
@@ -92,9 +117,7 @@ class WorksheetTest : UiTest() {
         for (text in listOf("-5/2", "x=(-b+√(b^2-4a*c))/(2a)", "1.5E30", "-0.1")) on(Action.Paste(text))
         val before = stack()
         tapNamed("Share")
-        val send = sent("Text")
-        assertEquals("text/plain", send.type)
-        val text = send.getStringExtra(Intent.EXTRA_TEXT)!!
+        val text = sent("Text")
         assertTrue(text, text.startsWith("1/3\n√(x+1)\n1/27\n19.99\n2√2\n(1+√5)/2\n42\n-5/2\n"))
         tapNamed("Back")
         on(Action.Press(Key.CLEAR))
@@ -134,13 +157,13 @@ class WorksheetTest : UiTest() {
         settle()
         draw("steps")
         assertOnPaper(sharedPicture("sharedsteps"))
-        val text = sent("Text").getStringExtra(Intent.EXTRA_TEXT)!!
+        val text = sent("Text")
         assertTrue(text, text.startsWith("Shelf\n") && "\n\n1. 4.2 × 3.5 = 14.7\n2. 14.7 − 2.2 = 12.5\n" in text)
 
         // The stack alone is as it always was.
         tapText("Stack only")
         ui.onNodeWithTag("step1").assertDoesNotExist()
-        assertEquals("2.125\n7/12", sent("Text").getStringExtra(Intent.EXTRA_TEXT))
+        assertEquals("2.125\n7/12", sent("Text"))
         tapText("With steps")
 
         // Back to 14.7, from the sheet.
@@ -167,11 +190,68 @@ class WorksheetTest : UiTest() {
         on(Action.Change(state.settings.copy(places = 2)))
         draw("rounded")
         tapNamed("Share")
-        val send = sent("Markdown")
-        assertEquals("text/plain", send.type)
-        val text = send.getStringExtra(Intent.EXTRA_TEXT)!!
+        val text = sent("Markdown")
         assertTrue(text, "\n1. $4.20 \\times 3.50 = 14.70$\n" in text && "\n- $2.13$\n" in text)
         draw("stepsrounded")
+    }
+
+    @Spec("SHARE-10")
+    @Test
+    @Config(sdk = [OLDEST, NEWEST])
+    fun textCanBeChangedBeforeItIsSent() {
+        val warning = "CrudeRPN won’t read this back as the same worksheet. You can send it all the same."
+        calculate()
+        tapNamed("Share")
+        ui.onNodeWithTag("title field").performTextInput("Shelf")
+        settle()
+        tapText("Text")
+        draw("draft")
+        val text = draft()
+        assertTrue(text, text.startsWith("Shelf\n"))
+        ui.onNodeWithText(warning).assertDoesNotExist()
+        change("For the kitchen\n$text")
+        ui.onNodeWithText(warning).assertDoesNotExist()
+        change("$text\nfor us")
+        ui.onNodeWithText(warning).assertIsDisplayed()
+        keyboard(300)
+        draw("draftchanged")
+        // The simulated old phone has no keyboard.
+        if (Build.VERSION.SDK_INT == NEWEST) {
+            val buttons = ui.onNodeWithText("Share").fetchSemanticsNode().boundsInRoot
+            assertTrue("$buttons", buttons.bottom <= ui.activity.window.decorView.height - 300 * d)
+        }
+        tapText("Copy")
+        val clipboard = ui.activity.getSystemService(ClipboardManager::class.java)
+        assertEquals("$text\nfor us", clipboard.primaryClip!!.getItemAt(0).text.toString())
+        tapText("Share")
+        handedOver().run {
+            assertEquals("$text\nfor us", getStringExtra(Intent.EXTRA_TEXT))
+            assertEquals("Shelf", getStringExtra(Intent.EXTRA_SUBJECT))
+        }
+        keyboard(0)
+
+        // Going back by mistake costs nothing, and turning the phone neither.
+        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        ui.onNodeWithTag("title field").assertIsDisplayed()
+        tapText("Text")
+        assertEquals("$text\nfor us", draft())
+        ui.activityRule.scenario.recreate()
+        settle()
+        assertEquals("$text\nfor us", draft())
+        change(" ")
+        ui.onNodeWithText("Share").assertIsNotEnabled()
+        tapNamed("Back")
+
+        // The others have a text of their own.
+        tapText("Markdown")
+        draw("draftmarkdown")
+        assertTrue(draft(), draft().startsWith("# Shelf\n"))
+        change("Just a note")
+        ui.onNodeWithText(warning).assertDoesNotExist()
+        tapNamed("Back")
+        tapText("Stack only")
+        assertEquals("2.125\n7/12", sent("Text"))
     }
 
     @Spec("SHARE-6")
@@ -213,7 +293,7 @@ class WorksheetTest : UiTest() {
         on(Action.Paste("1/3"))
         tapNamed("Share")
         ui.onNodeWithText("With steps").assertDoesNotExist()
-        assertEquals("1/3", sent("Text").getStringExtra(Intent.EXTRA_TEXT))
+        assertEquals("1/3", sent("Text"))
     }
 
     @Spec("SHARE-1", "SHARE-2")

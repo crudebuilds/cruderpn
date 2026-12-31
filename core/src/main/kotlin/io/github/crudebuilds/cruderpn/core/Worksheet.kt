@@ -36,8 +36,18 @@ data class Worksheet(val stack: List<Value>, val steps: List<Calculation> = empt
         /** How much is accepted. A hundred steps take less than a tenth of that. */
         private const val MAX_LENGTH = 100_000
 
+        /** Reads whatever stands for values: a worksheet, or numbers and formulas from anywhere, which have no steps. */
+        fun from(text: String): Worksheet = read(text) ?: Worksheet(Entry.of(text).values())
+
+        /** Whether [changed] can still be taken in for [text]. A letter too many would be a formula, so it isn't enough that it can be read. */
+        fun isSame(text: String, changed: String): Boolean = try {
+            from(changed) == from(text)
+        } catch (_: CalcError) {
+            false
+        }
+
         /** Reads a worksheet with steps, or gives null if [text] is something else. Throws a [CalcError] if a line has been spoilt. */
-        fun read(text: String): Worksheet? {
+        private fun read(text: String): Worksheet? {
             val lines = text.lines().map(String::trim)
             val at = lines.lastIndexOf(STACK)
             if (at < 0) return null
