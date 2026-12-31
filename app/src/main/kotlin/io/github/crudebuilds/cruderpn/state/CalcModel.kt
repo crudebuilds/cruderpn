@@ -8,6 +8,7 @@ import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Macro
 import io.github.crudebuilds.cruderpn.core.Session
 import io.github.crudebuilds.cruderpn.core.maths.Algebra
+import io.github.crudebuilds.cruderpn.core.maths.CalcError
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -82,10 +83,10 @@ class CalcModel(
             is Action.ClearLine -> state.value.run {
                 if (typing) step(Notice.Cleared.takeIf { session.now.entry.level == null }) { press(it, Key.CANCEL) }
             }
-            is Action.Paste -> step { paste(it, action.text) }
+            is Action.Paste -> paste(action.text)
             is Action.Receive -> {
                 open(Page.CALCULATOR)
-                step { paste(it, action.text) }
+                paste(action.text)
             }
             is Action.Reuse -> {
                 open(Page.CALCULATOR)
@@ -254,6 +255,16 @@ class CalcModel(
                 macros = macros.filter { it.keys.isNotEmpty() },
             )
         }
+    }
+
+    /** Text from outside: macros go to the others, and everything else on the stack. */
+    private fun paste(text: String) {
+        val shared = try {
+            Macro.read(text) ?: return step { paste(it, text) }
+        } catch (e: CalcError) {
+            return change { copy(notice = Notice.Problem(e)) }
+        }
+        change { (shared - macros.toSet()).distinct().let { copy(macros = macros + it, notice = Notice.MacrosAdded(it.size)) } }
     }
 
     private fun runMacro(index: Int) {

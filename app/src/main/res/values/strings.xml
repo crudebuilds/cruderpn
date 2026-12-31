@@ -35,6 +35,7 @@
     <string name="nothing_to_store">Nothing to store</string>
     <string name="cleared">Cleared</string>
     <string name="unreadable">Can’t read that formula</string>
+    <string name="unreadable_macros">Can’t read these macros</string>
     <string name="already_equation">That is an equation already</string>
     <string name="no_fraction">No simple fraction</string>
     <string name="division_by_zero">Division by zero</string>
@@ -151,6 +152,12 @@
     <string name="macro_now">Now</string>
     <string name="macro_after">After</string>
     <string name="macro_restore">Bring back</string>
+    <string name="macros_share">Share all as text</string>
+    <plurals name="macros_added">
+        <item quantity="one">%1$d macro added. Hold M for the list.</item>
+        <item quantity="other">%1$d macros added. Hold M for the list.</item>
+    </plurals>
+    <string name="macros_known">You have these macros already</string>
 
     <!-- Sharing -->
     <string name="share">Share</string>

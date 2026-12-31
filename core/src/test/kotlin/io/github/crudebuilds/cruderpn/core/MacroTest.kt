@@ -1,5 +1,6 @@
 package io.github.crudebuilds.cruderpn.core
 
+import io.github.crudebuilds.cruderpn.core.maths.CalcError
 import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Symja
@@ -7,6 +8,8 @@ import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MacroTest {
     private val quick = Calculator()
@@ -59,6 +62,30 @@ class MacroTest {
         val needsIt = Macro(keys = listOf(Key.X, Key.ENTER, Key.DIFF))
         assertFailsWith<NeedsAlgebra> { quick.run(Session(), needsIt) }
         assertEquals("1", Calculator(Symja()).run(Session(), needsIt).shown())
+    }
+
+    @Spec("MAC-7")
+    @Test
+    fun `macros come back from their text`() {
+        val macros = listOf(triple, tax, tax.copy(name = "VAT"), Macro("a: b", listOf(Key.PI)), Macro("DUP", Macro.KEYS.toList()))
+        val text = Macro.text(macros)
+        assertTrue(text.startsWith("CrudeRPN macros:\n\nTriple: DUP DUP SUM\n1 9 PCT_ADD\nVAT: 1 9 PCT_ADD\na: b: PI\nDUP: 0 1 2 3"), text)
+        assertEquals(macros, Macro.read(text))
+        // As it arrives from a chat, or written by hand.
+        assertEquals(listOf(triple, tax), Macro.read("Hi!\r\nCrudeRPN macros:\r\n Triple:DUP  dup SUM \r\n\r\n1 9 PCT_ADD\r\n"))
+        assertEquals(emptyList(), Macro.read("CrudeRPN macros:"))
+    }
+
+    @Spec("MAC-7")
+    @Test
+    fun `what isn't macros is left alone, and spoilt ones are noticed`() {
+        for (other in listOf("", "1/3", "Triple: DUP DUP SUM", quick.type("1 ENTER 2 +").now.worksheet.text("Macros", "today"))) {
+            assertNull(Macro.read(other), other)
+        }
+        for (spoilt in listOf("Triple:", "DUP DAP", "LATER", "UNDO", "D1", "1,9", "DUP ".repeat(6000))) {
+            val e = assertFailsWith<CalcError>(spoilt.take(20)) { Macro.read(Macro.text(listOf(triple)) + "\n" + spoilt) }
+            assertEquals(Problem.UNREADABLE_MACROS, e.problem)
+        }
     }
 
     @Spec("MAC-5")

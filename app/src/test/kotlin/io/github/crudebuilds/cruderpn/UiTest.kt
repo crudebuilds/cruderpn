@@ -1,6 +1,7 @@
 package io.github.crudebuilds.cruderpn
 
 import android.content.ClipData
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.SystemClock
@@ -20,6 +21,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.datastore.dataStoreFile
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.maths.Format
 import io.github.crudebuilds.cruderpn.state.Action
@@ -33,6 +35,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.util.ReflectionHelpers
@@ -80,6 +83,22 @@ abstract class UiTest {
     }
 
     // --- What there is ---
+
+    /** What the app that was picked gets. */
+    @Suppress("DEPRECATION") // The replacement needs Android 13.
+    protected fun handedOver(): Intent {
+        var chooser: Intent? = null
+        ui.waitUntil(10_000) { shadowOf(ui.activity).nextStartedActivity?.also { chooser = it } != null }
+        assertEquals(Intent.ACTION_CHOOSER, chooser!!.action)
+        assertEquals(listOf(ui.activity.componentName), chooser.getParcelableArrayExtra(Intent.EXTRA_EXCLUDE_COMPONENTS)!!.toList())
+        return chooser.getParcelableExtra(Intent.EXTRA_INTENT)!!
+    }
+
+    protected fun receive(text: String) {
+        val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        ui.runOnUiThread { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(ui.activity, intent) }
+        settle()
+    }
 
     protected fun stack() = state.session.now.stack.joinToString(" | ") { Format.show(it).replace('−', '-').replace('×', '*') }
 

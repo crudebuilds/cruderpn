@@ -14,7 +14,7 @@ A stack to work on
 Quick for what you do often
 • Percent keys: percent of, plus and minus percent, percent change, percent of a total, round to two places
 • Several numbers on one line: 1 Space 3 + is 4
-• Macros run many keys with one tap
+• Macros run many keys with one tap. Share them as text to keep them or to pass them on
 • Constants: π, e and three values of your own
 • The last constant, macro and function are one tap away
 • A filter finds a function by its name

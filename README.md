@@ -13,7 +13,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Hold 3 for π, and x for the = of an equation: 2 x = 78, then Solve
 - **C**, **M** and **L** beside the tools: a tap uses the last constant, macro or function again, and the key shows which one. Holding opens the list
 - Constants: π, e and three values of your own, A, B and C. Hold **C** to keep what you have typed, or a level of the stack
-- Macros: keys such as Enter, Enter, + that run with one tap. Hold **M** for all of them, and to make a new one
+- Macros: keys such as Enter, Enter, + that run with one tap. Hold **M** for all of them, to make a new one, and to share them as text
 - A filter: the magnifier beside the function groups finds a function by its name or sign, such as asin or √
 - A worksheet shows every step that led to the stack, such as 14.7 − 2.2 = 12.5. Share it as a picture as in print, as Markdown with LaTeX, or as text that the app takes back in with its steps. A tap on a step puts its result on the stack again. The stack alone goes into a table
 - Everything can be dragged (see below)
