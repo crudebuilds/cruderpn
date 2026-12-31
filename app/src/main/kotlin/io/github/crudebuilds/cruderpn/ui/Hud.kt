@@ -73,13 +73,6 @@ fun AimLine(aim: Aim, now: State, result: Session?, modifier: Modifier = Modifie
         Maths(onto, Modifier.weight(1f, fill = false))
         Text("→", color = color, fontSize = 22.sp)
         Box(Modifier.weight(1f)) { Result(result, aim.level) }
-    } else if (onto != null) {
-        Row(Modifier.weight(1f), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-            Maths(onto, Modifier.weight(1f, fill = false))
-            Text("&", color = color.copy(alpha = .7f), fontSize = 18.sp)
-            (what as? Dragged.Level)?.let { now.level(it.level) }?.let { Maths(it, Modifier.weight(1f, fill = false)) }
-        }
-        Text(stringResource(R.string.combine), color = color, fontSize = 18.sp, fontWeight = FontWeight.Medium)
     } else {
         Box(Modifier.weight(1f)) {
             when (what) {

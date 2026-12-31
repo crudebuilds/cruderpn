@@ -6,7 +6,7 @@ The first version.
 
 - RPN with a stack that shows maths as it is written, with exact fractions and roots
 - For those who don’t know RPN, a setting switches to the regular way, 2 + 3 =
-- A finger or a pen moves, combines, edits and removes what is on the stack
+- A finger or a pen moves, edits and removes what is on the stack
 - sin, cos, tan, logarithms and percent, and algebra: simplify, expand, factor, solve, derivative and integral
 - Macros run many keys with one tap, and can be shared as text
 - The last constant, macro and function are one tap away. Holding 3 gives π, and holding x the = of an equation

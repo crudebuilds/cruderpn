@@ -2,10 +2,8 @@ package io.github.crudebuilds.cruderpn.core
 
 import io.github.crudebuilds.cruderpn.core.maths.Format
 import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
-import io.github.crudebuilds.cruderpn.core.maths.Num
 import io.github.crudebuilds.cruderpn.core.maths.Print
 import io.github.crudebuilds.cruderpn.core.maths.Problem
-import io.github.crudebuilds.cruderpn.core.maths.Rational
 import io.github.crudebuilds.cruderpn.core.maths.Symja
 import java.util.Random
 import kotlin.test.Test
@@ -161,13 +159,6 @@ class CalculatorTest {
             assertEquals("1 | 2 | 3 | 4" to null, s.shownSelected())
             assertEquals(Entry(), s.now.entry)
         }
-    }
-
-    @Test
-    fun `levels can be combined`() {
-        assertEquals("1 | 2 | -1", quick.combine(four, 1, 2, Key.SUB).shown())
-        assertEquals("1 | 3 | 2", quick.combine(four, 3, 1, Key.DIV).shown())
-        assertEquals(four, quick.combine(four, 2, 2, Key.ADD))
     }
 
     @Test

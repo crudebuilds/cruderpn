@@ -18,7 +18,7 @@ data class Aim(val what: Dragged, val at: Landing) {
     val level get() = if (what is Dragged.Level && what.level < at.level) at.level - 1 else at.level
 }
 
-/** Where something would land: on a level, or in the gap that makes it [level]. */
+/** Where something would land: a key on a level, everything else in the gap that makes it [level]. */
 sealed interface Landing {
     val level: Int
 

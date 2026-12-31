@@ -16,11 +16,9 @@ import io.github.crudebuilds.cruderpn.UiTest
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Spec
 import io.github.crudebuilds.cruderpn.core.maths.Format
-import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Aim
 import io.github.crudebuilds.cruderpn.state.Dragged
 import io.github.crudebuilds.cruderpn.state.Landing
-import io.github.crudebuilds.cruderpn.state.Menu
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -49,32 +47,17 @@ class DragTest : UiTest() {
         }
     }
 
-    @Spec("DRAG-8", "DRAG-10")
+    /** Those who think it over on the way still only move it. */
+    @Spec("DRAG-1")
     @Test
-    fun restingOnALevelCombines() {
+    fun restingChangesNothing() {
         fill()
         drop(Dragged.Level(1), level(2)) {
-            rest(400)
-            assertEquals(Landing.Gap(3), state.aim?.at)
-            rest(200)
-            assertEquals(Aim(Dragged.Level(1), Landing.On(2)), state.aim)
-            ui.onNodeWithText("combine").assertIsDisplayed()
+            rest(2000)
+            assertEquals(Aim(Dragged.Level(1), Landing.Gap(3)), state.aim)
         }
-        // Nothing happens before a sign is chosen.
-        assertEquals("1 | 2 | 3 | 4", stack())
-        assertEquals(Menu.Combine(1, 2), state.menu)
-        ui.onNode(hasContentDescription("3−4"), useUnmergedTree = true).assertExists()
-        tapTag("sign SUB")
-        assertEquals("1 | 2 | -1", stack())
+        assertEquals("1 | 2 | 4 | 3", stack())
         assertEquals(null, state.menu)
-        fill()
-        drop(Dragged.Level(3), level(1)) { rest(700) }
-        tapTag("sign MUL")
-        assertEquals("1 | 3 | 8", stack())
-        fill()
-        drop(Dragged.Level(3), level(1)) { rest(700) }
-        on(Action.Show(null))
-        assertEquals("1 | 2 | 3 | 4", stack())
     }
 
     @Spec("DRAG-9", "DRAG-10")

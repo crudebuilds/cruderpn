@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import io.github.crudebuilds.cruderpn.pen.ignoreHand
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
-import io.github.crudebuilds.cruderpn.state.Menu
 import io.github.crudebuilds.cruderpn.state.Page
 
 /**
@@ -79,7 +78,6 @@ private fun Desk(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
             state.settings.redNegatives,
             state.held,
             state.aim,
-            state.menu as? Menu.Combine,
             onAction,
             Modifier.weight(1f).fillMaxWidth(),
         )

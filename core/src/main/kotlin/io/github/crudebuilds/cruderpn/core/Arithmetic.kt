@@ -21,10 +21,10 @@ import io.github.crudebuilds.cruderpn.core.maths.rootOf
 import io.github.crudebuilds.cruderpn.core.maths.toValue
 
 /** The keys that put two values together as a formula. */
-val SIGNS = listOf(Key.ADD, Key.SUB, Key.MUL, Key.DIV, Key.POW)
+internal val SIGNS = listOf(Key.ADD, Key.SUB, Key.MUL, Key.DIV, Key.POW)
 
 /** Two values with one of the [SIGNS] between them, before anything is worked out. */
-fun together(sign: Key, a: Expr, b: Expr): Expr = when (sign) {
+internal fun together(sign: Key, a: Expr, b: Expr): Expr = when (sign) {
     Key.ADD -> Expr.Add(listOf(a, b))
     Key.SUB -> Expr.Add(listOf(a, Expr.Neg(b)))
     Key.MUL -> Expr.Mul(listOf(a, b))

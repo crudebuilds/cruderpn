@@ -48,7 +48,6 @@
     <string name="failed">Can’t work that out</string>
 
     <!-- While something is dragged over the stack -->
-    <string name="combine">combine</string>
     <string name="to_level">to level %1$d</string>
     <string name="as_level">as level %1$d</string>
 

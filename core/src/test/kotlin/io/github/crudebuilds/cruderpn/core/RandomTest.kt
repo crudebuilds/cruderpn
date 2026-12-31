@@ -39,7 +39,7 @@ class RandomTest {
             1 -> "remove $a" to { quick.remove(s, a) }
             2 -> "move $a to $b" to { quick.move(s, a, b) }
             3 -> "insert the line at $a" to { quick.insertLine(s, a) }
-            4 -> "drop $a on $b" to { quick.combine(s, a, b, Key.SUB) }
+            4 -> "$key at $a" to { quick.pressAt(s, a, key) }
             5 -> "edit $a" to { quick.edit(s, a) }
             6 -> "open $a" to { quick.open(s, a) }
             7 -> "store $letter" to { quick.store(s, letter) }

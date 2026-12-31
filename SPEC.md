@@ -9,7 +9,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 ## 1. Principles
 
 - **GEN-1** RPN: values go on a stack, and a key works on what is there. Those who don't know it can switch to the regular way, see REG-1. The stack is on top of the screen, the keys below.
-- **GEN-2** The pen is a full way to use the calculator, not an extra. Pressing keys, moving, combining and deleting all work with the pen alone.
+- **GEN-2** The pen is a full way to use the calculator, not an extra. Pressing keys, moving and deleting all work with the pen alone.
 - **GEN-3** Everything stays on the phone, unless the person shares it (SHARE-1) or sends a report (GEN-7). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
 - **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the steps that led to it, the memories, the macros, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
@@ -342,16 +342,15 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 
 A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
-- **DRAG-1** Dragging a level rearranges the stack: a line shows where it would go, and letting go puts it there. Over its own place nothing happens.
+- **DRAG-1** Dragging a level rearranges the stack: a line shows where it would go, and letting go puts it there, however long it has rested on the way. Over its own place nothing happens.
 - **DRAG-2** A level dropped on a key uses that key on it alone. A key dropped on a level does the same. Keys that only type take no level.
 - **DRAG-3** A level dropped on the line opens it for editing. While a level or the line is dragged, a wide bin takes the place of the tools.
 - **DRAG-4** A level dropped on C can be kept as A, B or C, see LAST-2.
 - **DRAG-5** Text from another app can be dropped on the stack, and levels can be dropped on other apps.
 - **DRAG-6** What is being typed isn't touched by a drop somewhere else.
 - **DRAG-7** Swiping a level sideways with a finger removes it.
-- **DRAG-8** Resting over another level for half a second marks it. Letting go then marks both, and opens a menu with the two values and + − × ÷ and xʸ between them, and a tap on one combines the two. Closing the menu changes nothing. Moving on rearranges again.
 - **DRAG-9** What is being typed can be dragged from the line into any gap of the stack, which puts it in there. The pen pulls it up at once.
-- **DRAG-10** While something is over the stack, the line below says what letting go would do: which level it becomes, with the same number in the gap, which two levels would be combined, or what the key would make of the level.
+- **DRAG-10** While something is over the stack, the line below says what letting go would do: which level it becomes, with the same number in the gap, or what the key would make of the level.
 
 ## 7. Keys
 

@@ -158,16 +158,4 @@ class SelectTest : UiTest() {
         settle()
         assertEquals("6 | 4", stack())
     }
-
-    @Spec("DRAG-8", "SEL-1")
-    @Test
-    fun levelsToBeCombinedAreMarked() {
-        fill()
-        drop(Dragged.Level(1), level(3)) { rest(700) }
-        assertEquals(listOf(1, 3), marked())
-        // The levels may be others after that.
-        type(Key.SWAP)
-        assertNull(state.menu)
-        assertEquals(emptyList<Int>(), marked())
-    }
 }

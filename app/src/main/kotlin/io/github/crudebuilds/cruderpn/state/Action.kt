@@ -58,8 +58,6 @@ sealed interface Action {
     /** Opens a list, or, with null, closes it. */
     data class Show(val menu: Menu?) : Action
 
-    data class Combine(val from: Int, val onto: Int, val sign: Key) : Action
-
     /** A key is being held to see what it would do. */
     data class Hold(val key: Key) : Action
 

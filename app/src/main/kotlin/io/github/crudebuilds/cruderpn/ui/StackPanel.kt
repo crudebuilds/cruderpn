@@ -33,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,12 +44,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -75,25 +71,13 @@ import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Aim
 import io.github.crudebuilds.cruderpn.state.Dragged
 import io.github.crudebuilds.cruderpn.state.Landing
-import io.github.crudebuilds.cruderpn.state.Menu
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /**
  * A tap on a level selects it, a double-tap edits it. While something is [held], the levels that take part light up, one after the
  * other from the bottom.
  */
 @Composable
-fun StackPanel(
-    now: State,
-    redNegatives: Boolean,
-    held: Key?,
-    aim: Aim?,
-    combining: Menu.Combine?,
-    onAction: (Action) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun StackPanel(now: State, redNegatives: Boolean, held: Key?, aim: Aim?, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
     val list = rememberLazyListState()
     val drag = LocalDrag.current
     val stackItems = remember { StackItems() }
@@ -124,7 +108,7 @@ fun StackPanel(
                 Swipeable({ onAction(Action.Remove(Dragged.Level(level))) }, Modifier.animateItem()) {
                     val mark = when {
                         held != null -> if (level >= (now.selected ?: 1)) Mark.TAKES_PART else Mark.NONE
-                        level == now.selected || combining?.contains(level) == true -> Mark.CHOSEN
+                        level == now.selected -> Mark.CHOSEN
                         else -> Mark.NONE
                     }
                     Level(
@@ -137,7 +121,7 @@ fun StackPanel(
                         typedBelow = level == now.selected && now.entry.isOpen && aim == null,
                         gapBelow = aim?.level?.takeIf { at == Landing.Gap(level) },
                         gapAbove = aim?.level?.takeIf { i == items.lastIndex && at == Landing.Gap(level + 1) },
-                    ) { if (combining?.onto == level) CombineMenu(combining, now, onAction) }
+                    )
                 }
             }
         }
@@ -160,7 +144,7 @@ private enum class Mark {
     /** In what a held key would do. */
     TAKES_PART,
 
-    /** Selected, or about to be combined. */
+    /** Selected. */
     CHOSEN,
 }
 
@@ -181,53 +165,20 @@ private fun back(mark: Mark, level: Int): Color {
 @Composable
 private fun Modifier.stackTarget(list: LazyListState, onAction: (Action) -> Unit): Modifier {
     val drag = LocalDrag.current
-    val scope = rememberCoroutineScope()
-    val currentHaptic by rememberUpdatedState(LocalHapticFeedback.current)
     val currentOnAction by rememberUpdatedState(onAction)
-    val slack = with(LocalDensity.current) { RESTING.toPx() }
-    val target = remember(list, drag, slack) {
+    val target = remember(list, drag) {
         object : DragAndDropTarget {
             var origin = Offset.Zero
             private var at = Offset.Zero
 
-            /** Waits for the finger to rest, since it came to [restAt]. */
-            private var resting: Job? = null
-            private var restAt = Offset.Unspecified
-
-            /** The level that would be combined with the dragged one. */
-            private var meeting: Int? = null
-
-            private fun aim() = drag.dragged?.let { what -> locate(list, at, what, meeting)?.let { Aim(what, it) } }
-
-            private fun show() = currentOnAction(Action.Hover(aim()))
+            private fun aim() = drag.dragged?.let { what -> locate(list, at, what)?.let { Aim(what, it) } }
 
             private fun follow(event: DragAndDropEvent) {
                 at = event.position - origin
-                if (meeting != null && levelAt(list, at) != meeting) meeting = null
-                val moved = restAt == Offset.Unspecified || (at - restAt).getDistance() > slack
-                if (drag.dragged is Dragged.Level && meeting == null && moved) {
-                    restAt = at
-                    resting?.cancel()
-                    resting = scope.launch {
-                        delay(REST)
-                        meet()
-                    }
-                }
-                show()
-            }
-
-            private fun meet() {
-                val level = levelAt(list, at) ?: return
-                if (drag.dragged == Dragged.Level(level)) return
-                meeting = level
-                currentHaptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                show()
+                currentOnAction(Action.Hover(aim()))
             }
 
             private fun leave() {
-                resting?.cancel()
-                restAt = Offset.Unspecified
-                meeting = null
                 currentOnAction(Action.Hover(null))
             }
 
@@ -259,12 +210,6 @@ private fun Modifier.stackTarget(list: LazyListState, onAction: (Action) -> Unit
     return onGloballyPositioned { target.origin = it.positionInRoot() }.dragAndDropTarget({ true }, target)
 }
 
-/** So many milliseconds over a level mark it to be combined, */
-private const val REST = 500L
-
-/** and a finger that moves less than this is resting. */
-private val RESTING = 10.dp
-
 /** Swiping sideways removes it. */
 @Composable
 private fun Swipeable(onRemove: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
@@ -294,7 +239,6 @@ private fun Level(
     typedBelow: Boolean,
     gapBelow: Int?,
     gapAbove: Int?,
-    menu: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val away = LocalDrag.current.dragged == Dragged.Level(level)
@@ -344,7 +288,6 @@ private fun Level(
         if (typedBelow) Gap(null, Alignment.BottomStart)
         if (gapBelow != null) Gap(gapBelow, Alignment.BottomStart)
         if (gapAbove != null) Gap(gapAbove, Alignment.TopStart)
-        menu()
     }
 }
 
@@ -392,23 +335,17 @@ private fun BoxScope.Gap(level: Int?, edge: Alignment) = Box(Modifier.matchParen
     }
 }
 
-/** The level at this point, if there is one. The list grows upwards from level 1, so positions count from the bottom. */
-private fun levelAt(list: LazyListState, at: Offset): Int? {
-    val up = list.fromBottom(at)
-    return list.layoutInfo.visibleItemsInfo.find { up >= it.offset && up < it.offset + it.size }?.let { it.index + 1 }
-}
-
+/** The list grows upwards from level 1, so positions count from the bottom. */
 private fun LazyListState.fromBottom(at: Offset) = layoutInfo.run { viewportSize.height - at.y + viewportStartOffset }
 
 /**
- * What a drop at this point would do. Keys go to a level, levels and memories between two, unless a level is [meeting] the dragged one.
+ * What a drop at this point would do. Keys go to a level, everything else between two.
  */
-private fun locate(list: LazyListState, at: Offset, dragged: Dragged, meeting: Int?): Landing? {
+private fun locate(list: LazyListState, at: Offset, dragged: Dragged): Landing? {
     val up = list.fromBottom(at)
     val items = list.layoutInfo.visibleItemsInfo
     val hit = items.find { up >= it.offset && up < it.offset + it.size }
-    val level = hit?.let { it.index + 1 }
-    if (level != null && (level == meeting || dragged is Dragged.OfKey)) return Landing.On(level)
+    if (hit != null && dragged is Dragged.OfKey) return Landing.On(hit.index + 1)
     val gap = when {
         hit != null -> if (up < hit.offset + hit.size / 2f) hit.index + 1 else hit.index + 2
         items.isEmpty() || up < items.first().offset -> 1

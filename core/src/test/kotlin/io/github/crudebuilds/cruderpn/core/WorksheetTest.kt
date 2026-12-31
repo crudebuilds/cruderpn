@@ -134,7 +134,7 @@ class WorksheetTest {
     @Test
     fun `it doesn't matter how the values are put together`() {
         val s = quick.type("8 ENTER 2 ENTER 5")
-        assertEquals(listOf("8 / 2 = 4"), steps(quick.combine(quick.press(s, Key.ENTER), 2, 3, Key.DIV)))
+        assertEquals(listOf("8 / 2 = 4"), steps(quick.type("ENTER TAP:2 ÷", s)))
         assertEquals(listOf("√(1/4) = 1/2"), steps(quick.pressAt(quick.type("1 ENTER 4 ÷ 7 ENTER"), 2, Key.SQRT)))
         val macro = Macro(keys = listOf(Key.DUP, Key.MUL, Key.D3, Key.ADD))
         assertEquals(listOf("5 × 5 = 25", "25 + 3 = 28"), steps(quick.run(s, macro)))
