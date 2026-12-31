@@ -32,6 +32,9 @@ jobs:
 
   check:
     needs: version
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/check.yml
 
   # Runs the code of every library and plugin the build uses, so it gets neither the key nor the right to publish.
