@@ -40,6 +40,9 @@ internal object Functions {
     private val CALLED = TYPED.entries.associate { (symja, typed) -> typed to symja } + TYPED.keys.associateBy { it.lowercase() } - "log"
     private val TEN = Expr.int(10)
 
+    /** The beginning of a function at the end of a text, such as sin( or sin°(. */
+    val OPENED = Regex((TYPED.values + "log" + "root").joinToString("|", "(", ")°?\\($"))
+
     /** Whether people know it by name. Symja also answers with ProductLog and the like. */
     fun isCommon(e: Expr.Call) = e.name in TYPED
 
@@ -105,6 +108,38 @@ internal object Functions {
     private fun approx(d: Double) = if (d.isFinite()) Num.approx(d) else null
 
     private fun quotient(a: Double, b: Double) = if (b == 0.0) throw CalcError(Problem.DIVISION_BY_ZERO) else approx(a / b)
+
+    // --- Units ---
+
+    private val DEGREE = Expr.Sym("°")
+    private val PI = Expr.Sym("π")
+    private val ANGLES_TAKEN = setOf("Sin", "Cos", "Tan")
+    private val ANGLES_GIVEN = setOf("ArcSin", "ArcCos", "ArcTan")
+
+    /** [x] in degrees, if it doesn't say so already. */
+    fun angle(x: Expr) = if (hasUnit(x)) x else Expr.Mul(listOf(x, DEGREE))
+
+    /** Whether it has a degree sign of its own. One inside a function doesn't count: sin(10°) is a plain number. */
+    private fun hasUnit(x: Expr): Boolean = x == DEGREE || (x !is Expr.Call && x.parts.any(::hasUnit))
+
+    /** What [e] is if the angle that it takes or gives is meant in degrees, or null if it has nothing to do with angles. */
+    fun inDegrees(e: Expr.Call): Expr? = when (e.name) {
+        in ANGLES_TAKEN -> e.copy(args = e.args.map(::angle))
+        in ANGLES_GIVEN -> Expr.Div(Expr.Mul(listOf(Expr.Lit(Num(HALF)), e)), PI)
+        else -> null
+    }
+
+    /** Whether it is what a key for a function makes, such as sin x, ln x or e^x, and no other name that someone typed. */
+    fun hasKey(e: Expr) = (e is Expr.Call && (e.name in ANGLES_TAKEN || e.name in ANGLES_GIVEN || e.name == "Log")) ||
+        (e is Expr.Pow && e.a == Expr.Sym("e"))
+
+    fun givesAngle(e: Expr) = e is Expr.Call && e.name in ANGLES_GIVEN
+
+    /** The function whose angle [e] is in degrees, as [inDegrees] writes it, or null. */
+    fun givenInDegrees(e: Expr): Expr.Call? {
+        val function = ((e as? Expr.Div)?.a as? Expr.Mul)?.factors?.lastOrNull() as? Expr.Call ?: return null
+        return function.takeIf { givesAngle(it) && inDegrees(it) == e }
+    }
 
     // --- Angles ---
 

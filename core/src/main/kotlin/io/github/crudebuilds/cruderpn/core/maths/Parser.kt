@@ -1,6 +1,9 @@
 package io.github.crudebuilds.cruderpn.core.maths
 
-/** Reads what people type and what Symja prints: + - * / ^ √ ( ) = with 2(3+4), 2x, 30°, sin(x) and √2 as usual. */
+/**
+ * Reads what people type and what Symja prints: + - * / ^ √ ( ) = with 2(3+4), 2x, 30°, sin(x) and √2 as usual.
+ * sin°(30) is the sine of 30°, and 100+19% is 119.
+ */
 internal class Parser(text: String) {
     private val s = text.filterNot { it.isWhitespace() }
     private var i = 0
@@ -30,13 +33,25 @@ internal class Parser(text: String) {
         while (true) {
             // The arrow is Symja's sign for a solution.
             val minus = peek() == '-' && !s.startsWith("->", i)
-            when {
-                eat("+") -> terms += product()
-                minus && eat("-") -> terms += Expr.Neg(product())
+            val sign = when {
+                eat("+") -> 1L
+                minus && eat("-") -> -1L
                 else -> return terms.singleOrNull() ?: Expr.Add(terms)
+            }
+            val term = product()
+            if (s[i - 1] == '%' && isPercent(term)) {
+                // Of everything so far.
+                val part = if (sign > 0) term else Expr.Neg(term)
+                val whole = Expr.Mul(listOf(terms.singleOrNull() ?: Expr.Add(terms.toList()), Expr.Add(listOf(Expr.int(1), part))))
+                terms.clear()
+                terms += whole
+            } else {
+                terms += if (sign > 0) term else Expr.Neg(term)
             }
         }
     }
+
+    private fun isPercent(e: Expr): Boolean = if (e is Expr.Neg) isPercent(e.a) else e is Expr.Div && e.b == HUNDRED
 
     /** A product in brackets stays a factor of its own. */
     private fun product(): Expr {
@@ -60,7 +75,8 @@ internal class Parser(text: String) {
 
     private fun power(): Expr {
         val a = atom()
-        return if (eat("^")) Expr.Pow(a, signed()) else a
+        val e = if (eat("^")) Expr.Pow(a, signed()) else a
+        return if (eat("%")) Expr.Div(e, HUNDRED) else e
     }
 
     private fun list(end: String): List<Expr> {
@@ -101,9 +117,13 @@ internal class Parser(text: String) {
         }
         val product = word.all { it in WITH_KEY }
         val capitalised = word[0].isUpperCase() && word.getOrNull(1)?.isLowerCase() == true
-        if (!product && word.length > 1 && word.all { it.isLetter() } && (s.getOrNull(i + word.length) == '(' || capitalised)) {
+        val degrees = s.startsWith("°(", i + word.length)
+        val called = degrees || s.getOrNull(i + word.length) == '('
+        if (!product && word.length > 1 && word.all { it.isLetter() } && (called || capitalised)) {
             i += word.length
-            return function(word, if (eat("(")) list(")") else emptyList())
+            if (degrees) i++
+            val function = function(word, if (eat("(")) list(")").ifEmpty { bad() } else emptyList())
+            return if (degrees) (function as? Expr.Call)?.let(Functions::inDegrees) ?: bad() else function
         }
         i++
         // Also in front of another letter, because 4E would be the beginning of a number.
@@ -119,6 +139,9 @@ internal class Parser(text: String) {
 
     private companion object {
         const val MAX_DEPTH = 200
+
+        /** With a decimal point, because nobody wants 9639/100 as a price. */
+        val HUNDRED = Expr.Lit(Num(Rational.of(100), decimal = true))
 
         /** The letters that can be typed one after the other. Ax(x+1) is a product and no function called Ax. */
         const val WITH_KEY = "xyπeEABC"

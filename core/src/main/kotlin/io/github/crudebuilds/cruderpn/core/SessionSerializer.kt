@@ -21,6 +21,7 @@ private class SavedSession(
     val future: List<SavedState> = emptyList(),
     val degrees: Boolean = true,
     val steps: List<SavedStep> = emptyList(),
+    val regular: Boolean = false,
 )
 
 @Serializable
@@ -63,7 +64,7 @@ internal object SessionSerializer : KSerializer<Session> {
         val past = value.past.map(::save)
         val future = value.future.map(::save)
         val calculated = steps.keys.map { SavedStep(it.task, it.results.map { v -> place(v) }) }
-        val saved = SavedSession(places.keys.toList(), now, past, future, value.degrees, calculated)
+        val saved = SavedSession(places.keys.toList(), now, past, future, value.degrees, calculated, value.regular)
         encoder.encodeSerializableValue(SavedSession.serializer(), saved)
     }
 
@@ -83,6 +84,12 @@ internal object SessionSerializer : KSerializer<Session> {
             s.selected?.takeIf { s.level == null && it in 1..s.stack.size },
             s.steps.map(::step),
         )
-        return Session(load(saved.now), saved.past.map(::load), saved.future.map(::load), degrees = saved.degrees)
+        return Session(
+            load(saved.now),
+            saved.past.map(::load),
+            saved.future.map(::load),
+            degrees = saved.degrees,
+            regular = saved.regular,
+        )
     }
 }

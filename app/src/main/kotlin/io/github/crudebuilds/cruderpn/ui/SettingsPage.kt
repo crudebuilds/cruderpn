@@ -21,43 +21,60 @@ import android.provider.Settings.System as PhoneSettings
 
 /** With more than about 15 settings, the groups should become pages of their own. */
 @Composable
-fun SettingsPage(settings: Settings, onChange: (Settings) -> Unit, onArrange: () -> Unit, onAbout: () -> Unit, onClose: () -> Unit) =
-    GroupedPage(R.string.settings, onClose) {
-        Group(R.string.numbers) {
-            choice(R.string.decimals, listOf(null) + (0..MOST_PLACES), settings.places, { wordsFor(it) }) {
-                onChange(settings.copy(places = it))
-            }
-            toggle(R.string.red_negatives, R.string.red_negatives_text, settings.redNegatives) {
-                onChange(settings.copy(redNegatives = it))
-            }
-        }
-
-        val haptic = LocalHapticFeedback.current
-        val canVibrate = canVibrate()
-        val problem = if (!canVibrate) R.string.vibrate_impossible else R.string.vibrate_blocked.takeIf { phoneStaysStill() }
-        Group(R.string.keys) {
-            choice(R.string.key_layout, Board.MAIN, settings.layout.main, { stringResource(wordsFor(it)) }) {
-                onChange(settings.copy(layout = settings.layout.copy(main = it)))
-            }
-            link(R.string.arrange, R.string.arrange_summary, onArrange)
-            toggle(R.string.vibrate, problem, settings.vibrate && canVibrate, enabled = canVibrate) {
-                onChange(settings.copy(vibrate = it))
-                // To try it at once.
-                if (it) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            }
-        }
-
-        Group(R.string.appearance) {
-            choice(R.string.theme, Theme.entries, settings.theme, { stringResource(wordsFor(it)) }) { onChange(settings.copy(theme = it)) }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                toggle(R.string.phone_colours, R.string.phone_colours_text, settings.phoneColours) {
-                    onChange(settings.copy(phoneColours = it))
-                }
-            }
-        }
-
-        Group { link(R.string.about, { version() }, onAbout) }
+fun SettingsPage(
+    settings: Settings,
+    regular: Boolean,
+    onChange: (Settings) -> Unit,
+    onChoose: (regular: Boolean) -> Unit,
+    onArrange: () -> Unit,
+    onAbout: () -> Unit,
+    onClose: () -> Unit,
+) = GroupedPage(R.string.settings, onClose) {
+    Group(R.string.calculating) {
+        choice(
+            R.string.way,
+            listOf(false, true),
+            regular,
+            { stringResource(if (it) R.string.way_regular else R.string.way_rpn) },
+            onChoose,
+        )
     }
+
+    Group(R.string.numbers) {
+        choice(R.string.decimals, listOf(null) + (0..MOST_PLACES), settings.places, { wordsFor(it) }) {
+            onChange(settings.copy(places = it))
+        }
+        toggle(R.string.red_negatives, R.string.red_negatives_text, settings.redNegatives) {
+            onChange(settings.copy(redNegatives = it))
+        }
+    }
+
+    val haptic = LocalHapticFeedback.current
+    val canVibrate = canVibrate()
+    val problem = if (!canVibrate) R.string.vibrate_impossible else R.string.vibrate_blocked.takeIf { phoneStaysStill() }
+    Group(R.string.keys) {
+        choice(R.string.key_layout, Board.MAIN, settings.layout.main, { stringResource(wordsFor(it)) }) {
+            onChange(settings.copy(layout = settings.layout.copy(main = it)))
+        }
+        link(R.string.arrange, R.string.arrange_summary, onArrange)
+        toggle(R.string.vibrate, problem, settings.vibrate && canVibrate, enabled = canVibrate) {
+            onChange(settings.copy(vibrate = it))
+            // To try it at once.
+            if (it) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+
+    Group(R.string.appearance) {
+        choice(R.string.theme, Theme.entries, settings.theme, { stringResource(wordsFor(it)) }) { onChange(settings.copy(theme = it)) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            toggle(R.string.phone_colours, R.string.phone_colours_text, settings.phoneColours) {
+                onChange(settings.copy(phoneColours = it))
+            }
+        }
+    }
+
+    Group { link(R.string.about, { version() }, onAbout) }
+}
 
 private const val MOST_PLACES = 6
 

@@ -64,6 +64,19 @@ class MacroTest {
         assertEquals("1", Calculator(Symja()).run(Session(), needsIt).shown())
     }
 
+    @Spec("REG-6")
+    @Test
+    fun `macros stay RPN in the regular way`() {
+        assertEquals("15", quick.run(quick.type("REGULAR 5"), triple).shown())
+        // The line is worked out first.
+        val after = quick.run(quick.type("REGULAR 50 + 50"), tax)
+        assertEquals("119", after.shown())
+        assertEquals(true, after.regular)
+        assertEquals("119 | 238", quick.type("× 2 ENTER", after).shown())
+        assertEquals("50+50", quick.press(after, Key.UNDO).now.entry.text)
+        assertEquals(Problem.UNREADABLE, quick.run(quick.type("REGULAR 5 +"), tax).error?.problem)
+    }
+
     @Spec("MAC-7")
     @Test
     fun `macros come back from their text`() {

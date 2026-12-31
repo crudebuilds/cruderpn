@@ -24,7 +24,13 @@ fun keyFor(event: KeyEvent): Key? {
 /** What a key on a hardware keyboard does on this page, or null if the page has its own use for it. */
 internal fun actionFor(key: Key, state: AppState): Action? = when (state.page) {
     // While the filter is open, the letters are for its field.
-    Page.CALCULATOR -> if (!state.filtering) Action.Press(key) else Action.Filter(false).takeIf { key == Key.CANCEL }
+    Page.CALCULATOR -> when {
+        state.filtering -> Action.Filter(false).takeIf { key == Key.CANCEL }
+        state.session.regular && key == Key.EQUALS -> Action.Press(Key.ENTER)
+        // Those who type 2 + 3 with spaces don't mean the last result. The cursor stays where it is.
+        state.session.regular && key == Key.SPACE -> Action.MoveCursor(state.session.now.entry.cursor)
+        else -> Action.Press(key)
+    }
     Page.EDIT_MACRO -> {
         val cursor = state.macroCursor ?: 0
         when (key) {

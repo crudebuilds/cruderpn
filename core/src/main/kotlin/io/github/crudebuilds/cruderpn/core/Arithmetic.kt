@@ -173,23 +173,34 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     }
 
     /** A number as an angle in the unit that is set, if it isn't one already. */
-    private fun angle(x: Expr) = if (degrees && !hasUnit(x)) Expr.Mul(listOf(x, DEGREE)) else x
+    private fun angle(x: Expr) = if (degrees) Functions.angle(x) else x
 
-    /** Whether it has a degree sign of its own. One inside a function doesn't count: sin(10°) is a plain number. */
-    private fun hasUnit(x: Expr): Boolean = x == DEGREE || (x !is Expr.Call && x.parts.any(::hasUnit))
-
-    /** What the inverse function [e] is worth in the unit that is set. */
-    private fun angleOf(e: Expr.Call): Value {
+    /** What the inverse function [e] is worth in the unit that is set, or in [degrees]. */
+    private fun angleOf(e: Expr.Call, degrees: Boolean = this.degrees): Value {
         val known = Functions.knownAngle(e)
         val rounded = isRounded(e)
         return when {
             known != null && (degrees || known.sign == 0) -> Num(known, rounded)
             known != null && !rounded -> Form(SymjaText.tidy(Expr.Mul(listOf(Expr.Lit(Num(known / HALF_TURN)), PI))))
-            else -> worth(if (degrees) inDegrees(e) else e)
+            else -> worth(inUnit(e, degrees))
         }
     }
 
-    private fun inDegrees(radians: Expr) = Expr.Div(Expr.Mul(listOf(Expr.Lit(Num(HALF_TURN)), radians)), PI)
+    private fun inUnit(e: Expr.Call, degrees: Boolean = this.degrees) = if (degrees) Functions.inDegrees(e) ?: e else e
+
+    /** Works out a line that was typed in the regular way, with every function as its key would do it. */
+    fun line(v: Value): Value = if (v is Num) v else sides(fill(v)) { work(functions(it)) }
+
+    /** From the inside out. */
+    private fun functions(e: Expr): Expr {
+        Functions.givenInDegrees(e)?.let { return angleOf(it.map(::functions) as Expr.Call, degrees = true).expr }
+        val f = e.map(::functions)
+        return when {
+            f is Expr.Call && Functions.givesAngle(f) -> angleOf(f, degrees = false).expr
+            Functions.hasKey(f) -> worth(f).expr
+            else -> f
+        }
+    }
 
     // --- What was done ---
 
@@ -210,8 +221,6 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         fun call(name: String, vararg args: Expr) = Expr.Call(name, args.toList())
 
         fun percent(b: Expr) = Expr.Div(b, HUNDRED)
-
-        fun inUnit(e: Expr) = if (degrees) inDegrees(e) else e
         return when (k) {
             Key.SUM -> given.singleOrNull() ?: Expr.Add(given)
             Key.PRODUCT -> given.singleOrNull() ?: Expr.Mul(given)
@@ -322,7 +331,8 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
 
     // --- Working things out ---
 
-    private fun fill(v: Value) = fill(v.expr)
+    /** With the memories in it. */
+    fun fill(v: Value) = fill(v.expr)
 
     /** Puts in the memories. */
     private fun fill(e: Expr): Expr {
@@ -369,7 +379,6 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         const val MAX_READABLE = 50
         val HALF_TURN = Rational.of(180)
         val HUNDRED = Expr.int(100)
-        val DEGREE = Expr.Sym("°")
         val PI = Expr.Sym("π")
     }
 }

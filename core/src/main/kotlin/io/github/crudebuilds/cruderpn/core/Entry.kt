@@ -2,8 +2,10 @@ package io.github.crudebuilds.cruderpn.core
 
 import io.github.crudebuilds.cruderpn.core.maths.CalcError
 import io.github.crudebuilds.cruderpn.core.maths.Expr
+import io.github.crudebuilds.cruderpn.core.maths.Functions
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Value
+import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.core.maths.toValue
 
 /**
@@ -15,7 +17,6 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
     /** Whether there is something that Enter would put on the stack, or Clear take away. */
     val isOpen get() = text.isNotEmpty() || level != null
 
-    /** Whether signs are written. Elsewhere they act on the stack. */
     private val takesSigns get() = inBrackets || level != null
     private val before get() = text.take(cursor)
     private val after get() = text.drop(cursor)
@@ -32,7 +33,9 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
      * The entry after this key, or null if the key isn't for typing here.
      * Between brackets and in a field signs are written; elsewhere they act on the stack.
      */
-    fun press(k: Key): Entry? {
+    fun press(k: Key): Entry? = press(k, takesSigns)
+
+    private fun press(k: Key, takesSigns: Boolean): Entry? {
         k.digit?.let { return type("$it") }
         return when (k) {
             Key.SPACE -> if (takesSigns || before.isEmpty() || before.last() == ' ' || after.startsWith(" ")) this else type(" ")
@@ -57,6 +60,38 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
         }
     }
 
+    /** The same in the regular way, where signs are always written, and most functions too. */
+    fun pressRegular(k: Key, degrees: Boolean): Entry? = when (k) {
+        Key.SPACE -> this
+        Key.EQUALS_SIGN -> if ('=' in text) this else type("=")
+        Key.NEG -> flipSign()
+        // It belongs to what is before it.
+        Key.INV -> type("^-1")
+        Key.SIN, Key.COS, Key.TAN -> function(k.name.lowercase() + if (degrees) "°" else "")
+        Key.ASIN, Key.ACOS, Key.ATAN -> function(k.name.lowercase() + if (degrees) "°" else "")
+        Key.LN, Key.LOG -> function(k.name.lowercase())
+        Key.EXP -> function("e^")
+        Key.TEN_POW -> function("10^")
+        else -> press(k, takesSigns = true)
+    }
+
+    private fun function(name: String) = apart("$name()", back = 1)
+
+    /** Writes a value at the cursor, in brackets if a sign beside it would reach into it. */
+    fun write(v: Value): Entry {
+        val t = Write.text(v)
+        val new = apart(if (t.all { it.isLetterOrDigit() || it == '.' }) t else "($t)")
+        return if (new.text == text) throw CalcError(Problem.OVERFLOW) else new
+    }
+
+    /** Puts [t] in with a sign where it would run into the number or the name beside it. */
+    private fun apart(t: String, back: Int = 0): Entry {
+        fun runsOn(c: Char?) = c != null && (c.isLetterOrDigit() || c == '.')
+        val left = if (runsOn(before.lastOrNull()) && runsOn(t.first())) "*" else ""
+        val right = if (runsOn(t.last()) && runsOn(after.firstOrNull())) "*" else ""
+        return type(left + t + right, back + right.length)
+    }
+
     private fun sign(k: Key): Entry? = when (k) {
         Key.ADD -> type("+")
         Key.SUB -> type("-")
@@ -64,7 +99,7 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
         Key.DIV -> type("/")
         Key.POW -> type("^")
         Key.SQUARE -> type("^2")
-        Key.PCT -> type("/100")
+        Key.PCT -> type("%")
         Key.EQUATION -> type("=")
         Key.PI -> type("π")
         Key.EULER -> type("e")
@@ -83,9 +118,12 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
 
     private fun erase(): Entry = when {
         cursor == 0 -> this
-        // Empty brackets go together.
-        before.endsWith("(") && after.startsWith(")") -> copy(text = before.dropLast(1) + after.drop(1), cursor = cursor - 1)
-        else -> copy(text = before.dropLast(1) + after, cursor = cursor - 1)
+        else -> {
+            // The bracket of a function goes with its name, of which nothing sensible would be left, and empty ones go together.
+            val gone = Functions.OPENED.find(before)?.value?.length ?: 1
+            val closing = if (before.endsWith("(") && after.startsWith(")")) 1 else 0
+            copy(text = before.dropLast(gone) + after.drop(closing), cursor = cursor - gone)
+        }
     }
 
     /** Changes the sign of the number at the cursor, or of its exponent. */

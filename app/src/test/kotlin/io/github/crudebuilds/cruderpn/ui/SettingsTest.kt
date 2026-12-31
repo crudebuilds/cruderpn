@@ -34,8 +34,9 @@ class SettingsTest : UiTest() {
     fun settingsAreKept() {
         tapNamed("Settings")
         draw("settings")
-        for (name in listOf("Numbers", "Keys", "Appearance")) ui.onNodeWithText(name).assert(isHeading())
+        for (name in listOf("Calculating", "Numbers", "Keys", "Appearance")) ui.onNodeWithText(name).assert(isHeading())
         for ((name, chosen) in listOf(
+            "Way of calculating" to "RPN, 2 Enter 3 +",
             "Decimal places" to "All, as in 1.22444545",
             "Key layout" to "Classic RPN",
             "Theme" to "System default",

@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.core.Key
+import io.github.crudebuilds.cruderpn.core.Session
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.Board
 
@@ -48,7 +49,7 @@ private val HEIGHTS = 46.dp..68.dp
 
 /** The functions of all groups, and a field that leaves those that match. */
 @Composable
-fun FilteredKeys(degrees: Boolean, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
+fun FilteredKeys(session: Session, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
     val text = rememberTextFieldState()
     val found = matching(text.text.toString(), Board.FILTERED.associateWith { wordsOf(it) })
     BackHandler { onAction(Action.Filter(false)) }
@@ -74,7 +75,7 @@ fun FilteredKeys(degrees: Boolean, onAction: (Action) -> Unit, modifier: Modifie
             Rows(scrolls = true) {
                 for (row in found.chunked(COLUMNS)) {
                     KeyRow(Modifier.height(height)) {
-                        for (key in row) WorkingKey(key, lookOf(key, degrees), onAction, Modifier.weight(1f))
+                        for (key in row) WorkingKey(key, lookOf(key, session), onAction, Modifier.weight(1f))
                         if (row.size < COLUMNS) Spacer(Modifier.weight(COLUMNS - row.size.toFloat()))
                     }
                 }

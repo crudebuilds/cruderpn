@@ -25,6 +25,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Work goes on where it stopped: the stack, the line, and every step to undo are saved at once, also if the phone goes out
 - **Clear** empties the line, or the stack if the line is empty. Undo brings it back
 - Several numbers on one line, with Space between them: 1 Space 3 + is 4
+- RPN is the default. For those who don’t know it, a setting switches to the regular way, 2 + 3 =, with the results on the same stack
 - Two key layouts, Classic RPN (a wide Enter on the left above the digits) and Modern (Enter at the bottom), and both can be changed: drag any key to any place, or swap in others
 - Negative numbers are slightly red, if you like
 - Settings for the theme, red for negative numbers, decimal places, the layout, and vibration

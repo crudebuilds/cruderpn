@@ -26,8 +26,17 @@ class Calculator(private val algebra: Algebra? = null) {
         else -> stepThere(s) { press(key) }
     }
 
-    /** Presses all keys of a macro as one step. If one of them can't work, none has. */
+    /** Switches between RPN and the regular way. What is on the line is finished as it was begun, or stays if it can't be. */
+    fun choose(s: Session, regular: Boolean): Session {
+        if (s.regular == regular) return s
+        val done = if (s.now.entry.isOpen) step(s) { enter() } else s
+        return (if (done.error == null) done else s).copy(regular = regular, error = null)
+    }
+
+    /** Presses all keys of a macro as one step. If one of them can't work, none has. They are always meant as RPN. */
     fun run(s: Session, macro: Macro) = stepThere(s) {
+        if (regular) enter()
+        regular = false
         // As if a new line began: 5 and a macro that starts with 19 are two numbers.
         // In a field its signs would be written.
         if (macro.keys.firstOrNull() in Macro.WRITING || entry.level != null) enter()
@@ -65,7 +74,7 @@ class Calculator(private val algebra: Algebra? = null) {
 
     /** Puts what was typed into the stack, so that it becomes [level]. */
     fun insertLine(s: Session, level: Int) = step(s) {
-        val typed = entry.values()
+        val typed = typed()
         entry = Entry()
         for (v in typed) put(v, level)
     }
@@ -107,6 +116,10 @@ class Calculator(private val algebra: Algebra? = null) {
         val there = level?.takeIf { s.now.level(it) != null }
         return when {
             s.now.entry.level != null -> press(s, Key.CANCEL)
+            there != null && s.now.entry.isOpen && s.regular -> step(s) {
+                entry = entry.write(stack[stack.size - there])
+                selected = s.now.selected
+            }
             there != null && s.now.entry.isOpen -> stepThere(s, there) { enter() }
             else -> s.copy(now = s.now.copy(selected = there.takeIf { it != s.now.selected }), error = null)
         }
@@ -123,7 +136,7 @@ class Calculator(private val algebra: Algebra? = null) {
 
     /** Puts a memory on the stack, or its letter into a formula. */
     fun recall(s: Session, name: Char) = stepThere(s) {
-        if (entry.inBrackets) {
+        if (entry.inBrackets || regular) {
             entry = entry.type("$name")
         } else {
             enter()
@@ -143,8 +156,8 @@ class Calculator(private val algebra: Algebra? = null) {
             stack += sheet.stack
             steps += sheet.steps
         } else {
-            entry = Entry.of(text)
-            enter()
+            // Meant as it is, also in the regular way.
+            stack += Entry.of(text).values()
         }
     }
 
@@ -181,7 +194,7 @@ class Calculator(private val algebra: Algebra? = null) {
     }
 
     private fun step(s: Session, f: Step.() -> Unit): Session = try {
-        val step = Step(s.now, s.degrees).apply(f)
+        val step = Step(s.now, s.degrees, s.regular).apply(f)
         val next = step.result()
         // Typing alone isn't a step: undo takes back whole operations. Clearing a line is one.
         if (next.stack == s.now.stack && next.memory == s.now.memory && !step.cleared) {
@@ -194,7 +207,7 @@ class Calculator(private val algebra: Algebra? = null) {
     }
 
     /** A state that is being changed. If something throws, it is forgotten, so that no key is ever half done. */
-    private inner class Step(state: State, private val degrees: Boolean) {
+    private inner class Step(state: State, private val degrees: Boolean, var regular: Boolean) {
         private val before = state.stack
         val stack = before.toMutableList()
         val memory = state.memory.toMutableMap()
@@ -228,9 +241,12 @@ class Calculator(private val algebra: Algebra? = null) {
             val results = f(values)
             // A number stays the same as a decimal or a fraction, and one with the other sign is found all the same.
             if ((k == Key.APPROX || k == Key.NEG) && values.single() is Num) return results
-            val done = Calculation(arithmetic.task(k, values), results)
-            if (done.fits && done.saysSomething) steps += done
+            note(Calculation(arithmetic.task(k, values), results))
             return results
+        }
+
+        private fun note(done: Calculation) {
+            if (done.fits && done.saysSomething) steps += done
         }
 
         /** Does [f] as if [level] were level 1. */
@@ -243,13 +259,35 @@ class Calculator(private val algebra: Algebra? = null) {
         }
 
         fun press(k: Key) {
-            val typed = entry.press(k)
+            val typed = if (regular) typeRegular(k) else entry.press(k)
             if (typed != null) entry = typed else act(k)
+        }
+
+        /** The entry after this key in the regular way, or null if it works on the stack. */
+        private fun typeRegular(k: Key): Entry? {
+            val last = stack.lastOrNull()
+            return when {
+                k == Key.SPACE -> entry.write(last ?: throw CalcError(Problem.EMPTY_STACK))
+                entry.isOpen -> entry.pressRegular(k, degrees)
+                k in GOING_ON && last != null -> entry.write(last).pressRegular(k, degrees)
+                k == Key.SUB -> entry.type("-")
+                k in GOING_ON -> throw CalcError(Problem.EMPTY_STACK)
+                // What there is no line for works on the stack, and so does what changes the selected level.
+                k == Key.BACK || (selected != null && k.kind == KeyKind.ONE_VALUE) -> null
+                else -> entry.pressRegular(k, degrees)
+            }
+        }
+
+        /** What is on the line. In the regular way it is worked out. */
+        fun typed(): List<Value> {
+            val values = entry.values()
+            if (!regular) return values
+            return values.map { v -> arithmetic.line(v).also { note(Calculation(arithmetic.fill(v), listOf(it))) } }
         }
 
         /** Moves what was typed onto the stack, or from a field to its level. */
         fun enter() {
-            val values = entry.values()
+            val values = typed()
             val field = entry.level
             if (field == null) {
                 stack += values
@@ -289,7 +327,11 @@ class Calculator(private val algebra: Algebra? = null) {
 
         fun act(k: Key) {
             when (k) {
-                Key.ENTER -> if (entry.isOpen) enter() else act(Key.DUP)
+                Key.ENTER -> if (entry.isOpen) {
+                    enter()
+                } else if (!regular) {
+                    act(Key.DUP)
+                }
                 Key.CANCEL -> cancel()
                 // First what is being typed, then the selection, then the stack, so that one press never takes more than what is in front.
                 Key.CLEAR -> if (entry.isOpen || selected != null) cancel() else stack.clear()
@@ -330,6 +372,8 @@ class Calculator(private val algebra: Algebra? = null) {
     }
 
     private companion object {
+        /** In the regular way, these need something before them. */
+        val GOING_ON = SIGNS + listOf(Key.SQUARE, Key.INV, Key.PCT, Key.EQUATION, Key.EQUALS_SIGN)
         const val MAX_UNDO = 100
 
         /** More would make a sheet that nobody reads, and be written to the file with every key. */
