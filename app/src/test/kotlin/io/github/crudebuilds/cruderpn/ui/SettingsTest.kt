@@ -2,7 +2,11 @@ package io.github.crudebuilds.cruderpn.ui
 
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -25,13 +29,25 @@ import org.robolectric.shadows.ShadowToast
 
 /** The settings page. */
 class SettingsTest : UiTest() {
-    @Spec("SET-1", "SHOW-2")
+    @Spec("SET-1", "SET-3", "SHOW-2")
     @Test
     fun settingsAreKept() {
         tapNamed("Settings")
         draw("settings")
+        for (name in listOf("Numbers", "Keys", "Appearance")) ui.onNodeWithText(name).assert(isHeading())
+        for ((name, chosen) in listOf(
+            "Decimal places" to "All, as in 1.22444545",
+            "Key layout" to "Classic RPN",
+            "Theme" to "System default",
+        )) {
+            ui.onNodeWithText(name).assertTextEquals(name, chosen)
+        }
+        tapText("Theme")
+        drawMenu("theme")
         tapTag("choose DARK")
+        ui.onNodeWithText("Theme").assertTextEquals("Theme", "Dark")
         tapText("Negative numbers in red")
+        ui.onNodeWithText("Negative numbers in red").assertIsOff()
         draw("settingsdark")
         assertEquals(Settings(theme = Theme.DARK, redNegatives = false), state.settings)
         checkSaved()
@@ -58,7 +74,7 @@ class SettingsTest : UiTest() {
         tapNamed("Settings")
         tapText("Decimal places")
         drawMenu("decimals")
-        tapTag("places 2")
+        tapTag("choose 2")
         ui.onNodeWithText("2, as in 1.22").assertIsDisplayed()
         checkSaved()
         tapNamed("Back")
@@ -73,8 +89,10 @@ class SettingsTest : UiTest() {
     @Spec("SET-2")
     @Test
     fun licencesCanBeRead() {
-        on(Action.Open(Page.SETTINGS))
-        ui.onNodeWithText("Licences").performScrollTo()
+        tapNamed("Settings")
+        ui.onNodeWithText("About").performScrollTo()
+        tapText("About")
+        draw("about")
         tapText("Licences")
         assertEquals(Page.LICENCES, state.page)
         ui.waitUntil(LOADING) { ui.onAllNodesWithText("Activity").fetchSemanticsNodes().isNotEmpty() }
@@ -83,17 +101,20 @@ class SettingsTest : UiTest() {
         ui.onNodeWithText("TERMS AND CONDITIONS FOR USE", substring = true).assertExists()
         tapText("OK")
         ui.onNodeWithText("TERMS AND CONDITIONS FOR USE", substring = true).assertDoesNotExist()
-        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
-        settle()
-        assertEquals(Page.SETTINGS, state.page)
+        for (page in listOf(Page.ABOUT, Page.SETTINGS, Page.CALCULATOR)) {
+            ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+            settle()
+            assertEquals(page, state.page)
+        }
     }
 
     @Spec("SET-2")
     @Test
-    fun theSourceAndThePrivacyPolicyAreOneTapAway() {
-        on(Action.Open(Page.SETTINGS))
+    fun everyLinkOpensTheBrowserOrSaysTheAddress() {
+        on(Action.Open(Page.ABOUT))
         val pages =
             mapOf(
+                "Website" to "https://crudebuilds.github.io",
                 "Source code" to "https://github.com/crudebuilds/cruderpn",
                 "Privacy policy" to "https://github.com/crudebuilds/cruderpn/blob/main/PRIVACY.md",
             )
@@ -113,13 +134,12 @@ class SettingsTest : UiTest() {
     @Spec("SET-2")
     @Test
     fun anEmailNamesTheVersion() {
-        on(Action.Open(Page.SETTINGS))
+        on(Action.Open(Page.ABOUT))
         val app = ui.activity.packageManager.getPackageInfo(ui.activity.packageName, 0)
         val version = "CrudeRPN ${app.versionName} (build ${app.longVersionCode})"
         ui.onNodeWithText(version).performScrollTo().assertIsDisplayed()
         val address = "cruderpn@crudebuilds.de"
         ui.onNodeWithText(address).performScrollTo()
-        draw("about")
         tapText("E-mail")
         val mail = shadowOf(ui.activity).nextStartedActivity
         assertEquals(Intent.ACTION_SENDTO to "mailto:", mail.action to mail.dataString)

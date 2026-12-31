@@ -172,6 +172,7 @@ class KeysTest : UiTest() {
         example()
         shoot("classic")
         tapNamed("Settings")
+        tapText("Key layout")
         tapTag("choose MODERN")
         on(Action.Open(Page.CALCULATOR))
         assertTrue(box("key ENTER").top > box("key D0").bottom)

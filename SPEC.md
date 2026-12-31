@@ -12,7 +12,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 - **GEN-2** The pen is a full way to use the calculator, not an extra. Pressing keys, moving, combining and deleting all work with the pen alone.
 - **GEN-3** Everything stays on the phone, unless the person shares it (SHARE-1) or sends a report (GEN-7). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
-- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the steps that led to it, the memories, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
+- **GEN-5** Everything is saved on the phone after every step, so that work goes on exactly where it stopped: the stack, the steps that led to it, the memories, the macros, what C, M and L show, the line with its cursor, the level being edited, every step that undo and redo can reach, and the settings. This holds after the app was closed or updated, or cut off without warning, as by an empty battery. Saved data that can't be read never stops the app.
 - **GEN-6** It runs on Android 10 and later, and is made for the newest version. Older phones aren't worth keeping the code back for.
 - **GEN-7** If the app fails all the same, it doesn't just disappear: a page says so and shows a report of what went wrong, with the version, the phone and the place in the program. One button copies it, for a bug report, and one puts it into an e-mail to the makers, which the person can read and change before sending it. Nothing is sent by itself. From there the work goes on where it stopped. A fault while the app isn't on the screen is shown the next time it is opened.
 - **GEN-8** No value gets so large that it couldn't be drawn or saved any more: one with more than 10,000 parts, or with more than 100 inside each other, such as the sine of x taken fifty times, is called too large, and everything stays as it was.
@@ -380,6 +380,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **MAC-3** Macros are in the list of M, see LAST-1. A tap runs one, the pencil beside it opens it for editing, and new ones begin there. A name is optional; without one the keys themselves are shown.
 - **MAC-4** In the editor the keys of all boards are added where the cursor is, and ⌫ takes the one before it away. What the macro would do to the stack as it is now is shown all the time, and the stack stays as it is. It begins with the digits and signs in front; f(x) and 123 switch between the boards as often as needed. Done leads back to the calculator, where M has the macro ready.
 - **MAC-5** Every change to a macro is saved at once. An empty one goes away by itself. A deleted one can be brought back right after, from the same list.
+- **MAC-6** An update keeps every macro. A key that was in one once goes on doing the same, even if it no longer has a place on a board.
 
 ## 9. Sharing
 
@@ -434,5 +435,6 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 10. Settings
 
-- **SET-1** Theme, red for negative values, decimal places, layout and vibration can be set, take effect at once and are kept.
-- **SET-2** The settings show the version with the number of its build. They lead to an e-mail to the project, which names that version, to the source code and to the privacy policy, or say the address if the phone has no app for it, and to a page with everything the app is built from. Each entry has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.
+- **SET-1** Decimal places, red for negative values, layout, vibration, theme and the phone's colours can be set, take effect at once and are kept.
+- **SET-2** Information about the app has a page of its own, at the end of the settings. It shows the version with the number of its build. It leads to an e-mail to the project, which names that version, to the website, to the source code and to the privacy policy, or says the address if the phone has no app for it, and to a page with everything the app is built from. The app asks for no money, and only hints at Lichess and Wikipedia as worth supporting. Each entry of the licences has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.
+- **SET-3** What belongs together stands together, in groups of a few settings: numbers, keys, appearance. Each setting has one row with its name and below it what is chosen now. A switch turns, and everything else opens where it is chosen.

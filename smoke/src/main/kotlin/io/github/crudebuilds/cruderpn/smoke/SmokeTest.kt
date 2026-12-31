@@ -295,8 +295,8 @@ class SmokeTest {
     @Test
     fun licencesAreInTheSmallBuild() {
         tap("Settings")
-        repeat(4) { if (!device.hasObject(By.text("Licences"))) scrollDown() }
-        for (name in listOf("Licences", "Activity")) {
+        repeat(4) { if (!device.hasObject(By.text("About"))) scrollDown() }
+        for (name in listOf("About", "Licences", "Activity")) {
             val entry = device.wait(Until.findObject(By.pkg(APP).text(name)), PATIENCE)
             assertNotNull("$name isn't there", entry)
             entry.click()

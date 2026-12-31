@@ -32,10 +32,14 @@ fun App(state: AppState, onAction: (Action) -> Unit, drag: DragState) {
                         settings,
                         onChange = { onAction(Action.Change(it)) },
                         onArrange = { onAction(Action.Open(Page.ARRANGE_KEYS)) },
-                        onLicences = { onAction(Action.Open(Page.LICENCES)) },
+                        onAbout = { onAction(Action.Open(Page.ABOUT)) },
                         onClose = { onAction(Action.Open(Page.CALCULATOR)) },
                     )
-                    Page.LICENCES -> LicencesPage { onAction(Action.Open(Page.SETTINGS)) }
+                    Page.ABOUT -> AboutPage(
+                        onLicences = { onAction(Action.Open(Page.LICENCES)) },
+                        onClose = { onAction(Action.Open(Page.SETTINGS)) },
+                    )
+                    Page.LICENCES -> LicencesPage { onAction(Action.Open(Page.ABOUT)) }
                     Page.WORKSHEET -> WorksheetPage(
                         remember(state.session.now) { state.session.now.worksheet },
                         settings.redNegatives,

@@ -54,11 +54,11 @@ What lives where:
 
 ### Changing what is saved
 
-People update, and their stack has to survive that.
+People update, and their stack and their macros have to survive that.
 
 - A new part needs a default. A name that was ever saved stays, or gets `@SerialName` with the old one.
-- `SavingTest` in `core` holds an example of the file. If it fails, old files no longer read the same: add a way to read them before you change the example.
-- Keys are saved by name. The number of places on a board must not change.
+- `SavingTest` in `core` holds an example of the stack in the file, and `StorageTest` in `app` the file of 0.8-rc1. If one fails, old files no longer read the same: add a way to read them before you change the example.
+- Keys are saved by name, in macros and layouts. One that isn't wanted any more stays in `Key`, or the macros with it are gone. The number of places on a board must not change.
 - The parts are read one by one, so a damaged one doesn't cost the others.
 
 ## Which phones
