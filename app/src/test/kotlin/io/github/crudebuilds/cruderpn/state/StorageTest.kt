@@ -124,6 +124,43 @@ class StorageTest {
         assertEquals(example.copy(used = Used()), with("used", "?"))
     }
 
+    /** What 0.8-rc1 wrote, with every key it had in a macro. If this fails, people lose their macros or settings with the next update. */
+    @Spec("MAC-6", "GEN-5")
+    @Test
+    fun `an update keeps the macros, the settings and the keys`() {
+        val keys = """
+                ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "DOT", "EEX", "X", "Y", "PI", "EULER", "PAREN", "SPACE",
+                "ENTER", "CLEAR", "DUP", "OVER", "ROT", "SWAP", "DROP", "SOLVE", "SUM", "PRODUCT", "ADD", "SUB", "MUL", "DIV", "POW",
+                "ROOT", "EQUATION", "MOD", "MIN", "MAX", "PCT", "PCT_ADD", "PCT_SUB", "PCT_CHANGE", "PCT_TOTAL", "SQRT", "SQUARE",
+                "INV", "NEG", "EQUALS", "APPROX", "ROUND2", "ABS", "WHOLE", "FRACTION", "SIN", "COS", "TAN", "ASIN", "ACOS", "ATAN",
+                "LN", "EXP", "LOG", "TEN_POW", "SIMPLIFY", "EXPAND", "FACTOR", "DIFF", "INTEGRATE"]
+        """
+        val saved = """
+            {"session":{"values":[{"type":"num","r":"1/3"},{"type":"form","e":{"type":"root","a":{"type":"lit","n":{"r":"2"}}}},{"type":"num","r":"1"}],
+                "now":{"stack":[0,1],"line":"42","cursor":1},
+                "past":[{"line":"1"},{"stack":[2],"line":"3"},{"stack":[0],"line":"2"}]},
+            "settings":{"theme":"dark","redNegatives":false,"vibrate":false,"layout":{"main":"MODERN","arranged":{"CLASSIC":
+                ["SQUARE", "PAREN", "POW", "SQRT", "ENTER", "NEG", "CLEAR", "BACK", "SWAP", "D7", "D8", "D9", "DIV", "APPROX", "D4",
+                "D5", "D6", "MUL", "PCT", "D1", "D2", "D3", "SUB", "EQUALS", "D0", "DOT", "SPACE", "ADD"]
+            }}},
+            "macros":[{"name":"Triple","keys":["DUP","DUP","SUM"]},{"keys":$keys}],
+            "used":{"constants":["A","e"],"functions":["SIN","LN"]}}
+        """
+        file.parentFile!!.mkdirs()
+        file.writeText(saved)
+        val loaded = run { it.load() }
+        assertEquals(example.copy(macros = loaded.macros), loaded)
+        assertEquals(listOf("Triple", ""), loaded.macros.map { it.name })
+        assertEquals(example.macros[0], loaded.macros[0])
+        assertEquals(Json.decodeFromString<List<String>>(keys), loaded.macros[1].keys.map { it.name })
+        // And it is still there after this version has written it.
+        run {
+            it.save(loaded)
+            untilWritten(loaded)
+        }
+        assertEquals(loaded, run { it.load() })
+    }
+
     @Spec("GEN-5")
     @Test
     fun `settings from another version`() {
