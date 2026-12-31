@@ -30,7 +30,9 @@ fun App(state: AppState, onAction: (Action) -> Unit, drag: DragState) {
                     Page.LOADING -> Unit
                     Page.SETTINGS -> SettingsPage(
                         settings,
+                        state.session.regular,
                         onChange = { onAction(Action.Change(it)) },
+                        onChoose = { onAction(Action.Choose(it)) },
                         onArrange = { onAction(Action.Open(Page.ARRANGE_KEYS)) },
                         onAbout = { onAction(Action.Open(Page.ABOUT)) },
                         onClose = { onAction(Action.Open(Page.CALCULATOR)) },

@@ -45,6 +45,8 @@ fun Calculator.type(keys: String, start: Session = Session()): Session = keys.sp
         word.startsWith("STO:") -> store(s, word.last())
         word.startsWith("RCL:") -> recall(s, word.last())
         word.startsWith("TAP:") -> select(s, word.last().digitToInt())
+        word == "REGULAR" -> choose(s, regular = true)
+        word == "RPN" -> choose(s, regular = false)
         else -> press(s, Key.valueOf(word))
     }
 }

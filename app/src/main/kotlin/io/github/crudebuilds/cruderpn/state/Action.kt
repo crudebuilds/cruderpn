@@ -18,6 +18,9 @@ sealed interface Action {
 
     data class PressAt(val level: Int, val key: Key) : Action
 
+    /** Switches between RPN and the regular way, 2 + 3 =. */
+    data class Choose(val regular: Boolean) : Action
+
     data class MoveCursor(val to: Int) : Action
 
     data object ClearLine : Action

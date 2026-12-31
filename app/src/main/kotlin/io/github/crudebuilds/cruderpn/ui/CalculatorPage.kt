@@ -116,6 +116,6 @@ private fun Modifier.onTapBeside(onTap: () -> Unit): Modifier {
 @Composable
 private fun Input(state: AppState, onAction: (Action) -> Unit, modifier: Modifier) = when {
     state.page != Page.CALCULATOR -> KeyPad(state, onAction, modifier)
-    state.functions && state.filtering -> FilteredKeys(state.session.degrees, onAction, modifier.ignoreHand())
+    state.functions && state.filtering -> FilteredKeys(state.session, onAction, modifier.ignoreHand())
     else -> KeyPad(state, onAction, modifier.ignoreHand())
 }

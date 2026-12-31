@@ -79,6 +79,7 @@ class CalcModel(
                 step { pressAt(it, action.level, action.key) }
                 noteUseOf(action.key)
             }
+            is Action.Choose -> step { choose(it, action.regular) }
             is Action.MoveCursor -> step { cursor(it, action.to) }
             is Action.ClearLine -> state.value.run {
                 if (typing) step(Notice.Cleared.takeIf { session.now.entry.level == null }) { press(it, Key.CANCEL) }

@@ -30,6 +30,7 @@ class SavingTest {
         val decimal = load(save(quick.type("2 √ ½.5")))
         assertEquals("√2", quick.type("½.5", decimal).shown())
         assertEquals(false, load(save(quick.type("ANGLE_UNIT"))).degrees)
+        assertEquals(true, load(save(quick.type("REGULAR"))).regular)
         // A level that was being edited can still go back.
         val open = load(save(quick.type("9", quick.open(typed, 5))))
         assertEquals(typed.now.level(5), quick.type("CANCEL", open).now.level(1))

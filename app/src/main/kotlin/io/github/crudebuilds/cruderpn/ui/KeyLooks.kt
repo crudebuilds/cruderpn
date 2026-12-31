@@ -65,6 +65,10 @@ val FILTER_LOOK = Look(Face.Icon(R.drawable.ic_search), R.string.filter)
 /** The key for the angle unit when it isn't in degrees. */
 val RADIANS_LOOK = Look(Face.Sign("RAD"), R.string.key_radians, Tone.SIGN)
 
+/** What two keys are called in the regular way, 2 + 3 =. */
+val RESULT_LOOK = Look(Face.Sign("="), R.string.key_result, Tone.ENTER)
+val ANSWER_LOOK = Look(Face.Word(R.string.answer), R.string.key_answer)
+
 private val LOOKS = Key.entries.associateWith(::lookOf)
 
 val Key.look: Look get() = LOOKS.getValue(this)

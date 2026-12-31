@@ -1,6 +1,7 @@
 package io.github.crudebuilds.cruderpn.core
 
 import io.github.crudebuilds.cruderpn.core.maths.Check
+import io.github.crudebuilds.cruderpn.core.maths.Evaluator
 import io.github.crudebuilds.cruderpn.core.maths.Expr
 import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
 import io.github.crudebuilds.cruderpn.core.maths.Print
@@ -9,6 +10,10 @@ import io.github.crudebuilds.cruderpn.core.maths.Write
 import io.github.crudebuilds.cruderpn.core.maths.expr
 import kotlinx.serialization.json.Json
 import java.util.Random
+import kotlin.math.abs
+import kotlin.math.log10
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -29,7 +34,7 @@ class RandomTest {
         val letter = oneOf(MEMORIES.toList())
         val text = oneOf(texts)
         val macro = Macro(keys = List(3) { oneOf(Macro.KEYS.toList()) })
-        return when (nextInt(24)) {
+        return when (nextInt(26)) {
             0 -> "select $a" to { quick.select(s, a) }
             1 -> "remove $a" to { quick.remove(s, a) }
             2 -> "move $a to $b" to { quick.move(s, a, b) }
@@ -42,6 +47,7 @@ class RandomTest {
             9 -> "paste $text" to { quick.paste(s, text) }
             10 -> "run ${macro.keys}" to { quick.run(s, macro) }
             in 11..16 -> "$digit" to { quick.press(s, digit) }
+            17 -> "regular ${!s.regular}" to { quick.choose(s, !s.regular) }
             else -> "$key" to { quick.press(s, key) }
         }
     }
@@ -75,6 +81,65 @@ class RandomTest {
             }
         }
         assertTrue(checked > 1000, "Only $checked")
+    }
+
+    /** A formula with the keys that write it in the regular way, and what it is worth by plain numbers: NaN if it isn't real. */
+    private class Typed(val keys: String, worth: Double, val level: Int) {
+        val worth = if (worth.isFinite()) worth else Double.NaN
+    }
+
+    /** What is nothing but for the rounding of plain numbers has to be nothing. */
+    private fun tidy(x: Double) = if (abs(x) < 1e-9) 0.0 else x
+
+    private fun Random.formula(depth: Int): Typed {
+        fun inside(e: Typed, level: Int) = if (e.level < level) "() ${e.keys} ()" else e.keys
+
+        fun part() = formula(depth - 1)
+        if (depth == 0 || nextInt(5) == 0) {
+            val n = nextInt(40) / if (nextInt(3) == 0) 4.0 else 1.0
+            val digits = if (n % 1 == 0.0) "${n.toInt()}" else "$n"
+            return if (nextInt(5) == 0) Typed("$digits +/−", -n, 2) else Typed(digits, n, 5)
+        }
+        val a = part()
+        val b = part()
+        return when (nextInt(12)) {
+            0, 1 -> Typed("${a.keys} + ${inside(b, 3)}", a.worth + b.worth, 1)
+            2 -> Typed("${a.keys} − ${inside(b, 3)}", a.worth - b.worth, 1)
+            3, 4 -> Typed("${inside(a, 3)} × ${inside(b, 4)}", a.worth * b.worth, 3)
+            5 -> Typed("${inside(a, 3)} ÷ ${inside(b, 4)}", a.worth / tidy(b.worth), 3)
+            6 -> Typed("${inside(a, 5)} x²", a.worth * a.worth, 4)
+            7 -> Typed("${inside(a, 5)} 1/x", 1 / tidy(a.worth), 4)
+            8 -> Typed("√ ${a.keys} ()", sqrt(tidy(a.worth)), 5)
+            9 -> Typed("SIN ${a.keys} ()", tidy(sin(Math.toRadians(a.worth))), 5)
+            10 -> Typed("LOG ${a.keys} ()", tidy(log10(tidy(a.worth))), 5)
+            else -> nextInt(30).let { Typed("${a.keys} + $it %", a.worth * (1 + it / 100.0), 1) }
+        }
+    }
+
+    @Spec("REG-1", "REG-2", "REG-4", "REG-5")
+    @Test
+    fun `the regular way agrees with plain numbers`() {
+        val calculator = Calculator(Symja())
+        val start = calculator.choose(Session(), regular = true)
+        var checked = 0
+        for (seed in 0..<500) {
+            val random = Random(seed.toLong())
+            val first = random.formula(3)
+            val more = random.formula(1)
+            // The second line goes on with the result of the first.
+            val lines = listOf(first.keys to first.worth, "× () ${more.keys} ()" to first.worth * more.worth)
+            var s = start
+            for ((keys, worth) in lines) {
+                val before = s.now.stack.size
+                s = calculator.type("$keys ENTER", s)
+                if (worth.isNaN()) break
+                assertEquals(before + 1, s.now.stack.size, "Seed $seed: $lines gave ${s.error?.problem} for ${s.now.entry}")
+                val got = Evaluator.decimal(s.now.stack.last().expr)?.r?.toDouble()
+                assertEquals(worth, got ?: Double.NaN, 1e-6 * maxOf(1.0, abs(worth)), "Seed $seed: $lines gave ${s.shown()}")
+                checked++
+            }
+        }
+        assertTrue(checked > 500, "Only $checked")
     }
 
     @Spec("GEN-5", "CALC-5", "SHARE-7")

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Macro
+import io.github.crudebuilds.cruderpn.core.Session
 import io.github.crudebuilds.cruderpn.state.Action
 import io.github.crudebuilds.cruderpn.state.AppState
 import io.github.crudebuilds.cruderpn.state.Board
@@ -76,7 +77,7 @@ fun KeyPad(state: AppState, onAction: (Action) -> Unit, modifier: Modifier = Mod
                                     Modifier.weight(width),
                                 )
                                 Page.EDIT_MACRO -> RecordingKey(key, onAction, Modifier.weight(width).testTag("key $key"))
-                                else -> WorkingKey(key, lookOf(key, state.session.degrees), onAction, Modifier.weight(width))
+                                else -> WorkingKey(key, lookOf(key, state.session), onAction, Modifier.weight(width))
                             }
                         }
                     }
@@ -110,7 +111,13 @@ private fun Head(state: AppState, onAction: (Action) -> Unit, modifier: Modifier
     }
 }
 
-fun lookOf(key: Key, degrees: Boolean) = if (key == Key.ANGLE_UNIT && !degrees) RADIANS_LOOK else key.look
+/** How a key looks while it works, which some settings change. */
+fun lookOf(key: Key, session: Session) = when (key) {
+    Key.ANGLE_UNIT if !session.degrees -> RADIANS_LOOK
+    Key.ENTER if session.regular -> RESULT_LOOK
+    Key.SPACE if session.regular -> ANSWER_LOOK
+    else -> key.look
+}
 
 /** The tabs of the groups of functions. */
 @Composable

@@ -32,7 +32,8 @@ data class State(
 
 /**
  * The calculator at one moment, with the way back and forth. [error] says why the last step did nothing, and is not saved.
- * [degrees] is how angles are meant, radians otherwise. It isn't a part of [State], because undo mustn't change it unnoticed.
+ * [degrees] is how angles are meant, radians otherwise. With [regular], it is 2 + 3 = instead of RPN.
+ * Neither is a part of [State], because undo mustn't change it unnoticed.
  */
 @Serializable(with = SessionSerializer::class)
 data class Session(
@@ -41,4 +42,5 @@ data class Session(
     val future: List<State> = emptyList(),
     val error: CalcError? = null,
     val degrees: Boolean = true,
+    val regular: Boolean = false,
 )

@@ -8,7 +8,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 
 ## 1. Principles
 
-- **GEN-1** RPN: values go on a stack, and a key works on what is there. The stack is on top of the screen, the keys below.
+- **GEN-1** RPN: values go on a stack, and a key works on what is there. Those who don't know it can switch to the regular way, see REG-1. The stack is on top of the screen, the keys below.
 - **GEN-2** The pen is a full way to use the calculator, not an extra. Pressing keys, moving, combining and deleting all work with the pen alone.
 - **GEN-3** Everything stays on the phone, unless the person shares it (SHARE-1) or sends a report (GEN-7). The app has no internet permission.
 - **GEN-4** Whatever happens, no value is lost: a key that can't work leaves the stack and the line as they were, and says why. That includes mistakes in the app itself.
@@ -436,6 +436,85 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 10. Settings
 
-- **SET-1** Decimal places, red for negative values, layout, vibration, theme and the phone's colours can be set, take effect at once and are kept.
+- **SET-1** The way of calculating (REG-1), decimal places, red for negative values, layout, vibration, theme and the phone's colours can be set, take effect at once and are kept.
 - **SET-2** Information about the app has a page of its own, at the end of the settings. It shows the version with the number of its build. It leads to an e-mail to the project, which names that version, to the website, to the source code and to the privacy policy, or says the address if the phone has no app for it, and to a page with everything the app is built from. The app asks for no money, and only hints at Lichess and Wikipedia as worth supporting. Each entry of the licences has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.
-- **SET-3** What belongs together stands together, in groups of a few settings: numbers, keys, appearance. Each setting has one row with its name and below it what is chosen now. A switch turns, and everything else opens where it is chosen.
+- **SET-3** What belongs together stands together, in groups of a few settings: calculating, numbers, keys, appearance. Each setting has one row with its name and below it what is chosen now. A switch turns, and everything else opens where it is chosen.
+
+## 11. The regular way
+
+For those who don't know RPN. In the tables, REGULAR stands for choosing it in the settings, and ENTER for the key that says = then.
+
+- **REG-1** A setting switches from RPN, 2 Enter 3 +, to the regular way, 2 + 3 =. The app starts with RPN. In the regular way signs are written on the line, as between brackets, with × and ÷ before + and −. Enter says = and works the line out. Without a line it does nothing. The result goes on the stack, which is a list of the last results, with everything that can be done with them otherwise. A line with a mistake stays where it is, to be put right. What is on the line when the setting changes is finished in the old way.
+
+| Keys | Stack |
+|---|---|
+| `REGULAR 2 + 3 ENTER` | `5` |
+| `REGULAR 2 + 3 × 4 ENTER` | `14` |
+| `REGULAR () 2 + 3 () × 4 ENTER` | `20` |
+| `REGULAR 1 ÷ 3 + 1 ÷ 4 ENTER` | `7/12` |
+| `REGULAR 0.1 + 0.2 ENTER` | `0.3` |
+| `REGULAR 2 xʸ 10 ENTER` | `1024` |
+| `REGULAR 5 x² + 1 ENTER` | `26` |
+| `REGULAR 12 ÷ 4 1/x ENTER` | `48` |
+| `REGULAR 5 ENTER 7 ENTER ENTER` | `5 ; 7` |
+| `REGULAR 5 ENTER 2 + ENTER` | `! UNREADABLE ; 5` |
+| `REGULAR 5 ÷ 0 ENTER` | `! DIVISION_BY_ZERO` |
+| `1 SPACE 2 REGULAR 3 + 4 ENTER` | `1 ; 2 ; 7` |
+| `REGULAR 2 + 3 RPN 4 +` | `9` |
+
+- **REG-2** A sign on an empty line goes on with the last result, or with the selected level. +/− begins a negative number there, and so does − if there is no result yet. The results themselves stay as they are.
+
+| Keys | Stack |
+|---|---|
+| `REGULAR 2 + 3 ENTER × 4 ENTER` | `5 ; 20` |
+| `REGULAR 1 ÷ 2 ENTER x² ENTER` | `1/2 ; 1/4` |
+| `REGULAR 5 +/− ENTER x² ENTER` | `−5 ; 25` |
+| `REGULAR 5 ENTER +/− 3 × 2 ENTER` | `5 ; −6` |
+| `REGULAR − 3 + 5 ENTER` | `2` |
+| `REGULAR 5 ENTER 7 ENTER TAP:2 + 1 ENTER` | `5 ; 6 ; 7` |
+| `REGULAR ×` | `! EMPTY_STACK` |
+
+- **REG-3** While something is on the line, a tap on a level writes its value there, exactly and in brackets where it needs them. The Space key says Ans and does that with the last result. A × comes between two numbers that would run into each other. The space bar of a hardware keyboard does nothing.
+
+| Keys | Stack |
+|---|---|
+| `REGULAR 7 ENTER 5 ENTER 100 − TAP:2 ENTER` | `7 ; 5 ; 93` |
+| `REGULAR 1 + 2 ENTER 10 ÷ SPACE ENTER` | `3 ; 10/3` |
+| `REGULAR 1 ÷ 2 ENTER 3 xʸ SPACE ENTER` | `1/2 ; √3` |
+| `REGULAR 7 ENTER 2 SPACE ENTER` | `7 ; 14` |
+
+- **REG-4** Roots, sines and their like, logarithms and the powers of e and 10 are written before their value, with the brackets for it. sin° says that degrees are set, and what was written keeps its unit. What can't be written works out the line first and then does its work on the result, as .00 or Solve. A selected level is changed as in RPN.
+
+| Keys | Stack |
+|---|---|
+| `REGULAR √ 9 + 16 ENTER` | `5` |
+| `REGULAR √ 9 () + 16 ENTER` | `19` |
+| `REGULAR 8 √ 2 () ENTER` | `8√2` |
+| `REGULAR 2 + SIN 30 ENTER` | `5/2` |
+| `REGULAR 2 SIN 20 + 10 ENTER` | `1` |
+| `REGULAR SIN 20 ENTER` | `0.342020143326` |
+| `REGULAR SIN 30 ANGLE_UNIT ENTER` | `1/2` |
+| `REGULAR ANGLE_UNIT SIN π ÷ 6 ENTER` | `1/2` |
+| `REGULAR ASIN 0.5 ENTER` | `30` |
+| `REGULAR ATAN 1 () × 2 ENTER` | `90` |
+| `REGULAR LOG 1000 () + LN e ENTER` | `4` |
+| `REGULAR 5 TEN_POW 3 ENTER` | `5000` |
+| `REGULAR EXP 1 ENTER` | `2.71828182846` |
+| `REGULAR LN 1 +/− ENTER` | `! NOT_REAL` |
+| `REGULAR 10 ÷ 3 .00` | `3.33` |
+| `REGULAR 2 x [=] 7 8 SOLVE` | `x=39` |
+| `REGULAR 9 ENTER 5 ENTER TAP:2 √` | `3 ; 5` |
+
+- **REG-5** A percentage after + or − is one of what comes before it, as in a shop. Everywhere else % is a hundredth. That goes for brackets in RPN too.
+
+| Keys | Stack |
+|---|---|
+| `REGULAR 100 + 19 % ENTER` | `119` |
+| `REGULAR 119 − 19 % ENTER` | `96.39` |
+| `REGULAR 50 + 50 + 10 % ENTER` | `110` |
+| `REGULAR 100 + 19 +/− % ENTER` | `81` |
+| `REGULAR 200 × 15 % ENTER` | `30` |
+| `REGULAR 100 + 2 × 5 % ENTER` | `100.1` |
+| `() 119 − 19 % =` | `96.39` |
+
+- **REG-6** Macros stay RPN, whichever way is set, so that one that was made or received works everywhere. The line is worked out first. The macro editor shows the keys as they are in RPN.

@@ -54,6 +54,8 @@
 
     <!-- Words on keys -->
     <string name="enter">Enter</string>
+    <!-- Short for answer: the last result. -->
+    <string name="answer">Ans</string>
     <string name="dup">Dup</string>
     <string name="eval">Eval</string>
     <string name="simplify">Simplify</string>
@@ -86,6 +88,8 @@
     <string name="key_x">x</string>
     <string name="key_y">y</string>
     <string name="key_equals_sign">Equals sign</string>
+    <string name="key_result">Equals</string>
+    <string name="key_answer">Last result</string>
     <string name="key_pi">Pi</string>
     <string name="key_euler">Constant e</string>
     <string name="key_degrees">Angles in degrees</string>
@@ -175,6 +179,10 @@
     <!-- Settings -->
     <string name="settings">Settings</string>
     <string name="back">Back</string>
+    <string name="calculating">Calculating</string>
+    <string name="way">Way of calculating</string>
+    <string name="way_rpn">RPN, 2 Enter 3 +</string>
+    <string name="way_regular">Regular, 2 + 3 =</string>
     <string name="numbers">Numbers</string>
     <string name="keys">Keys</string>
     <string name="appearance">Appearance</string>
