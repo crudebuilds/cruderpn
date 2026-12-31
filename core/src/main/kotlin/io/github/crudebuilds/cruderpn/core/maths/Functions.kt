@@ -40,6 +40,9 @@ internal object Functions {
     private val CALLED = TYPED.entries.associate { (symja, typed) -> typed to symja } + TYPED.keys.associateBy { it.lowercase() } - "log"
     private val TEN = Expr.int(10)
 
+    /** Whether people know it by name. Symja also answers with ProductLog and the like. */
+    fun isCommon(e: Expr.Call) = e.name in TYPED
+
     /** The name in Symja of what someone has typed. */
     fun called(typed: String) = CALLED[typed] ?: typed
 

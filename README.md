@@ -10,7 +10,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised
 - Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key switches level 1 between exact and decimal
 - Hold + to see the sum of the whole stack, or × for the product. Letting go takes it, moving away doesn't
-- Hold 3 for π
+- Hold 3 for π, and x for the = of an equation: 2 x = 78, then Solve
 - **C**, **M** and **L** beside the tools: a tap uses the last constant, macro or function again, and the key shows which one. Holding opens the list
 - Constants: π, e and three values of your own, A, B and C. Hold **C** to keep what you have typed, or a level of the stack
 - Macros: keys such as Enter, Enter, + that run with one tap. Hold **M** for all of them, and to make a new one

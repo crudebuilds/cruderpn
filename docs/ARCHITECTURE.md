@@ -75,6 +75,7 @@ The interface tests run on both ends, `NEWEST` and `OLDEST` in `UiTest`, and so 
 
 - **Own number type instead of a library.** Exact fractions are the heart of the app: `Rational` is two `BigInteger`s and little else.
 - **Symja only where it is needed.** Everyday arithmetic works without it, at once. It sits behind the interface `Algebra`, on a thread of its own with a large stack and a time limit. That thread is the only one: Symja starts none itself, so a fault in it becomes a message.
+- **Symja isn't trusted.** It is large and has faults: some roots with the wrong sign, some integrals without a part, some solutions that solve nothing. `Check` works out question and answer with plain numbers and compares them. `RandomTest` does the same with every step on a worksheet, so that both parts check each other.
 - **The steps of the worksheet are found by their values.** A `Calculation` holds what was worked out and what came of it. Which of them led to the stack is asked when it matters: those whose result is on it, and those whose result went into one of these. So a value needs no tag that every move, copy and save would have to carry along. The price is that a number typed again counts as the calculated one.
 - **What is shared as text is what can be read.** Nothing hidden is in it. `RandomTest` sends worksheets there and back.
 - **No dependency injection framework.** `CrudeRpnApp` makes two objects, and `MainActivity` hands them to the model. Constructors do the rest.

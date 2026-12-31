@@ -8,6 +8,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import kotlin.concurrent.thread
 
 /** Does algebra: takes and returns Symja's notation. */
 fun interface Algebra {
@@ -27,6 +28,16 @@ class Symja(private val seconds: Long = 15) : Algebra {
             Thread(null, work, "symja", STACK_BYTES).apply { isDaemon = true }
         }
         val evaluator by lazy { ExprEvaluator(false, HISTORY) }
+
+        /**
+         * One interruption only ends the innermost of the many steps Symja is at, so it takes hundreds. Until the last has ended,
+         * nobody else can integrate, because there is only one set of rules for that.
+         */
+        fun stop() {
+            thread(isDaemon = true, name = "symja-stop") {
+                do pool.shutdownNow() while (!pool.awaitTermination(1, TimeUnit.MILLISECONDS))
+            }
+        }
     }
 
     private var worker = Worker()
@@ -40,13 +51,12 @@ class Symja(private val seconds: Long = 15) : Algebra {
     @Synchronized
     override fun run(input: String): String {
         val w = worker
-        val job = w.pool.submit<String> { OutputFormFactory.get(true, false, DIGITS, DIGITS).toString(w.evaluator.eval(input)) }
+        val job = w.pool.submit<String> { OutputFormFactory.get(true, false, ALL_DIGITS, ALL_DIGITS).toString(w.evaluator.eval(input)) }
         try {
             return job.get(seconds, TimeUnit.SECONDS)
         } catch (_: TimeoutException) {
-            // It may not stop at once, so start over with a fresh one.
-            job.cancel(true)
-            w.pool.shutdown()
+            // It doesn't stop at once, so start over with a fresh one.
+            w.stop()
             worker = Worker()
             throw CalcError(Problem.TOO_SLOW)
         } catch (_: ExecutionException) {
@@ -63,7 +73,9 @@ class Symja(private val seconds: Long = 15) : Algebra {
 
         const val STACK_BYTES = 32L shl 20
         const val HISTORY: Short = 10
-        const val DIGITS = 15
+
+        /** Where it rounds decimals itself, it makes 1E-55 of 1E-54. */
+        const val ALL_DIGITS = -1
         val TYPICAL = listOf("Simplify(Sqrt(8)+x)", "Solve(x^2==4,x)", "Factor(x^2-1)")
     }
 }

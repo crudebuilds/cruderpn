@@ -295,6 +295,7 @@ class Calculator(private val algebra: Algebra? = null) {
                 Key.CLEAR -> if (entry.isOpen || selected != null) cancel() else stack.clear()
                 Key.PI -> constant("π")
                 Key.EULER -> constant("e")
+                Key.EQUALS_SIGN -> act(Key.EQUATION)
                 Key.DUP -> replace(1) { (a) -> listOf(a, a) }
                 Key.OVER -> replace(2) { (a, b) -> listOf(a, b, a) }
                 Key.ROT -> replace(3) { (a, b, c) -> listOf(b, c, a) }

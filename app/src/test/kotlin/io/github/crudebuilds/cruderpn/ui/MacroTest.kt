@@ -102,6 +102,23 @@ class MacroTest : UiTest() {
         assertEquals("10", stack())
     }
 
+    @Spec("KEY-11")
+    @Test
+    fun holdingXWritesTheEqualsSign() {
+        tap(Key.D2, Key.X)
+        press(Key.X)
+        assertEquals("2x=", line())
+        key(Key.X).performTouchInput { up() }
+        settle()
+        tap(Key.D7, Key.D8, Key.ENTER)
+        assertEquals("2x=78" to "", stack() to line())
+        // On an empty line it takes two levels.
+        type(Key.CLEAR, Key.X, Key.ENTER, Key.D4, Key.ENTER)
+        press(Key.X)
+        key(Key.X).performTouchInput { up() }
+        assertEquals("x=4" to "", stack() to line())
+    }
+
     @Spec("KEY-10")
     @Test
     fun holdingThreeGivesPi() {

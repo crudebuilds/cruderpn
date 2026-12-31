@@ -21,6 +21,7 @@ Quick for what you do often
 
 Functions when you need them
 sin, cos, tan and their inverses in degrees or radians, logarithms and powers, and algebra: simplify, expand, factor, solve, derivative and integral.
+Write an equation as it stands, 2x = 78, and Solve gives x = 39. What the algebra finds is checked with plain numbers.
 
 Made to suit you
 • Two key layouts, with a wide Enter above the digits or with Enter at the bottom. You can drag any key to another place

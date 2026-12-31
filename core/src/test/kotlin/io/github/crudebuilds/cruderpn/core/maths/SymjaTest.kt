@@ -8,12 +8,14 @@ import kotlin.test.assertFailsWith
 class SymjaTest {
     @Spec("ALG-3")
     @Test
-    fun `it works again after a calculation that never ends`() {
-        val symja = Symja(seconds = 2)
+    fun `it works again after a calculation that takes too long`() {
+        Symja(seconds = 60).run("Integrate(x^2,x)")
+        val symja = Symja(seconds = 3)
         symja.run("1")
-        val e = assertFailsWith<CalcError> { symja.run("While(True,1)") }
+        val e = assertFailsWith<CalcError> { symja.run("Integrate(Log(10,180*ArcSin(Log(10)/Log(x^(1/x^(1/2))))/Pi),x)") }
         assertEquals(Problem.TOO_SLOW, e.problem)
         assertEquals("3", symja.run("1+2"))
+        assertEquals("x+x^2/2", symja.run("Integrate(x+1,x)"))
     }
 
     @Test

@@ -36,6 +36,9 @@ enum class Key(val kind: KeyKind) {
     EEX(KeyKind.TYPING),
     X(KeyKind.TYPING),
     Y(KeyKind.TYPING),
+
+    /** Writes the = of an equation. The key [EQUALS] works something out. */
+    EQUALS_SIGN(KeyKind.TYPING),
     PI(KeyKind.TYPING),
 
     /** The constant e. */
@@ -120,6 +123,7 @@ enum class Key(val kind: KeyKind) {
             ADD -> SUM
             MUL -> PRODUCT
             D3 -> PI
+            X -> EQUALS_SIGN
             else -> null
         }
 

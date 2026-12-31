@@ -98,6 +98,7 @@ private fun lookOf(key: Key): Look = when (key) {
     Key.EEX -> sign("×10ⁿ", R.string.key_exponent)
     Key.X -> maths("x", R.string.key_x)
     Key.Y -> maths("y", R.string.key_y)
+    Key.EQUALS_SIGN -> sign("=", R.string.key_equals_sign)
     Key.PI -> maths("\\pi", R.string.key_pi)
     Key.EULER -> maths("e", R.string.key_euler)
     Key.ANGLE_UNIT -> sign("DEG", R.string.key_degrees)

@@ -29,7 +29,7 @@ class KeyLayoutTest {
     fun `the groups of functions end alike, and leave no key out`() {
         assertEquals(1, Board.FUNCTIONS.map { it.standard.takeLast(5) }.distinct().size)
         val within = (listOf(Board.CLASSIC) + Board.FUNCTIONS).flatMap { it.standard }.toSet()
-        assertEquals(setOf(Key.LEFT, Key.RIGHT, Key.UNDO, Key.REDO, Key.DROP), PLACEABLE_KEYS.toSet() - within)
+        assertEquals(setOf(Key.EQUALS_SIGN, Key.LEFT, Key.RIGHT, Key.UNDO, Key.REDO, Key.DROP), PLACEABLE_KEYS.toSet() - within)
     }
 
     /** Someone who arranged a board has a list of keys of this length on their phone. */
