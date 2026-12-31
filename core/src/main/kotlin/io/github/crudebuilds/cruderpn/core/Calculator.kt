@@ -151,14 +151,10 @@ class Calculator(private val algebra: Algebra? = null) {
     /** Takes text from outside, such as another app. A worksheet brings its steps along. */
     fun paste(s: Session, text: String) = step(s) {
         enter()
-        val sheet = Worksheet.read(text)
-        if (sheet != null) {
-            stack += sheet.stack
-            steps += sheet.steps
-        } else {
-            // Meant as it is, also in the regular way.
-            stack += Entry.of(text).values()
-        }
+        // Meant as it is, also in the regular way.
+        val sheet = Worksheet.from(text)
+        stack += sheet.stack
+        steps += sheet.steps
     }
 
     /** Puts results from the worksheet on the stack again. */

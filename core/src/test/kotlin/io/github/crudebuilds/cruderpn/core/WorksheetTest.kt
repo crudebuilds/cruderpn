@@ -4,6 +4,8 @@ import io.github.crudebuilds.cruderpn.core.maths.Print
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** The way to a result, and sending it to someone. The table in SPEC.md has the lines themselves. */
 class WorksheetTest {
@@ -48,6 +50,32 @@ class WorksheetTest {
             val s = quick.paste(shelf, spoilt)
             assertEquals(Problem.UNREADABLE to shelf.now, s.error?.problem to s.now)
         }
+    }
+
+    @Spec("SHARE-10")
+    @Test
+    fun `it is noticed if a changed text means something else`() {
+        val text = shelf.now.worksheet.text("Shelf", "30 December 2026")
+        for (fine in listOf(
+            text,
+            text.replace("Shelf", "For the kitchen,\nwith 3 boards"),
+            "Hello!\n$text\n",
+            text.replace(" = ", "  =  "),
+        )) {
+            assertTrue(Worksheet.isSame(text, fine), fine)
+        }
+        val spoilt = listOf(
+            "",
+            text.replace("14.7", "14.8"),
+            text.replace("4.2 ×", "4.2)"),
+            text.replace("\n2.", "\nless the edge\n2."),
+            text.replace("Stack:", "Results:"),
+            "$text\nfor us",
+        )
+        for (changed in spoilt) assertFalse(Worksheet.isSame(text, changed), changed)
+        // Without steps there is only the stack.
+        assertTrue(Worksheet.isSame("1/3\n12.5", "1/3\n\n12.5\n"))
+        assertFalse(Worksheet.isSame("1/3\n12.5", "1/3\n12.5\nxy"))
     }
 
     @Spec("SHARE-8")

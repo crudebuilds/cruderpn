@@ -177,6 +177,12 @@ class RandomTest {
         val there = quick.paste(Session(), text)
         assertEquals(null, there.error, "$done $text")
         assertEquals(text, there.now.worksheet.text("1. = 2", "30. Dezember 2026"), "$done")
+        for (unchanged in listOf(
+            text,
+            sheet.copy(steps = emptyList()).text("", ""),
+        )) {
+            assertTrue(Worksheet.isSame(unchanged, unchanged), unchanged)
+        }
         sheet.markdown("", "today", Print(2))
         assertEquals(State(), quick.press(there, Key.UNDO).now)
     }

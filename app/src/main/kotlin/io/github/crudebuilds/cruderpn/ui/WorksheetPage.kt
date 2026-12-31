@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +74,6 @@ import kotlin.math.sqrt
 /** The stack on one sheet, with the steps that led to it, as it will be sent. */
 @Composable
 fun WorksheetPage(worksheet: Worksheet, redNegatives: Boolean, onReuse: (List<Value>) -> Unit, onClose: () -> Unit) {
-    BackHandler(onBack = onClose)
     var withSteps by rememberSaveable { mutableStateOf(true) }
     val sheet = if (withSteps) worksheet else worksheet.copy(steps = emptyList())
     val date = remember { LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)) }
@@ -91,12 +91,25 @@ fun WorksheetPage(worksheet: Worksheet, redNegatives: Boolean, onReuse: (List<Va
         }
         camera.picture = null
     }
+
+    var form by rememberSaveable { mutableStateOf<TextForm?>(null) }
+    val drafts = rememberSaveableStateHolder()
+    form?.let {
+        val text = when (it) {
+            TextForm.PLAIN -> sheet.text(title, date)
+            TextForm.MARKDOWN -> sheet.markdown(title, date, print)
+        }
+        // Keeps what was changed for as long as it belongs to the same text.
+        return drafts.SaveableStateProvider("$it ${text.hashCode()}") { DraftPage(it, text, title) { form = null } }
+    }
+
+    BackHandler(onBack = onClose)
     Scaffold(
         topBar = { TopBar(R.string.worksheet, onClose) },
         bottomBar = {
             Buttons(
-                onMarkdown = { activity?.share(sheet.markdown(title, date, print), title) },
-                onText = { activity?.share(sheet.text(title, date), title) },
+                onMarkdown = { form = TextForm.MARKDOWN },
+                onText = { form = TextForm.PLAIN },
                 onPicture = { camera.wanted = true },
             )
         },

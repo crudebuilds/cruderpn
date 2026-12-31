@@ -10,7 +10,7 @@ The first version.
 - sin, cos, tan, logarithms and percent, and algebra: simplify, expand, factor, solve, derivative and integral
 - Macros run many keys with one tap, and can be shared as text
 - The last constant, macro and function are one tap away. Holding 3 gives π, and holding x the = of an equation
-- A worksheet shows how the result came about, step by step. It can be shared as a picture, as Markdown with LaTeX, or as text that the app takes back in, with the steps
+- A worksheet shows how the result came about, step by step. It can be shared as a picture, as Markdown with LaTeX, or as text that the app takes back in, with the steps. Text and Markdown can be looked at and changed before they are sent
 - What the algebra system answers is checked with plain numbers, so that no wrong sign, integral or solution gets through
 - Results can be rounded to a number of decimal places
 - Two key layouts, and every key can be moved. Light and dark, for phones and tablets

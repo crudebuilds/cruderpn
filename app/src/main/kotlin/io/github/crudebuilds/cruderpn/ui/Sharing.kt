@@ -2,9 +2,13 @@ package io.github.crudebuilds.cruderpn.ui
 
 import android.app.Activity
 import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.core.content.FileProvider
+import io.github.crudebuilds.cruderpn.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -29,6 +33,12 @@ suspend fun Activity.share(picture: Bitmap, title: String) {
 /** Lets the person pick an app and hands it the text. */
 fun Activity.share(text: String, title: String) =
     letPick(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), title)
+
+fun Context.toClipboard(text: String, label: String) {
+    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, text))
+    // Android 13 and later show their own confirmation.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) say(R.string.copied)
+}
 
 private fun Activity.letPick(send: Intent, title: String) {
     if (title.isNotEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title)

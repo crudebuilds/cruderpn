@@ -1,9 +1,6 @@
 package io.github.crudebuilds.cruderpn
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,6 +10,7 @@ import io.github.crudebuilds.cruderpn.ui.AppTheme
 import io.github.crudebuilds.cruderpn.ui.ReportPage
 import io.github.crudebuilds.cruderpn.ui.mail
 import io.github.crudebuilds.cruderpn.ui.say
+import io.github.crudebuilds.cruderpn.ui.toClipboard
 
 /** Shows the [CrashReport]. It has a process of its own, because the one with the fault is about to end, and touches nothing that is saved. */
 class ReportActivity : ComponentActivity() {
@@ -24,15 +22,14 @@ class ReportActivity : ComponentActivity() {
         val text = report.read() ?: return goOn()
         setContent {
             AppTheme(isSystemInDarkTheme(), phoneColours = true) {
-                ReportPage(text, onCopy = { copy(text) }, onMail = { mail(text) }, onGoOn = ::goOn)
+                ReportPage(
+                    text,
+                    onCopy = { toClipboard(text, getString(R.string.report_subject)) },
+                    onMail = { mail(text) },
+                    onGoOn = ::goOn,
+                )
             }
         }
-    }
-
-    private fun copy(text: String) {
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(getString(R.string.report_subject), text))
-        // Android 13 and later show their own confirmation.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) say(R.string.copied)
     }
 
     private fun mail(report: String) =

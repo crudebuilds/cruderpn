@@ -433,6 +433,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **SHARE-7** With the steps, the text begins with the title and the date, has a number in front of each step, and ends with "Stack:" and the values as in SHARE-4, so it can be read in any chat. Shared with the app, as in SHARE-5, it brings back both the stack and the steps.
 - **SHARE-8** For notes and papers, the worksheet can be shared as Markdown with LaTeX: `1. $14.7 - 2.2 = 12.5$`. That is for reading only. It isn't taken back in.
 - **SHARE-9** A tap on a step puts its result on the stack and leads back to the calculator.
+- **SHARE-10** Text and Markdown open on a page of their own before anything is sent, as they will go out, to the letter. There they can be changed like any text, without any formatting, and then copied or shared. A changed text that the app wouldn't take back in as the same worksheet can be sent all the same, but the page says so. Something added above the steps does no harm. Back leads to the worksheet, and what was changed is still there the next time, unless the worksheet has got another title or other steps, or was left.
 
 ## 10. Settings
 

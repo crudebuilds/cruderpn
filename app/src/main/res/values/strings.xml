@@ -169,6 +169,7 @@
     <string name="share_text">Text</string>
     <string name="share_picture">Picture</string>
     <string name="share_markdown">Markdown</string>
+    <string name="draft_differs">CrudeRPN won’t read this back as the same worksheet. You can send it all the same.</string>
     <string name="with_steps">With steps</string>
     <string name="without_steps">Stack only</string>
     <string name="worksheet_stack">Stack</string>
