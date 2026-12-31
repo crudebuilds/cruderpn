@@ -189,7 +189,6 @@ class FilmTest : UiTest() {
         carried = Bitmap.createBitmap(picture, row.left.toInt(), row.top.toInt(), row.width.toInt(), row.height.toInt())
         send(DragEvent.ACTION_DRAG_STARTED, at, clip)
         go(Offset(at.x, box("row$above").top - 8 * d), 1100) { send(DragEvent.ACTION_DRAG_LOCATION, at, clip) }
-        // Resting for half a second on another level would combine the two.
         play(360)
         carried = null
         send(DragEvent.ACTION_DROP, at, clip)

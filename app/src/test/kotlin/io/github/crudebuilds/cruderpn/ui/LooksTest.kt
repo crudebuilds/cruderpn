@@ -49,12 +49,6 @@ class LooksTest : UiTest() {
         example()
         shoot("own")
         drop(Dragged.Level(1), level(3)) { shoot("move") }
-        drop(Dragged.Level(1), level(3, .3f)) {
-            rest(700)
-            shoot("drag")
-        }
-        drawMenu("menusigns")
-        on(Action.Show(null))
     }
 
     @Spec("SHOW-2")

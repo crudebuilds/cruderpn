@@ -105,7 +105,6 @@ class CalcModel(
             is Action.Hover -> hover(action.aim)
             is Action.Drop -> drop(action.aim)
             is Action.Show -> change { copy(menu = action.menu) }
-            is Action.Combine -> step { combine(it, action.from, action.onto, action.sign) }
             is Action.Hold -> hold(action.key)
             is Action.LetGo -> letGo(action.carryOut)
             is Action.RunMacro -> runMacro(action.index)
@@ -192,11 +191,7 @@ class CalcModel(
 
     private fun drop(aim: Aim) {
         hover(null)
-        if (aim.what is Dragged.Level && aim.at is Landing.On) {
-            change { copy(menu = Menu.Combine(aim.what.level, aim.at.level)) }
-        } else {
-            step(step = stepFor(aim))
-        }
+        step(step = stepFor(aim))
     }
 
     // --- Seeing what would happen ---

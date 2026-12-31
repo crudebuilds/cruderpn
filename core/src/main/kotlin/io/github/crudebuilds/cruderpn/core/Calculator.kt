@@ -79,17 +79,6 @@ class Calculator(private val algebra: Algebra? = null) {
         for (v in typed) put(v, level)
     }
 
-    /** Drops level [from] onto level [onto]: 1/4 dropped on the minus of 1/3 is 1/3−1/4. */
-    fun combine(s: Session, from: Int, onto: Int, key: Key): Session {
-        if (from == onto || s.now.level(from) == null) return s
-        return stepAt(s, onto) { at ->
-            val dropped = stack.size - from
-            val (result) = calculate(key, listOf(stack[at], stack[dropped])) { (a, b) -> listOf(arithmetic.combine(key, a, b)) }
-            stack[at] = result
-            stack.removeAt(dropped)
-        }
-    }
-
     /** Makes a level a field in its place. */
     fun edit(s: Session, level: Int) = stepAt(s, level) { at ->
         val v = stack[at]
