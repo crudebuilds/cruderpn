@@ -14,4 +14,5 @@ The first version.
 - What the algebra system answers is checked with plain numbers, so that no wrong sign, integral or solution gets through
 - Results can be rounded to a number of decimal places
 - Two key layouts, and every key can be moved. Light and dark, for phones and tablets
+- A page with tips, in the settings, shows what isn’t to be seen at once
 - No permissions, no ads, no internet access

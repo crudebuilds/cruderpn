@@ -26,10 +26,13 @@ fun SettingsPage(
     regular: Boolean,
     onChange: (Settings) -> Unit,
     onChoose: (regular: Boolean) -> Unit,
+    onTips: () -> Unit,
     onArrange: () -> Unit,
     onAbout: () -> Unit,
     onClose: () -> Unit,
 ) = GroupedPage(R.string.settings, onClose) {
+    Group { link(R.string.tips, R.string.tips_text, onTips) }
+
     Group(R.string.calculating) {
         choice(
             R.string.way,

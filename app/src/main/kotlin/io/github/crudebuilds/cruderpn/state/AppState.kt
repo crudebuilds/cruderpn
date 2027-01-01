@@ -15,6 +15,7 @@ enum class Page {
     EDIT_MACRO,
     WORKSHEET,
     SETTINGS,
+    TIPS,
     ABOUT,
     LICENCES,
 }

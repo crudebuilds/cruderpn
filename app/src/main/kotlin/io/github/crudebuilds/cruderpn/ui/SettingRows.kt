@@ -91,8 +91,10 @@ internal class GroupScope {
     val rows = mutableListOf<@Composable (ListItemShapes) -> Unit>()
 
     /** Only to read. */
-    fun fact(title: String, text: String) {
-        rows += { shapes -> SegmentedListItem(shapes, supportingContent = { Text(text) }, colors = rowColours()) { Text(title) } }
+    fun fact(title: String, text: String, picture: (@Composable () -> Unit)? = null) {
+        rows += { shapes ->
+            SegmentedListItem(shapes, trailingContent = picture, supportingContent = { Text(text) }, colors = rowColours()) { Text(title) }
+        }
     }
 
     fun toggle(

@@ -209,6 +209,36 @@
     <string name="arrange_text">Hold a key and drag it to its new place, or tap it and then the place. f(x) shows the functions.</string>
     <string name="reset">Reset</string>
     <string name="done">Done</string>
+
+    <!-- Tips. 1 is the key that says Enter, or = in the regular way. -->
+    <string name="tips">Tips</string>
+    <string name="tips_text">What taps, swipes and held keys can do</string>
+    <string name="tips_stack">On the stack</string>
+    <string name="tip_insert">Put a value in between</string>
+    <string name="tip_insert_text">Tap 6, type 4 and press %1$s.</string>
+    <string name="tip_inside">Calculate in the middle</string>
+    <string name="tip_inside_text">Tap 3 and press +. All keys work on the value you tapped.</string>
+    <string name="tip_change">Change a value</string>
+    <string name="tip_change_text">Double-tap 6, make it 7 and press %1$s.</string>
+    <string name="tip_key_on">Use a key on one value</string>
+    <string name="tip_key_on_text">Hold 16 and drag it onto √.</string>
+    <string name="tip_swipe">Remove a value</string>
+    <string name="tip_swipe_text">Swipe 6 to the side. Undo brings it back.</string>
+    <string name="tip_pen">With a pen</string>
+    <string name="tip_pen_text">Draw a line through 6 to remove it.</string>
+    <string name="tip_sum">Add everything up</string>
+    <string name="tip_sum_text">Hold +, or × for the product.</string>
+    <string name="tip_copy">Copy the last value</string>
+    <string name="tip_copy_text">Press %1$s when nothing is typed.</string>
+    <string name="tip_space">Several numbers at once</string>
+    <string name="tip_space_text">Space keeps them apart: 1 Space 3 + gives 4.</string>
+    <string name="tip_signs">π and =</string>
+    <string name="tip_signs_text">Hold 3 for π, and x for the = of an equation.</string>
+    <string name="tip_lists">Constants, macros and functions</string>
+    <string name="tip_lists_text">Hold C, M or L for the list. A tap uses the last one again.</string>
+    <!-- For a screen reader: a stack before and after. -->
+    <string name="tip_change_spoken">%1$s becomes %2$s</string>
+
     <string name="about">About</string>
     <string name="version">CrudeRPN %1$s (build %2$d)</string>
     <string name="mail">E-mail</string>

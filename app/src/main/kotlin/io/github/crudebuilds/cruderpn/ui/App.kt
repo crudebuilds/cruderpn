@@ -33,10 +33,12 @@ fun App(state: AppState, onAction: (Action) -> Unit, drag: DragState) {
                         state.session.regular,
                         onChange = { onAction(Action.Change(it)) },
                         onChoose = { onAction(Action.Choose(it)) },
+                        onTips = { onAction(Action.Open(Page.TIPS)) },
                         onArrange = { onAction(Action.Open(Page.ARRANGE_KEYS)) },
                         onAbout = { onAction(Action.Open(Page.ABOUT)) },
                         onClose = { onAction(Action.Open(Page.CALCULATOR)) },
                     )
+                    Page.TIPS -> TipsPage(state.session.regular) { onAction(Action.Open(Page.SETTINGS)) }
                     Page.ABOUT -> AboutPage(
                         onLicences = { onAction(Action.Open(Page.LICENCES)) },
                         onClose = { onAction(Action.Open(Page.SETTINGS)) },
