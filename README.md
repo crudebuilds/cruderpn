@@ -29,6 +29,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - Two key layouts, Classic RPN (a wide Enter on the left above the digits) and Modern (Enter at the bottom), and both can be changed: drag any key to any place, or swap in others
 - Negative numbers are slightly red, if you like
 - Settings for the theme, red for negative numbers, decimal places, the layout, and vibration
+- Tips in the settings for what isn’t to be seen at once, such as putting a value in between
 - Android 10 or later
 - No permissions, no ads, and no internet access
 
