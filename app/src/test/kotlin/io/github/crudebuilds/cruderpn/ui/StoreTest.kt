@@ -79,8 +79,8 @@ class StoreTest : UiTest() {
         on(Action.Open(Page.CALCULATOR))
         type(Key.CLEAR)
         stackOf("1/3", "-2√2", "1.5")
-        on(Action.Change(state.settings.copy(theme = Theme.DARK)))
-        shot(8, "Light or dark,\nand no internet access")
+        on(Action.Change(state.settings.copy(theme = Theme.OIL_FIELD)))
+        shot(8, "Light, dark or oil field,\nand no internet access")
     }
 
     @Test

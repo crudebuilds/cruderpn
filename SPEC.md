@@ -338,7 +338,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 ## 4. Showing
 
 - **SHOW-1** Values look as they do in print: fractions with a bar, roots with a roof, powers raised.
-- **SHOW-2** Light and dark, chosen in the settings or by the phone, with the phone's own colours where it has them.
+- **SHOW-2** Light and dark, chosen in the settings or by the phone, with the phone's own colours where it has them. A third theme, Oil field, has colours of its own: petrol, sulphur yellow and crude black. All are as easy to read.
 - **SHOW-3** Every key is on the screen and at least 44 × 36 dp, on small phones, tablets and in landscape. Where a window is too small for that, the keys scroll.
 
 - **SHOW-4** Negative values on the stack are slightly red. That goes by the value, not the sign: 1 − √5 is, 5 − 1 is not, and what has a letter or is an equation never is. The minus sign always stays, so nothing depends on seeing the colour. It can be switched off.
@@ -454,7 +454,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 10. Settings
 
-- **SET-1** The way of calculating (REG-1), decimal places, red for negative values, layout, vibration, theme and the phone's colours can be set, take effect at once and are kept.
+- **SET-1** The way of calculating (REG-1), decimal places, red for negative values, layout, vibration, theme and the phone's colours, except for Oil field, can be set, take effect at once and are kept.
 - **SET-2** Information about the app has a page of its own, at the end of the settings. It shows the version with the number of its build. It leads to an e-mail to the project, which names that version, to the website, to the source code and to the privacy policy, or says the address if the phone has no app for it, and to a page with everything the app is built from. The app asks for no money, and only hints at Lichess and Wikipedia as worth supporting. Each entry of the licences has the full text of its licence, with the names of its authors where the licence asks for that. Something whose licence doesn't go with the app's own can't get into the app.
 - **SET-3** What belongs together stands together, in groups of a few settings: calculating, numbers, keys, appearance. Each setting has one row with its name and below it what is chosen now. A switch turns, and everything else opens where it is chosen.
 - **SET-4** The settings begin with the tips, a page for what isn't to be seen at once, such as putting a value in between or holding a key. Each tip says in a few words what to do, and where that changes a stack, it shows one before and after. The tips are for the chosen way of calculating. Those that don't fit it are left out. They are only there for those who look for them: nothing pops up.

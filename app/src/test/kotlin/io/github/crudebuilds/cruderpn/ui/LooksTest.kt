@@ -18,7 +18,9 @@ import io.github.crudebuilds.cruderpn.state.Dragged
 import io.github.crudebuilds.cruderpn.state.KeyLayout
 import io.github.crudebuilds.cruderpn.state.Menu
 import io.github.crudebuilds.cruderpn.state.Page
+import io.github.crudebuilds.cruderpn.state.Theme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -150,6 +152,30 @@ class LooksTest : UiTest() {
     @Test
     @Config(qualifiers = PHONE_AT_NIGHT, sdk = [OLDEST])
     fun aChosenLevelStandsOutInOwnColoursAtNight() = checkChosen("chosenownnight")
+
+    @Spec("SEL-1", "SHOW-2", "SHOW-4")
+    @Test
+    fun theOilFieldHasItsOwnColoursAndIsAsEasyToRead() {
+        val phone = picture().getPixel(5, 5)
+        on(Action.Change(state.settings.copy(theme = Theme.OIL_FIELD)))
+        rest(400)
+        assertNotEquals(phone, picture().getPixel(5, 5))
+        checkChosen("oil")
+        // −19.99 is red, 1/3 isn't.
+        assertEquals(listOf(true, false), listOf(2, 3).map(::isTinted))
+        // Its keys, and what they say while one is held.
+        type(Key.D5)
+        for (key in listOf(Key.ENTER, Key.ADD, Key.D7, Key.CLEAR, Key.SQRT)) {
+            val face = points("key $key")
+            val back = box("key $key").run { picture().getPixel(center.x.toInt(), (bottom - 6 * d).toInt()) }
+            val best = face.maxOf { ColorUtils.calculateContrast(it, back) }
+            assertTrue("$key: $best", best > READABLE)
+        }
+        on(Action.Hold(Key.SUM))
+        draw("oilsum")
+        on(Action.LetGo(carryOut = false), Action.Open(Page.SETTINGS))
+        draw("oilsettings")
+    }
 
     private fun checkChosen(name: String) {
         for (text in listOf("42", "1/3", "-19.99", "7")) on(Action.Paste(text))

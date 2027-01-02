@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
         val mode = when (theme) {
             Theme.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
             Theme.LIGHT -> UiModeManager.MODE_NIGHT_NO
-            Theme.DARK -> UiModeManager.MODE_NIGHT_YES
+            Theme.DARK, Theme.OIL_FIELD -> UiModeManager.MODE_NIGHT_YES
         }
         getSystemService(UiModeManager::class.java).setApplicationNightMode(mode)
     }
