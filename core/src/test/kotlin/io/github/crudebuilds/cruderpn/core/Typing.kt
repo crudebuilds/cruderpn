@@ -10,6 +10,8 @@ private val NAMES = mapOf(
     "xʸ" to Key.POW,
     "=" to Key.EQUALS,
     "½.5" to Key.APPROX,
+    "EVAL" to Key.WORK_OUT,
+    "½" to Key.EXACT,
     "()" to Key.PAREN,
     "⌫" to Key.BACK,
     "x" to Key.X,

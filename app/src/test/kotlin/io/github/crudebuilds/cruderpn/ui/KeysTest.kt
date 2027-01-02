@@ -1,6 +1,7 @@
 package io.github.crudebuilds.cruderpn.ui
 
 import android.view.KeyEvent
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import io.github.crudebuilds.cruderpn.UiTest
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.core.Spec
@@ -32,9 +34,10 @@ class KeysTest : UiTest() {
     fun calculatesAndRemembers() {
         tap(Key.D1, Key.ENTER, Key.D3, Key.DIV, Key.D1, Key.ENTER, Key.D4, Key.DIV, Key.ADD)
         assertEquals("7/12", stack())
-        tap(Key.APPROX)
+        tap(Key.WORK_OUT)
         assertEquals("0.583333333333", stack())
-        tap(Key.APPROX)
+        key(Key.DIV).performSemanticsAction(SemanticsActions.OnLongClick)
+        settle()
         assertEquals("7/12", stack())
         tap(Key.D2, Key.SQRT, Key.D8, Key.SQRT, Key.ADD)
         assertEquals("7/12 | 3√2", stack())
@@ -110,7 +113,8 @@ class KeysTest : UiTest() {
         tapNamed("Angles in radians")
         tap(Key.SIN)
         assertEquals("1/2 | 0.173648177667", stack())
-        tap(Key.APPROX)
+        key(Key.DIV).performSemanticsAction(SemanticsActions.OnLongClick)
+        settle()
         assertEquals("1/2 | sin(10°)", stack())
         for (group in Board.FUNCTIONS) {
             tapTag("functions")

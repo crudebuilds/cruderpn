@@ -37,7 +37,7 @@ enum class Key(val kind: KeyKind) {
     X(KeyKind.TYPING),
     Y(KeyKind.TYPING),
 
-    /** Writes the = of an equation. The key [EQUALS] works something out. */
+    /** Writes the = of an equation. */
     EQUALS_SIGN(KeyKind.TYPING),
     PI(KeyKind.TYPING),
 
@@ -88,7 +88,17 @@ enum class Key(val kind: KeyKind) {
     SQUARE(KeyKind.ONE_VALUE),
     INV(KeyKind.ONE_VALUE),
     NEG(KeyKind.ONE_VALUE),
+
+    /** Works out what is left to work out, or else makes a decimal of it. */
+    WORK_OUT(KeyKind.ONE_VALUE),
+
+    /** The way back from a decimal. */
+    EXACT(KeyKind.ONE_VALUE),
+
+    /** Only works out. Like [APPROX], it is only there for macros and layouts that have it. */
     EQUALS(KeyKind.ONE_VALUE),
+
+    /** Switches between exact and decimal. */
     APPROX(KeyKind.ONE_VALUE),
     ROUND2(KeyKind.ONE_VALUE),
     ABS(KeyKind.ONE_VALUE),
@@ -114,6 +124,9 @@ enum class Key(val kind: KeyKind) {
     /** Whether it can be used on one level of the stack, by dropping one on the other. */
     val usesStack get() = kind != KeyKind.TYPING
 
+    /** Whether earlier versions had it, and this one doesn't offer it any more. It goes on working where it is. */
+    val isRetired get() = this == EQUALS || this == APPROX
+
     /** The digit this key types, or null. */
     val digit: Int? get() = DIGITS.indexOf(this).takeIf { it >= 0 }
 
@@ -122,6 +135,7 @@ enum class Key(val kind: KeyKind) {
         get() = when (this) {
             ADD -> SUM
             MUL -> PRODUCT
+            DIV -> EXACT
             D3 -> PI
             X -> EQUALS_SIGN
             else -> null

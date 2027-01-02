@@ -67,6 +67,13 @@ class TipsTest : UiTest() {
                 type(Key.UNDO)
                 hold("key ${Key.ADD}")
             }
+            Tip.FRACTION -> {
+                hold("key ${Key.DIV}")
+                assertEquals("3/4", stack())
+                tap(Key.WORK_OUT)
+                assertEquals("0.75", stack())
+                hold("key ${Key.DIV}")
+            }
             Tip.COPY -> tap(Key.ENTER)
             Tip.SPACE -> {
                 tap(Key.D1, Key.SPACE, Key.D3, Key.ADD)

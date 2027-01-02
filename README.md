@@ -5,12 +5,12 @@
 
 A daily RPN calculator for Android with a modern interface, real fractions and roots, and a stack to work on with finger or pen.
 
-<p align="center"><img src="docs/film.gif" width="320" alt="The app in 34 seconds: 1 Enter 3 ÷ gives a third and 8 √ gives 2√2, holding + shows the sum of the stack, a key works on a chosen level, a pen moves one level and crosses out another, sin of 30 is ½, and x² − 9 is factored"></p>
+<p align="center"><img src="docs/film.gif" width="320" alt="The app in 36 seconds: 1 Enter 3 ÷ gives a third and 8 √ gives 2√2, Eval makes a decimal of it and holding ÷ leads back, holding + shows the sum of the stack, a key works on a chosen level, a pen moves one level and crosses out another, sin of 30 is ½, and x² − 9 is factored"></p>
 
 - The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised
-- Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key switches level 1 between exact and decimal
+- Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. **Eval** works out a formula, exactly, and then makes a decimal of it. Holding **÷** leads back
 - Hold + to see the sum of the whole stack, or × for the product. Letting go takes it, moving away doesn't
-- Hold 3 for π, and x for the = of an equation: 2 x = 78, then Solve
+- Hold 3 for π, and x for the = of an equation: 2 x = 78, then Solve. A small sign on a key says what holding it does
 - **C**, **M** and **L** beside the tools: a tap uses the last constant, macro or function again, and the key shows which one. Holding opens the list
 - Constants: π, e and three values of your own, A, B and C. Hold **C** to keep what you have typed, or a level of the stack
 - Macros: keys such as Enter, Enter, + that run with one tap. Hold **M** for all of them, to make a new one, and to share them as text
@@ -18,7 +18,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - A worksheet shows every step that led to the stack, such as 14.7 − 2.2 = 12.5. Share it as a picture as in print, as Markdown with LaTeX, or as text that the app takes back in with its steps. Text and Markdown can be looked at and changed before they are sent. A tap on a step puts its result on the stack again. The stack alone goes into a table
 - Everything can be dragged (see below)
 - Functions in three groups under **f(x)**: sin, cos, tan, ln, log and their inverses, in degrees or radians; algebra by Symja, with simplify, expand, factor, solve, derivative and integral; percent and other numbers
-- 30 sin is ½ and 45 sin is √2/2. What has no such value is a decimal, and **½ .5** shows where it came from. π and e are constants
+- 30 sin is ½ and 45 sin is √2/2. What has no such value is a decimal, and holding **÷** shows where it came from. π and e are constants
 - Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places
 - Undo and redo for up to 100 steps, hardware keyboard, screen reader labels
 - Light, dark or as the phone is set, in the phone's own colours from Android 12 on; phones, tablets and landscape
@@ -40,7 +40,6 @@ Hold an item until it lifts, then drop it:
 | Drag | Onto | Does |
 |---|---|---|
 | A stack level | Anywhere else on the stack | Moves it there |
-| | Another level, resting for half a second | Opens a menu with + − × ÷ xʸ between the two |
 | | A key, such as √ | Uses that key on this level alone |
 | | The entry line | Opens it for editing |
 | | C | Keeps it as A, B or C |

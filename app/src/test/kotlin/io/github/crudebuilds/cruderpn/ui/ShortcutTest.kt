@@ -76,13 +76,13 @@ class ShortcutTest : UiTest() {
         on(Action.Tap(Key.SQUARE))
         tapNamed("Last function: Square")
         assertEquals("81", stack())
-        on(Action.Tap(Key.INV))
+        on(Action.Tap(Key.ABS))
         hold("shortcut L")
         assertEquals(Menu.Functions, state.menu)
         drawMenu("lastfunctions")
         tapTag("last SQUARE")
-        assertEquals("1/6561" to null, stack() to state.menu)
-        assertEquals(listOf(Key.SQUARE, Key.INV), state.lastFunctions)
+        assertEquals("6561" to null, stack() to state.menu)
+        assertEquals(listOf(Key.SQUARE, Key.ABS), state.lastFunctions)
     }
 
     private fun shown() = Board.FILTERED.filter { ui.onAllNodesWithTag("key $it").fetchSemanticsNodes().isNotEmpty() }

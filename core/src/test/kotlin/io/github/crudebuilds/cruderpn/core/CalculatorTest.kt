@@ -5,6 +5,7 @@ import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
 import io.github.crudebuilds.cruderpn.core.maths.Print
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Symja
+import kotlinx.serialization.json.Json
 import java.util.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -240,6 +241,78 @@ class CalculatorTest {
         }
     }
 
+    /** What is on the stack at first, after each of three presses of Eval, and then after holding it. */
+    private fun Calculator.workedOut(start: Session): String {
+        val forward = generateSequence(start) { press(it, Key.WORK_OUT) }.take(4).toList()
+        return (forward + press(forward.last(), Key.EXACT)).joinToString(" > ") { it.error?.problem?.name ?: it.shown() }
+    }
+
+    @Spec("CALC-2", "CALC-3")
+    @Test
+    fun `what was written by hand is worked out before it becomes a decimal`() {
+        val full = Calculator(symja)
+        for (seen in listOf(
+            "√8+√2 > 3√2 > 4.24264068712 > 4.24264068712 > 3√2",
+            "x=√8+√2 > 3√2 > 4.24264068712 > 4.24264068712 > 3√2",
+            "√2 > 1.41421356237 > 1.41421356237 > 1.41421356237 > √2",
+            "x=√2 > √2 > 1.41421356237 > 1.41421356237 > √2",
+            "2x+3x > 5x > 5x > 5x > 5x",
+            "x/2+x/4 > 3x/4 > 0.75x > 0.75x > 3x/4",
+            "2x+3x=78 > 5x=78 > 5x=78 > 5x=78 > 5x=78",
+            "sin(30°)+1 > 3/2 > 1.5 > 1.5 > 3/2",
+            "sin(10°) > 0.173648177667 > 0.173648177667 > 0.173648177667 > sin(10°)",
+            "log(2) > 0.301029995664 > 0.301029995664 > 0.301029995664 > log(2)",
+        )) {
+            assertEquals(seen, full.workedOut(full.paste(Session(), seen.substringBefore(" > "))))
+        }
+        // That goes for an equation of two of them too, also after everything was saved.
+        val equation = full.press(full.paste(full.paste(Session(), "2x+3x"), "78"), Key.EQUATION)
+        val saved = Json.decodeFromString<Session>(Json.encodeToString(equation))
+        assertEquals("2x+3x=78 > 5x=78", full.workedOut(saved).split(" > ").take(2).joinToString(" > "))
+    }
+
+    @Spec("CALC-2", "CALC-11", "CALC-13")
+    @Test
+    fun `what a key has worked out is a decimal at once`() {
+        // Without Symja, which would take its time, and write some of it in another way.
+        for ((keys, seen) in listOf(
+            "2 √" to "√2 > 1.41421356237 > 1.41421356237 > 1.41421356237 > √2",
+            "π" to "π > 3.14159265359 > 3.14159265359 > 3.14159265359 > π",
+            "10 SIN" to "0.173648177667 > 0.173648177667 > 0.173648177667 > 0.173648177667 > sin(10°)",
+            "2 LOG" to "0.301029995664 > 0.301029995664 > 0.301029995664 > 0.301029995664 > log(2)",
+            "1 EXP" to "2.71828182846 > 2.71828182846 > 2.71828182846 > 2.71828182846 > e^1",
+            "0.75 ENTER" to "0.75 > 0.75 > 0.75 > 0.75 > 3/4",
+            "5 ENTER" to "5 > 5 > 5 > 5 > 5",
+        )) {
+            assertEquals(seen, quick.workedOut(quick.type(keys)), keys)
+        }
+    }
+
+    @Spec("CALC-2")
+    @Test
+    fun `holding ÷ shows the exact value of anything`() {
+        val full = Calculator(symja)
+        for ((start, exact) in listOf(
+            // Still to be worked out, so that holding shows what a tap would.
+            "√8+√2" to "3√2",
+            "x=√8+√2" to "3√2",
+            "1/3+1/4" to "7/12",
+            "0.5" to "1/2",
+            "sin(10°)" to "sin(10°)",
+            "0.5+1/4" to "3/4",
+            // Already exact.
+            "√2" to "√2",
+            "7/12" to "7/12",
+            "42" to "42",
+            "0.5x" to "x/2",
+            "0.5x=3" to "x/2=3",
+            "0.123456789123/7" to "NO_FRACTION",
+        )) {
+            val seen = full.press(full.paste(Session(), start), Key.EXACT)
+            assertEquals(exact, seen.error?.problem?.name ?: seen.shown(), start)
+        }
+    }
+
     private companion object {
         val symja = Symja()
     }
@@ -255,8 +328,8 @@ class CalculatorTest {
             "1E20 ATAN" to "90",
             "3600000000000000000030 SIN" to "1/2",
             "0 LN" to "NOT_REAL",
-            "1 EXP ½.5" to "e^1",
-            "2 LOG ½.5" to "log(2)",
+            "1 EXP ½" to "e^1",
+            "2 LOG ½" to "log(2)",
             "0.01 LOG" to "-2",
             "x ENTER 2 a=b LN" to "ln(x)=0.693147180559945",
             "ANGLE_UNIT 0 ASIN" to "0",

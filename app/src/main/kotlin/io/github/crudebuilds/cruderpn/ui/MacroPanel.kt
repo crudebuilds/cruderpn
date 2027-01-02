@@ -230,18 +230,17 @@ private fun ColumnScope.Top(session: Session, redNegatives: Boolean) {
     }
 }
 
-/** Keys that are on no board, and Backspace. */
+/** Keys that are on no board, and Backspace, in two rows at most. */
 @Composable
 private fun MoreKeys(state: AppState, onAction: (Action) -> Unit) {
     val layout = state.settings.layout
-    val more = Macro.KEYS - (listOf(layout.main) + Board.FUNCTIONS).flatMap { layout[it] }.toSet() + Key.BACK
-    FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        maxItemsInEachRow = 6,
-        maxLines = 2,
-    ) {
-        for (key in more) RecordingKey(key, onAction, Modifier.weight(1f).height(44.dp).testTag("more $key"))
+    val offered = Macro.KEYS.filterNot { it.isRetired }
+    val more = offered - (listOf(layout.main) + Board.FUNCTIONS).flatMap { layout[it] }.toSet() + Key.BACK
+    Column(Modifier.padding(horizontal = GAP), Arrangement.spacedBy(GAP)) {
+        for (row in more.chunked(maxOf(6, (more.size + 1) / 2))) {
+            KeyRow(Modifier.height(44.dp)) {
+                for (key in row) RecordingKey(key, onAction, Modifier.weight(1f).testTag("more $key"))
+            }
+        }
     }
 }

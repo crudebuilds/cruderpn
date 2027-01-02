@@ -103,6 +103,44 @@ class MacroTest : UiTest() {
         assertEquals("10", stack())
     }
 
+    @Spec("KEY-12")
+    @Test
+    fun holdingDivideShowsTheExactValueAndLettingGoTakesIt() {
+        for (text in listOf("7", "0.75")) on(Action.Paste(text))
+        press(Key.DIV)
+        assertShown("result", "3/4")
+        assertEquals("7 | 0.75", stack())
+        draw("exact")
+        key(Key.DIV).performTouchInput { up() }
+        settle()
+        assertEquals("7 | 3/4", stack())
+        // Eval goes the other way, and has nothing to hold.
+        tap(Key.WORK_OUT)
+        assertEquals("7 | 0.75", stack())
+        assertNull(Key.WORK_OUT.held)
+        // It works on a selected level, and moving away changes nothing.
+        tapTag("row2")
+        press(Key.DIV)
+        assertShown("result", "7")
+        key(Key.DIV).performTouchInput { moveBy(Offset(-60 * density, -60 * density)) }
+        settle()
+        assertNull(state.held)
+        key(Key.DIV).performTouchInput { up() }
+        settle()
+        assertEquals("7 | 0.75", stack())
+        on(Action.Select(null))
+        // It works on what is typed, too, and doesn't divide anything.
+        type(Key.DOT, Key.D5)
+        press(Key.DIV)
+        assertShown("result", "1/2")
+        key(Key.DIV).performTouchInput { up() }
+        settle()
+        assertEquals("7 | 0.75 | 1/2" to "", stack() to line())
+        // A short tap still divides.
+        tap(Key.DIV)
+        assertEquals("7 | 1.5", stack())
+    }
+
     @Spec("KEY-11")
     @Test
     fun holdingXWritesTheEqualsSign() {
@@ -334,6 +372,22 @@ class MacroTest : UiTest() {
     @Test
     @Config(qualifiers = PHONE_AT_NIGHT)
     fun looksGoodAtNight() = manyMacros("night")
+
+    /** They are on no board any more, whatever their faces are made of. */
+    @Spec("KEY-2", "MAC-1")
+    @Test
+    fun keysThatWereReplacedCanStillBeRecorded() {
+        val off = listOf(Key.ASIN, Key.ACOS, Key.ATAN, Key.EXP, Key.TEN_POW, Key.SIN)
+        val others = listOf(Key.UNDO, Key.REDO, Key.LEFT, Key.RIGHT, Key.DROP, Key.EQUALS_SIGN)
+        val layout = off.zip(others).fold(KeyLayout()) { layout, (key, other) ->
+            layout.put(Board.SCIENCE, other, Board.SCIENCE.standard.indexOf(key))
+        }
+        on(Action.Change(state.settings.copy(layout = layout)), Action.NewMacro)
+        draw("morekeys")
+        for (key in off) tapTag("more $key")
+        assertEquals(off, state.macros.first().keys)
+        ui.onNodeWithTag("more ${Key.BACK}").assertIsDisplayed()
+    }
 
     private fun manyMacros(name: String) {
         example()

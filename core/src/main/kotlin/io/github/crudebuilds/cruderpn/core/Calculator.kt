@@ -225,7 +225,7 @@ class Calculator(private val algebra: Algebra? = null) {
         fun calculate(k: Key, values: List<Value>, f: (List<Value>) -> List<Value>): List<Value> {
             val results = f(values)
             // A number stays the same as a decimal or a fraction, and one with the other sign is found all the same.
-            if ((k == Key.APPROX || k == Key.NEG) && values.single() is Num) return results
+            if (k in SAME_NUMBER && values.single() is Num) return results
             note(Calculation(arithmetic.task(k, values), results))
             return results
         }
@@ -359,6 +359,7 @@ class Calculator(private val algebra: Algebra? = null) {
     private companion object {
         /** In the regular way, these need something before them. */
         val GOING_ON = SIGNS + listOf(Key.SQUARE, Key.INV, Key.PCT, Key.EQUATION, Key.EQUALS_SIGN)
+        val SAME_NUMBER = listOf(Key.WORK_OUT, Key.EXACT, Key.APPROX, Key.NEG)
         const val MAX_UNDO = 100
 
         /** More would make a sheet that nobody reads, and be written to the file with every key. */

@@ -50,7 +50,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `1 ENTER 2 ÷ 3 ENTER 4 ÷ ×` | `3/8` |
 | `x ENTER` | `x` |
 
-- **CALC-2** Roots stay roots and are simplified. ½.5 switches level 1 between exact and decimal.
+- **CALC-2** Roots stay roots and are simplified. Eval works out what is left to work out on level 1, exactly. If nothing is, it makes a decimal of it. Holding ÷ leads back, to what the decimal was or to the fraction that it is. The tables here call that `½`.
 
 | Keys | Stack |
 |---|---|
@@ -60,20 +60,26 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `9 ENTER 4 ÷ √` | `3/2` |
 | `2. √` | `1.41421356237` |
 | `12 ENTER 25 ÷ √` | `2√3/5` |
-| `2 √ ½.5` | `1.41421356237` |
-| `2 √ ½.5 ½.5` | `√2` |
-| `1 ENTER 3 ÷ ½.5` | `0.333333333333` |
-| `1 ENTER 3 ÷ ½.5 ½.5` | `1/3` |
-| `0.75 ½.5` | `3/4` |
-| `π ½.5` | `3.14159265359` |
+| `2 √ EVAL` | `1.41421356237` |
+| `2 √ EVAL ½` | `√2` |
+| `1 ENTER 3 ÷ EVAL` | `0.333333333333` |
+| `1 ENTER 3 ÷ EVAL ½` | `1/3` |
+| `0.75 ½` | `3/4` |
+| `0.75 EVAL` | `0.75` |
+| `π EVAL` | `3.14159265359` |
+| `() () 1 + 2 () ÷ 4 ENTER EVAL` | `3/4` |
+| `() () 1 + 2 () ÷ 4 ENTER EVAL EVAL` | `0.75` |
+| `() () 1 + 2 () ÷ 4 ENTER EVAL EVAL ½` | `3/4` |
+| `x ENTER 7 ENTER 2 ÷ a=b EVAL` | `7/2` |
+| `x ENTER 7 ENTER 2 ÷ a=b EVAL EVAL` | `3.5` |
 
-- **CALC-3** Expressions can be typed with brackets, and Eval works them out. The tables here call that key `=`.
+- **CALC-3** Expressions can be typed with brackets. They stay as they are until Eval works them out.
 
 | Keys | Stack |
 |---|---|
 | `() 1 ÷ 3 + 1 ÷ 4 ENTER` | `1/3+1/4` |
-| `() 1 ÷ 3 + 1 ÷ 4 =` | `7/12` |
-| `2 () 3 + 4 () =` | `14` |
+| `() 1 ÷ 3 + 1 ÷ 4 EVAL` | `7/12` |
+| `2 () 3 + 4 () EVAL` | `14` |
 | `() √ 2 () × 3 ENTER` | `√2×3` |
 | `() √ 8 ENTER` | `√8` |
 | `() 3 + 4 () ENTER 2 ×` | `14` |
@@ -111,13 +117,13 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `5 ENTER +` | `! NEEDS_VALUES 2 ; 5` |
 | `x ENTER 0 ÷` | `! DIVISION_BY_ZERO` |
 | `RCL:A` | `! EMPTY_MEMORY A` |
-| `0.123456789123 ENTER 7 ÷ ½.5` | `! NO_FRACTION` |
+| `0.123456789123 ENTER 7 ÷ ½` | `! NO_FRACTION` |
 | `x ENTER 2 a=b 3 a=b` | `! ALREADY_EQUATION` |
 | `x ENTER x − 1 + SOLVE` | `! NEEDS_LETTER` |
 | `5 ENTER SOLVE` | `! NEEDS_LETTER ; 5` |
 | `x ENTER x a=b SOLVE` | `! ALWAYS_TRUE` |
 | `x ENTER ENTER 1 + a=b SOLVE` | `! NO_SOLUTION` |
-| `x ENTER 2 a=b STO:C () RCL:C + 1 ENTER =` | `! ALREADY_EQUATION` |
+| `x ENTER 2 a=b STO:C () RCL:C + 1 ENTER EVAL` | `! ALREADY_EQUATION` |
 | `9 10ⁿ () 2 () ENTER` | `! UNREADABLE` |
 | `UNDO` | `! NOTHING_TO_UNDO` |
 
@@ -164,7 +170,18 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `SUM` | `! EMPTY_STACK` |
 | `1 SPACE 2 SPACE 3 SUM UNDO DROP` | `1 ; 2` |
 
-- **CALC-11** sin, cos, tan and their inverses, ln, eˣ, log and 10ˣ. What is a fraction or a simple root is exact. Anything else is a decimal, which ½.5 turns into the function and back. A function of a letter is only written down.
+- **CALC-14** Earlier versions had two keys for what Eval does. Macros and layouts that have them keep them, and they work as they did, but nothing offers them any more. One, `=` here, only works out. The other, `½.5`, switches between exact and decimal, both ways.
+
+| Keys | Stack |
+|---|---|
+| `() 1 ÷ 3 + 1 ÷ 4 =` | `7/12` |
+| `() 1 ÷ 3 + 1 ÷ 4 = =` | `7/12` |
+| `() 1 ÷ 4 + 1 ÷ 4 ½.5` | `0.5` |
+| `1 ENTER 3 ÷ ½.5 ½.5` | `1/3` |
+| `0.75 ½.5` | `3/4` |
+| `() √ 8 ENTER ½.5 ½.5` | `√8` |
+
+- **CALC-11** sin, cos, tan and their inverses, ln, eˣ, log and 10ˣ. What is a fraction or a simple root is exact. Anything else is a decimal, which turns into the function if ÷ is held. A function of a letter is only written down.
 
 | Keys | Stack |
 |---|---|
@@ -174,7 +191,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `180 SIN` | `0` |
 | `210 SIN` | `−1/2` |
 | `10 SIN` | `0.173648177667` |
-| `10 SIN ½.5` | `sin(10°)` |
+| `10 SIN ½` | `sin(10°)` |
 | `45. SIN` | `0.707106781187` |
 | `90 ENTER TAN` | `! DIVISION_BY_ZERO ; 90` |
 | `1 ENTER 2 ÷ ASIN` | `30` |
@@ -198,20 +215,20 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | Keys | Stack |
 |---|---|
 | `ANGLE_UNIT 1 SIN` | `0.841470984808` |
-| `ANGLE_UNIT 10 SIN ½.5` | `sin(10)` |
+| `ANGLE_UNIT 10 SIN ½` | `sin(10)` |
 | `ANGLE_UNIT π SIN` | `0` |
 | `ANGLE_UNIT 1 ATAN` | `π/4` |
 | `90 SIN ANGLE_UNIT UNDO CLEAR 1 SIN` | `0.841470984808` |
 | `x SIN ANGLE_UNIT x SIN` | `sin(x°) ; sin(x)` |
 | `x SIN SIN` | `sin(sin(x°)°)` |
-| `10 SIN ½.5 SIN` | `0.00303072780066` |
+| `10 SIN ½ SIN` | `0.00303072780066` |
 
-- **CALC-13** π and e are constants with a key. They stay as they are until ½.5 makes a decimal of them, and are written between brackets and in a field. One's own values can be kept as A, B and C, see LAST-2.
+- **CALC-13** π and e are constants with a key. They stay as they are until Eval makes a decimal of them, and are written between brackets and in a field. One's own values can be kept as A, B and C, see LAST-2.
 
 | Keys | Stack |
 |---|---|
 | `e` | `e` |
-| `e ½.5` | `2.71828182846` |
+| `e EVAL` | `2.71828182846` |
 | `e LN` | `1` |
 | `() 2 × e ENTER` | `2e` |
 
@@ -266,7 +283,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `3 √ 2 ÷ 270 xʸ` | `1.35915991579E−17` |
 | `2 √ 1 +` | `1+√2` |
 | `2 x ENTER 1 +` | `2x+1` |
-| `5 STO:A CLEAR () RCL:A x ENTER =` | `5x` |
+| `5 STO:A CLEAR () RCL:A x ENTER EVAL` | `5x` |
 | `2 √ 1.5 +` | `2.91421356237` |
 | `2 π ×` | `2π` |
 | `4 +/− √` | `2i` |
@@ -276,7 +293,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `2 x [=] 7 8 SOLVE` | `x=39` |
 | `1.5 x [=] 6 SOLVE` | `x=4` |
 | `x ENTER 1.25 ×` | `1.25x` |
-| `2 √ ½.5 ENTER ROUND2 x ×` | `1.41421356237 ; 1.41x` |
+| `2 √ EVAL ENTER ROUND2 x ×` | `1.41421356237 ; 1.41x` |
 | `ANGLE_UNIT x SIN 1.5 ×` | `1.5sin(x)` |
 | `2.25 +/− √` | `1.5i` |
 | `2000000000000 +/− FACTOR` | `−2^13×5^12` |
@@ -286,7 +303,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `13 FACTOR` | `13` |
 | `x ENTER 2 a=b 1 +` | `x+1=3` |
 | `2 x ENTER 3 + 7 a=b SOLVE` | `x=2` |
-| `2 x ENTER 7 a=b SOLVE =` | `7/2` |
+| `2 x ENTER 7 a=b SOLVE EVAL` | `7/2` |
 | `x ENTER 2 xʸ 2 − SOLVE` | `x=−√2 ; x=√2` |
 | `x ENTER x ×` | `x^2` |
 | `x ENTER 2 xʸ 1 − x ENTER 1 − ÷ SIMPLIFY` | `x+1` |
@@ -295,12 +312,12 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `x 1/x ∫dx` | `ln(x)` |
 | `ANGLE_UNIT x SIN d/dx` | `cos(x)` |
 | `ANGLE_UNIT x TAN d/dx` | `sec(x)^2` |
-| `10 SIN ½.5 1/x 5 MAX` | `csc(π/18)` |
+| `10 SIN ½ 1/x 5 MAX` | `csc(π/18)` |
 | `ANGLE_UNIT π 6 ÷ SIN` | `1/2` |
 | `45 SIN 2 ×` | `√2` |
-| `10 SIN ½.5 x²` | `sin(π/18)^2` |
+| `10 SIN ½ x²` | `sin(π/18)^2` |
 | `x √ d/dx` | `1/(2√x)` |
-| `3 STO:A () RCL:A × 2 =` | `3 ; 6` |
+| `3 STO:A () RCL:A × 2 EVAL` | `3 ; 6` |
 
 - **ALG-4** No answer is better than a wrong one. What Symja answers is worked out with plain numbers and has to be worth as much as the question, an integral has to lead back by its derivative, and a solution has to solve the equation. Otherwise it is tried in another way, what was asked stays as it is, or a message says that there is no answer. What can't be checked is whether there are more solutions: of x² = 2ˣ it finds only some.
 
@@ -354,7 +371,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 7. Keys
 
-- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space and Clear.
+- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right and Clear at the bottom left. *Modern* has Enter at the bottom. Both have Space and Clear.
 - **KEY-2** Every key on both layouts and in each group of functions can be moved or replaced, by dragging or by tapping. Each of them can be set back on its own.
 - **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away. While the functions are in front it says 123, and leads back.
 - **KEY-4** A hardware keyboard works too, also in the macro editor.
@@ -365,6 +382,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-9** The magnifier beside the tabs opens a filter over the functions of all groups, and whatever else works on the stack. It leaves those with a name or a sign where a word begins with what is typed, or, if there are none, where it is anywhere. So *sin* finds sin and sin⁻¹, but not cosine, and *asin* finds sin⁻¹. The phone's keyboard doesn't cover them, and what doesn't fit scrolls. Done on that keyboard uses the function if only one is left. The cross, the back button and a function that was used end the filter.
 - **KEY-10** Holding 3 gives π at once, just as the π key would, also between brackets and in a field. The 3 itself isn't typed then. A small π on the key says so.
 - **KEY-11** Holding x writes the = of an equation, so that it is typed as it is read: 2, x, =, 7, 8. The tables here call that `[=]`. On an empty line it makes an equation of levels 2 and 1, as a=b does. A small = on the key says so.
+- **KEY-12** Holding ÷ shows the exact value, as holding + shows the sum, and letting go takes it. It is for one value, so only that level is highlighted. A small ½ on the key says so, and that is a key of its own too.
 
 ### Constants, macros, the last function
 
@@ -413,19 +431,19 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 | `200 ENTER 50 %of` | `50/200 × 100 = 25` |
 | `9 √ 3 xʸ` | `√9 = 3 ; 3^3 = 27` |
 | `8 ENTER 3 ʸ√x` | `root(3,8) = 2` |
-| `2 √ ½.5` | `√2 ≈ 1.4142135623731` |
-| `2 √ ½.5 ½.5` |  |
+| `2 √ EVAL` | `√2 ≈ 1.4142135623731` |
+| `2 √ EVAL ½` |  |
 | `3.14159 .00` | `3.14159 ≈ 3.14` |
 | `17 ENTER 5 MOD` | `mod(17,5) = 2` |
 | `3 ENTER 8 MAX` | `max(3,8) = 8` |
 | `7.25 WHOLE` | `trunc(7.25) = 7` |
 | `30 SIN` | `sin(30°) = 1/2` |
 | `1 ENTER 2 ÷ ASIN` | `180asin(1/2) / π = 30` |
-| `7 STO:A CLEAR () RCL:A + 1 =` | `7 + 1 = 8` |
+| `7 STO:A CLEAR () RCL:A + 1 EVAL` | `7 + 1 = 8` |
 | `x x² DIFF` | `diff(x^2,x) = 2x` |
 | `2 x INTEGRATE` | `int(2x,x) = x^2` |
 | `x ENTER 1 + x² EXPAND` | `(x+1)^2 = x^2+2x+1` |
-| `2 x ENTER 78 a=b SOLVE = 3 ×` | `2x = 78 ⇒ x = 39 ; 39 × 3 = 117` |
+| `2 x ENTER 78 a=b SOLVE EVAL 3 ×` | `2x = 78 ⇒ x = 39 ; 39 × 3 = 117` |
 | `2 x ENTER 1 + 79 a=b 1 − 2 ÷` | `(2x+1) − 1 = 79 − 1 ⇒ 2x = 78 ; 2x / 2 = 78 / 2 ⇒ x = 39` |
 | `x x² 4 − SOLVE` | `x^2 − 4 = 0 ⇒ x = −2, x = 2` |
 
@@ -516,6 +534,6 @@ For those who don't know RPN. In the tables, REGULAR stands for choosing it in t
 | `REGULAR 100 + 19 +/− % ENTER` | `81` |
 | `REGULAR 200 × 15 % ENTER` | `30` |
 | `REGULAR 100 + 2 × 5 % ENTER` | `100.1` |
-| `() 119 − 19 % =` | `96.39` |
+| `() 119 − 19 % EVAL` | `96.39` |
 
 - **REG-6** Macros stay RPN, whichever way is set, so that one that was made or received works everywhere. The line is worked out first. The macro editor shows the keys as they are in RPN.

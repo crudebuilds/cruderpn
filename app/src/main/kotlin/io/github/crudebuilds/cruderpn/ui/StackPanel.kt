@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.core.Entry
 import io.github.crudebuilds.cruderpn.core.Key
+import io.github.crudebuilds.cruderpn.core.KeyKind
 import io.github.crudebuilds.cruderpn.core.State
 import io.github.crudebuilds.cruderpn.core.maths.Format
 import io.github.crudebuilds.cruderpn.core.maths.Value
@@ -107,7 +108,7 @@ fun StackPanel(now: State, redNegatives: Boolean, held: Key?, aim: Aim?, onActio
                 if (level == field) return@itemsIndexed Field(now.entry, level, onAction, Modifier.animateItem())
                 Swipeable({ onAction(Action.Remove(Dragged.Level(level))) }, Modifier.animateItem()) {
                     val mark = when {
-                        held != null -> if (level >= (now.selected ?: 1)) Mark.TAKES_PART else Mark.NONE
+                        held != null -> if (now.takesPart(level, held)) Mark.TAKES_PART else Mark.NONE
                         level == now.selected -> Mark.CHOSEN
                         else -> Mark.NONE
                     }
@@ -126,6 +127,12 @@ fun StackPanel(now: State, redNegatives: Boolean, held: Key?, aim: Aim?, onActio
             }
         }
     }
+}
+
+/** What is typed on the line is the value that a key for one works on. */
+private fun State.takesPart(level: Int, key: Key): Boolean {
+    val first = selected ?: 1
+    return if (key.kind == KeyKind.ONE_VALUE) level == first && !entry.isOpen else level >= first
 }
 
 /** How far negative values go from the colour of the text to a full red. */

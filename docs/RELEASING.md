@@ -2,7 +2,7 @@
 
 1. Raise `versionName` and `versionCode` in `app/build.gradle.kts`, also from one candidate to the next: `0.8-rc1`, `0.8-rc2`, then `0.8`.
 2. Give `CHANGELOG.md` a section `## 0.8` with what changed for the people who use the app. It becomes the text of the release and of its candidates.
-3. If the app looks different now, make the film in the README anew with `docs/film.sh`. What happens in it is in `FilmTest.kt`.
+3. If the app looks different now, make the film in the README anew with `docs/film.sh`, and the pictures for the stores with `docs/store.sh`. What happens in them is in `FilmTest.kt` and `StoreTest.kt`.
 4. Merge that into `main`. Then, on GitHub: Actions, Release, Run workflow.
 
 The workflow runs every check, unless the same files have passed in the last seven days, builds the app, signs it and publishes it with its SHA-256 sum, under a new tag such as `v0.8-rc1`. A candidate is marked as a pre-release.

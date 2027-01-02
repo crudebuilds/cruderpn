@@ -11,10 +11,10 @@ import java.math.RoundingMode
 @Serializable
 sealed interface Value
 
-/** Something with a root or a letter in it, or a sum that hasn't been worked out yet. */
+/** Something with a root or a letter in it. If it is [open], it is as it was written, and may not have been worked out yet. */
 @Serializable
 @SerialName("form")
-data class Form(val e: Expr) : Value
+data class Form(val e: Expr, val open: Boolean = false) : Value
 
 val Value.expr: Expr
     get() = when (this) {
@@ -34,7 +34,7 @@ val Value.isNegative: Boolean
         }
     }
 
-fun Expr.toValue(): Value = if (this is Expr.Lit) n else Form(this)
+fun Expr.toValue(open: Boolean = false): Value = if (this is Expr.Lit) n else Form(this, open)
 
 /**
  * A number. [r] is the value itself; [decimal] only says to show it as 0.75 rather than 3/4.

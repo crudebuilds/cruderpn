@@ -29,7 +29,7 @@ folder of the project. A copy of `~/.android/debug.keystore` will do. Git ignore
 ## Recipes
 
 **A new key.** Add it to `Key` in `core`. The compiler then asks for what it does (`Arithmetic` or `Calculator`) and for its look (`KeyLooks`). Its word goes to `strings.xml`.
-Everyone can put it on their board from "Arrange the keys"; to have it there from the start, change `Board` without changing the number of places.
+What a key does while it is held is `Key.held`. Everyone can put a key on their board from "Arrange the keys"; to have one there from the start, change `Board` without changing the number of places.
 
 **A new setting.** Add it to `Settings` with a default, and to `SettingsPage`.
 
