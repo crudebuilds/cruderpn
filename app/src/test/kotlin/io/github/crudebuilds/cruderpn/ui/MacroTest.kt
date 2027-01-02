@@ -105,33 +105,42 @@ class MacroTest : UiTest() {
 
     @Spec("KEY-12")
     @Test
-    fun holdingEvalShowsTheExactValueAndLettingGoTakesIt() {
-        for (text in listOf("7", "0.75")) on(Action.Paste(text))
-        press(Key.WORK_OUT)
-        assertShown("result", "3/4")
-        assertEquals("7 | 0.75", stack())
-        draw("exact")
-        key(Key.WORK_OUT).performTouchInput { up() }
-        settle()
-        assertEquals("7 | 3/4", stack())
-        // A tap goes the other way.
-        tap(Key.WORK_OUT)
-        assertEquals("7 | 0.75", stack())
-        // It works on a selected level, and on what is typed.
-        tapTag("row2")
-        press(Key.WORK_OUT)
-        assertShown("result", "7")
-        key(Key.WORK_OUT).performTouchInput { moveBy(Offset(60 * density, -60 * density)) }
-        settle()
-        assertNull(state.held)
-        key(Key.WORK_OUT).performTouchInput { up() }
-        on(Action.Select(null))
-        type(Key.DOT, Key.D5)
-        press(Key.WORK_OUT)
-        assertShown("result", "1/2")
-        key(Key.WORK_OUT).performTouchInput { up() }
-        settle()
-        assertEquals("7 | 0.75 | 1/2", stack())
+    fun holdingEvalOrDivideShowsTheExactValueAndLettingGoTakesIt() {
+        for (key in listOf(Key.WORK_OUT, Key.DIV)) {
+            type(Key.CANCEL, Key.CLEAR)
+            for (text in listOf("7", "0.75")) on(Action.Paste(text))
+            press(key)
+            assertShown("result", "3/4")
+            assertEquals("7 | 0.75", stack())
+            draw("exact$key")
+            key(key).performTouchInput { up() }
+            settle()
+            assertEquals("7 | 3/4", stack())
+            // A tap on Eval goes the other way.
+            tap(Key.WORK_OUT)
+            assertEquals("7 | 0.75", stack())
+            // It works on a selected level, and moving away changes nothing.
+            tapTag("row2")
+            press(key)
+            assertShown("result", "7")
+            key(key).performTouchInput { moveBy(Offset((if (key == Key.DIV) -60 else 60) * density, -60 * density)) }
+            settle()
+            assertNull(state.held)
+            key(key).performTouchInput { up() }
+            settle()
+            assertEquals("7 | 0.75", stack())
+            on(Action.Select(null))
+            // It works on what is typed, too, and doesn't divide anything.
+            type(Key.DOT, Key.D5)
+            press(key)
+            assertShown("result", "1/2")
+            key(key).performTouchInput { up() }
+            settle()
+            assertEquals("7 | 0.75 | 1/2" to "", stack() to line())
+        }
+        // A short tap on ÷ still divides.
+        tap(Key.DIV)
+        assertEquals("7 | 1.5", stack())
     }
 
     @Spec("KEY-11")

@@ -50,7 +50,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `1 ENTER 2 ÷ 3 ENTER 4 ÷ ×` | `3/8` |
 | `x ENTER` | `x` |
 
-- **CALC-2** Roots stay roots and are simplified. Eval works out what is left to work out on level 1, exactly. If nothing is, it makes a decimal of it. Holding Eval leads back, to what the decimal was or to the fraction that it is. The tables here call that `½`.
+- **CALC-2** Roots stay roots and are simplified. Eval works out what is left to work out on level 1, exactly. If nothing is, it makes a decimal of it. Holding Eval or ÷ leads back, to what the decimal was or to the fraction that it is. The tables here call that `½`.
 
 | Keys | Stack |
 |---|---|
@@ -382,7 +382,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 - **KEY-9** The magnifier beside the tabs opens a filter over the functions of all groups, and whatever else works on the stack. It leaves those with a name or a sign where a word begins with what is typed, or, if there are none, where it is anywhere. So *sin* finds sin and sin⁻¹, but not cosine, and *asin* finds sin⁻¹. The phone's keyboard doesn't cover them, and what doesn't fit scrolls. Done on that keyboard uses the function if only one is left. The cross, the back button and a function that was used end the filter.
 - **KEY-10** Holding 3 gives π at once, just as the π key would, also between brackets and in a field. The 3 itself isn't typed then. A small π on the key says so.
 - **KEY-11** Holding x writes the = of an equation, so that it is typed as it is read: 2, x, =, 7, 8. The tables here call that `[=]`. On an empty line it makes an equation of levels 2 and 1, as a=b does. A small = on the key says so.
-- **KEY-12** Holding Eval shows the exact value, as with + and ×, and letting go takes it. Only the level it is for is highlighted. A small ½ on the key says so, and that is a key of its own too.
+- **KEY-12** Holding ÷ or Eval shows the exact value, as holding + shows the sum, and letting go takes it. It is for one value, so only that level is highlighted. A small ½ on both keys says so, and that is a key of its own too.
 
 ### Constants, macros, the last function
 

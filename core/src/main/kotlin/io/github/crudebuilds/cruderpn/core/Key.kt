@@ -135,6 +135,7 @@ enum class Key(val kind: KeyKind) {
         get() = when (this) {
             ADD -> SUM
             MUL -> PRODUCT
+            DIV -> EXACT
             D3 -> PI
             X -> EQUALS_SIGN
             WORK_OUT -> EXACT

@@ -231,7 +231,7 @@
     <string name="tip_sum">Add everything up</string>
     <string name="tip_sum_text">Hold +, or × for the product.</string>
     <string name="tip_exact">Back to the fraction</string>
-    <string name="tip_exact_text">Hold Eval. A tap leads to the decimal.</string>
+    <string name="tip_exact_text">Hold ÷ or Eval. A tap on Eval leads to the decimal.</string>
     <string name="tip_copy">Copy the last value</string>
     <string name="tip_copy_text">Press %1$s when nothing is typed.</string>
     <string name="tip_space">Several numbers at once</string>
