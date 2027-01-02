@@ -13,6 +13,9 @@ enum class Theme {
 
     @SerialName("dark")
     DARK,
+
+    @SerialName("oil field")
+    OIL_FIELD,
 }
 
 /** They are saved, so new ones need a default, and the names have to stay. */

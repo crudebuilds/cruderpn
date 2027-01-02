@@ -192,6 +192,7 @@
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="theme_oil_field">Oil field</string>
     <string name="phone_colours">The phone’s colours</string>
     <string name="phone_colours_text">Follows your wallpaper</string>
     <string name="red_negatives">Negative numbers in red</string>

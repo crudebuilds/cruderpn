@@ -65,6 +65,7 @@ import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.core.Calculation
 import io.github.crudebuilds.cruderpn.core.Worksheet
 import io.github.crudebuilds.cruderpn.core.maths.Value
+import io.github.crudebuilds.cruderpn.state.Theme
 import java.io.IOException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -136,7 +137,7 @@ fun WorksheetPage(worksheet: Worksheet, redNegatives: Boolean, onReuse: (List<Va
             )
             if (worksheet.steps.isNotEmpty()) StepsSwitch(withSteps) { withSteps = it }
             // Paper is white, also at night.
-            AppTheme(night = false, phoneColours = false) {
+            AppTheme(Theme.LIGHT, phoneColours = false) {
                 Sheet(sheet, title, date, redNegatives, onReuse, Modifier.widthIn(max = SHEET).photographed(camera))
             }
         }

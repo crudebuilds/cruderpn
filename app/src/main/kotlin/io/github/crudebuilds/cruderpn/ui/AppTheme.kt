@@ -49,17 +49,50 @@ private val dark = darkColorScheme(
     outlineVariant = Color(0xFF353B4B),
 )
 
+/** The colours of the project's website: an oil pump at dusk. */
+private val oilField = darkColorScheme(
+    primary = Color(0xFFF5CF55),
+    onPrimary = Color(0xFF24140F),
+    primaryContainer = Color(0xFF11505B),
+    onPrimaryContainer = Color(0xFFFBDF93),
+    secondary = Color(0xFFF5CF55),
+    onSecondary = Color(0xFF24140F),
+    secondaryContainer = Color(0xFF11505B),
+    onSecondaryContainer = Color(0xFFFBDF93),
+    tertiary = Color(0xFF80AE7C),
+    error = Color(0xFFFF8A6B),
+    background = Color(0xFF150E13),
+    surface = Color(0xFF150E13),
+    surfaceDim = Color(0xFF150E13),
+    surfaceBright = Color(0xFF43302A),
+    onSurface = Color(0xFFFBDF93),
+    onSurfaceVariant = Color(0xFFD9A85C),
+    surfaceVariant = Color(0xFF43302A),
+    surfaceContainerLowest = Color(0xFF0F090D),
+    surfaceContainerLow = Color(0xFF1E1519),
+    surfaceContainer = Color(0xFF2A1E20),
+    surfaceContainerHigh = Color(0xFF43302A),
+    surfaceContainerHighest = Color(0xFF523C33),
+    outline = Color(0xFFB8812F),
+    outlineVariant = Color(0xFF523C33),
+    inverseSurface = Color(0xFFFFF6CF),
+    inverseOnSurface = Color(0xFF24140F),
+    inversePrimary = Color(0xFF175C66),
+)
+
 @Composable
 fun Theme.isDark(): Boolean = when (this) {
     Theme.SYSTEM -> isSystemInDarkTheme()
     Theme.LIGHT -> false
-    Theme.DARK -> true
+    Theme.DARK, Theme.OIL_FIELD -> true
 }
 
-/** The phone's own colours can be used from Android 12 on. */
+/** The phone's own colours can be used from Android 12 on, for light and dark. */
 @Composable
-fun AppTheme(night: Boolean, phoneColours: Boolean, content: @Composable () -> Unit) {
+fun AppTheme(theme: Theme, phoneColours: Boolean, content: @Composable () -> Unit) {
+    val night = theme.isDark()
     val colors = when {
+        theme == Theme.OIL_FIELD -> oilField
         !phoneColours || Build.VERSION.SDK_INT < 31 -> if (night) dark else light
         night -> dynamicDarkColorScheme(LocalContext.current)
         else -> dynamicLightColorScheme(LocalContext.current)

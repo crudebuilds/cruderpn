@@ -62,6 +62,7 @@ fun wordsFor(theme: Theme): Int = when (theme) {
     Theme.SYSTEM -> R.string.theme_system
     Theme.LIGHT -> R.string.theme_light
     Theme.DARK -> R.string.theme_dark
+    Theme.OIL_FIELD -> R.string.theme_oil_field
 }
 
 @StringRes

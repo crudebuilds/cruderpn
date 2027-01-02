@@ -21,7 +21,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 - 30 sin is ½ and 45 sin is √2/2. What has no such value is a decimal, and holding **÷** shows where it came from. π and e are constants
 - Percent keys for daily use: %, +%, −%, percent change, percent of a total, round to two places
 - Undo and redo for up to 100 steps, hardware keyboard, screen reader labels
-- Light, dark or as the phone is set, in the phone's own colours from Android 12 on; phones, tablets and landscape
+- Light, dark or as the phone is set, in the phone's own colours from Android 12 on, or Oil field, in petrol and sulphur yellow; phones, tablets and landscape
 - Work goes on where it stopped: the stack, the line, and every step to undo are saved at once, also if the phone goes out
 - **Clear** empties the line, or the stack if the line is empty. Undo brings it back
 - Several numbers on one line, with Space between them: 1 Space 3 + is 4
@@ -79,6 +79,7 @@ Needs JDK 17 or later and the Android SDK (platform 37.1).
     ./gradlew :app:assemblePreview        # app/build/outputs/apk/preview/app-preview.apk
     ./gradlew :core:test :app:testDebugUnitTest
 
+- [docs/DEVELOPER.md](docs/DEVELOPER.md): where to begin, where things are, and how the pictures are made
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to change something, all checks, and recipes such as adding a key
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the parts, where state lives, and why things are as they are
 - [docs/RELEASING.md](docs/RELEASING.md): how a version gets out

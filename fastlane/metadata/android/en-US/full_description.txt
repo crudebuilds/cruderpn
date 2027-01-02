@@ -25,7 +25,7 @@ Write an equation as it stands, 2x = 78, and Solve gives x = 39. What the algebr
 
 Made to suit you
 • Two key layouts, with a wide Enter above the digits or with Enter at the bottom. You can drag any key to another place
-• Light, dark or as your phone is set
+• Light, dark or as your phone is set, or the colours of an oil field at dusk
 • All digits, or as many decimal places as you like
 • Phones, tablets, split screen and hardware keyboards
 • Labels for screen readers

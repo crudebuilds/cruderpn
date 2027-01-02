@@ -4,7 +4,10 @@ import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithText
@@ -47,6 +50,14 @@ class SettingsTest : UiTest() {
         drawMenu("theme")
         tapTag("choose DARK")
         ui.onNodeWithText("Theme").assertTextEquals("Theme", "Dark")
+        // This one has its own colours.
+        ui.onNodeWithText("The phone’s colours").performScrollTo().assertIsOn().assertIsEnabled()
+        tapText("Theme")
+        tapTag("choose OIL_FIELD")
+        ui.onNodeWithText("The phone’s colours").assertIsOff().assertIsNotEnabled()
+        checkSaved()
+        tapText("Theme")
+        tapTag("choose DARK")
         tapText("Negative numbers in red")
         ui.onNodeWithText("Negative numbers in red").assertIsOff()
         draw("settingsdark")

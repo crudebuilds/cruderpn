@@ -19,7 +19,7 @@ import io.github.crudebuilds.cruderpn.state.Page
 @Composable
 fun App(state: AppState, onAction: (Action) -> Unit, drag: DragState) {
     val settings = state.settings
-    AppTheme(settings.theme.isDark(), settings.phoneColours) {
+    AppTheme(settings.theme, settings.phoneColours) {
         CompositionLocalProvider(
             LocalDrag provides drag,
             LocalHapticFeedback provides haptic(settings.vibrate),

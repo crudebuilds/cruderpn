@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.crudebuilds.cruderpn.UiTest
 import io.github.crudebuilds.cruderpn.core.Spec
+import io.github.crudebuilds.cruderpn.state.Theme
 import org.junit.Test
 
 class ScrollbarTest : UiTest() {
@@ -23,7 +24,7 @@ class ScrollbarTest : UiTest() {
         var room by mutableIntStateOf(0)
         ui.runOnUiThread {
             ui.activity.setContent {
-                AppTheme(night = false, phoneColours = false) {
+                AppTheme(Theme.LIGHT, phoneColours = false) {
                     val scroll = rememberScrollState()
                     Box(Modifier.fillMaxWidth().height(room.dp).scrollbar(scroll.scrollIndicatorState).verticalScroll(scroll)) {
                         Box(Modifier.height(500.dp))

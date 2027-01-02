@@ -70,7 +70,8 @@ fun SettingsPage(
     Group(R.string.appearance) {
         choice(R.string.theme, Theme.entries, settings.theme, { stringResource(wordsFor(it)) }) { onChange(settings.copy(theme = it)) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            toggle(R.string.phone_colours, R.string.phone_colours_text, settings.phoneColours) {
+            val ownColours = settings.theme == Theme.OIL_FIELD
+            toggle(R.string.phone_colours, R.string.phone_colours_text, settings.phoneColours && !ownColours, enabled = !ownColours) {
                 onChange(settings.copy(phoneColours = it))
             }
         }

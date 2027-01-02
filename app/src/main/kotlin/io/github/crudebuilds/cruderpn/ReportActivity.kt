@@ -5,7 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
+import io.github.crudebuilds.cruderpn.state.Theme
 import io.github.crudebuilds.cruderpn.ui.AppTheme
 import io.github.crudebuilds.cruderpn.ui.ReportPage
 import io.github.crudebuilds.cruderpn.ui.mail
@@ -21,7 +21,7 @@ class ReportActivity : ComponentActivity() {
         enableEdgeToEdge()
         val text = report.read() ?: return goOn()
         setContent {
-            AppTheme(isSystemInDarkTheme(), phoneColours = true) {
+            AppTheme(Theme.SYSTEM, phoneColours = true) {
                 ReportPage(
                     text,
                     onCopy = { toClipboard(text, getString(R.string.report_subject)) },
