@@ -369,7 +369,7 @@ A finger holds an item to pick it up. A pen doesn't need to (PEN-1).
 
 ## 7. Keys
 
-- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right. *Modern* has Enter at the bottom. Both have Space and Clear.
+- **KEY-1** There are two layouts. *Classic RPN*, the one at first, has a wide Enter on the left above the digits, with the signs down the right and Clear at the bottom left. *Modern* has Enter at the bottom. Both have Space and Clear.
 - **KEY-2** Every key on both layouts and in each group of functions can be moved or replaced, by dragging or by tapping. Each of them can be set back on its own.
 - **KEY-3** f(x) always stays in its place, so no arrangement can lock anything away. While the functions are in front it says 123, and leads back.
 - **KEY-4** A hardware keyboard works too, also in the macro editor.

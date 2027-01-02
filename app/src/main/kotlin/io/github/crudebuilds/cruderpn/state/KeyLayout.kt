@@ -14,16 +14,16 @@ import kotlinx.serialization.encoding.Encoder
  * The number of places on a board must not change: a layout that someone arranged wouldn't fit any more.
  */
 enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
-    /** As on the classic RPN calculators: a wide Enter on the left above the digits, and the signs down the right. */
+    /** As on the classic RPN calculators: a wide Enter on the left above the digits, the signs down the right, and Clear at the bottom left. */
     CLASSIC(
         listOf(even(4), listOf(2f, 1f, 1f, 1f)) + List(4) { even(5) },
         listOf(
             listOf(Key.X, Key.PAREN, Key.POW, Key.SQRT),
-            listOf(Key.ENTER, Key.NEG, Key.CLEAR, Key.BACK),
+            listOf(Key.ENTER, Key.NEG, Key.INV, Key.BACK),
             listOf(Key.SWAP, Key.D7, Key.D8, Key.D9, Key.DIV),
             listOf(Key.WORK_OUT, Key.D4, Key.D5, Key.D6, Key.MUL),
             listOf(Key.PCT, Key.D1, Key.D2, Key.D3, Key.SUB),
-            listOf(Key.INV, Key.D0, Key.DOT, Key.SPACE, Key.ADD),
+            listOf(Key.CLEAR, Key.D0, Key.DOT, Key.SPACE, Key.ADD),
         ).flatten(),
     ),
     MODERN(
