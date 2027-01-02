@@ -36,7 +36,7 @@ class KeysTest : UiTest() {
         assertEquals("7/12", stack())
         tap(Key.WORK_OUT)
         assertEquals("0.583333333333", stack())
-        key(Key.WORK_OUT).performSemanticsAction(SemanticsActions.OnLongClick)
+        key(Key.DIV).performSemanticsAction(SemanticsActions.OnLongClick)
         settle()
         assertEquals("7/12", stack())
         tap(Key.D2, Key.SQRT, Key.D8, Key.SQRT, Key.ADD)
@@ -113,7 +113,7 @@ class KeysTest : UiTest() {
         tapNamed("Angles in radians")
         tap(Key.SIN)
         assertEquals("1/2 | 0.173648177667", stack())
-        key(Key.WORK_OUT).performSemanticsAction(SemanticsActions.OnLongClick)
+        key(Key.DIV).performSemanticsAction(SemanticsActions.OnLongClick)
         settle()
         assertEquals("1/2 | sin(10°)", stack())
         for (group in Board.FUNCTIONS) {

@@ -72,7 +72,7 @@ class TipsTest : UiTest() {
                 assertEquals("3/4", stack())
                 tap(Key.WORK_OUT)
                 assertEquals("0.75", stack())
-                hold("key ${Key.WORK_OUT}")
+                hold("key ${Key.DIV}")
             }
             Tip.COPY -> tap(Key.ENTER)
             Tip.SPACE -> {

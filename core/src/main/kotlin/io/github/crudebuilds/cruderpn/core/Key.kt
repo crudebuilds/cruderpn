@@ -138,7 +138,6 @@ enum class Key(val kind: KeyKind) {
             DIV -> EXACT
             D3 -> PI
             X -> EQUALS_SIGN
-            WORK_OUT -> EXACT
             else -> null
         }
 

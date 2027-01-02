@@ -105,40 +105,38 @@ class MacroTest : UiTest() {
 
     @Spec("KEY-12")
     @Test
-    fun holdingEvalOrDivideShowsTheExactValueAndLettingGoTakesIt() {
-        for (key in listOf(Key.WORK_OUT, Key.DIV)) {
-            type(Key.CANCEL, Key.CLEAR)
-            for (text in listOf("7", "0.75")) on(Action.Paste(text))
-            press(key)
-            assertShown("result", "3/4")
-            assertEquals("7 | 0.75", stack())
-            draw("exact$key")
-            key(key).performTouchInput { up() }
-            settle()
-            assertEquals("7 | 3/4", stack())
-            // A tap on Eval goes the other way.
-            tap(Key.WORK_OUT)
-            assertEquals("7 | 0.75", stack())
-            // It works on a selected level, and moving away changes nothing.
-            tapTag("row2")
-            press(key)
-            assertShown("result", "7")
-            key(key).performTouchInput { moveBy(Offset((if (key == Key.DIV) -60 else 60) * density, -60 * density)) }
-            settle()
-            assertNull(state.held)
-            key(key).performTouchInput { up() }
-            settle()
-            assertEquals("7 | 0.75", stack())
-            on(Action.Select(null))
-            // It works on what is typed, too, and doesn't divide anything.
-            type(Key.DOT, Key.D5)
-            press(key)
-            assertShown("result", "1/2")
-            key(key).performTouchInput { up() }
-            settle()
-            assertEquals("7 | 0.75 | 1/2" to "", stack() to line())
-        }
-        // A short tap on ÷ still divides.
+    fun holdingDivideShowsTheExactValueAndLettingGoTakesIt() {
+        for (text in listOf("7", "0.75")) on(Action.Paste(text))
+        press(Key.DIV)
+        assertShown("result", "3/4")
+        assertEquals("7 | 0.75", stack())
+        draw("exact")
+        key(Key.DIV).performTouchInput { up() }
+        settle()
+        assertEquals("7 | 3/4", stack())
+        // Eval goes the other way, and has nothing to hold.
+        tap(Key.WORK_OUT)
+        assertEquals("7 | 0.75", stack())
+        assertNull(Key.WORK_OUT.held)
+        // It works on a selected level, and moving away changes nothing.
+        tapTag("row2")
+        press(Key.DIV)
+        assertShown("result", "7")
+        key(Key.DIV).performTouchInput { moveBy(Offset(-60 * density, -60 * density)) }
+        settle()
+        assertNull(state.held)
+        key(Key.DIV).performTouchInput { up() }
+        settle()
+        assertEquals("7 | 0.75", stack())
+        on(Action.Select(null))
+        // It works on what is typed, too, and doesn't divide anything.
+        type(Key.DOT, Key.D5)
+        press(Key.DIV)
+        assertShown("result", "1/2")
+        key(Key.DIV).performTouchInput { up() }
+        settle()
+        assertEquals("7 | 0.75 | 1/2" to "", stack() to line())
+        // A short tap still divides.
         tap(Key.DIV)
         assertEquals("7 | 1.5", stack())
     }

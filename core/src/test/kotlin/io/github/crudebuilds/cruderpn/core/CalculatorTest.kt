@@ -290,7 +290,7 @@ class CalculatorTest {
 
     @Spec("CALC-2")
     @Test
-    fun `holding Eval shows the exact value of anything`() {
+    fun `holding ÷ shows the exact value of anything`() {
         val full = Calculator(symja)
         for ((start, exact) in listOf(
             // Still to be worked out, so that holding shows what a tap would.
