@@ -1,7 +1,7 @@
 CrudeRPN is an RPN calculator for every day. The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised.
 
 Exact by default
-1 ENTER 3 ÷ is a third, and the root of 8 is 2√2. One key switches between the exact value and the decimal. 30 sin is ½.
+1 ENTER 3 ÷ is a third, and the root of 8 is 2√2. Eval makes a decimal of it, and holding ÷ brings the fraction or the root back. 30 sin is ½.
 
 A stack to work on
 • Tap a level, and the keys work there

@@ -39,7 +39,7 @@ There is one state, and one place where it changes. It follows Android's guide t
 - **`CalcModel`** is the ViewModel. It survives a turn of the phone. `on(action)` has a branch for every action, so a new one that isn't handled doesn't compile.
 - **`Calculator`** turns a `Session` into a new one and changes nothing. A key that can't work gives the same session back with an error, so no value can get lost halfway.
 - **`StepRunner`** carries steps out in order. Most are done at once on the main thread. If one needs Symja, it and all that follow wait their turn in the background.
-  `preview` works a step out without carrying it out, for the sum while + is held and for the macro editor.
+  `preview` works a step out without carrying it out, for what a held key would do and for the macro editor.
 - **`Storage`** writes the whole of `Saved` with Jetpack DataStore, which replaces the file in one go. The state is never half written.
   What goes in has to come out again: `Expr.fits` keeps values from getting so deep that the JSON library gives up on the whole file.
 
@@ -58,7 +58,7 @@ People update, and their stack and their macros have to survive that.
 
 - A new part needs a default. A name that was ever saved stays, or gets `@SerialName` with the old one.
 - `SavingTest` in `core` holds an example of the stack in the file, and `StorageTest` in `app` the file of 0.8-rc1. If one fails, old files no longer read the same: add a way to read them before you change the example.
-- Keys are saved by name, in macros and layouts. One that isn't wanted any more stays in `Key`, or the macros with it are gone. The number of places on a board must not change.
+- Keys are saved by name, in macros and layouts. One that isn't wanted any more stays in `Key`, or the macros with it are gone. `Key.isRetired` keeps it from being offered. The number of places on a board must not change.
 - The parts are read one by one, so a damaged one doesn't cost the others.
 
 ## Which phones

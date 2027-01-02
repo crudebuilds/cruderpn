@@ -35,8 +35,8 @@ class StoreTest : UiTest() {
 
     @Test
     fun screenshots() {
-        stackOf("3/4", "1/3")
-        type(Key.D8, Key.SQRT, Key.D4, Key.D2)
+        stackOf("3/4", "√(2/3)")
+        type(Key.D4, Key.D2)
         shot(1, "Fractions and roots\nstay exact")
 
         type(Key.CANCEL, Key.CLEAR)

@@ -5,6 +5,7 @@
 The first version.
 
 - RPN with a stack that shows maths as it is written, with exact fractions and roots
+- Eval works out a formula, exactly, and then makes a decimal of it. Holding ÷ leads back to the fraction or the root
 - For those who don’t know RPN, a setting switches to the regular way, 2 + 3 =
 - A finger or a pen moves, edits and removes what is on the stack
 - sin, cos, tan, logarithms and percent, and algebra: simplify, expand, factor, solve, derivative and integral
