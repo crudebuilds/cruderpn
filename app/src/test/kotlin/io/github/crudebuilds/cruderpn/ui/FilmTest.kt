@@ -70,7 +70,11 @@ class FilmTest : UiTest() {
         say("… and one key shows the decimal")
         press(Key.WORK_OUT)
         play(900)
-        press(Key.WORK_OUT)
+        say("Holding it leads back")
+        go(middle("key ${Key.WORK_OUT}"))
+        touch(MotionEvent.ACTION_DOWN)
+        play(1400)
+        touch(MotionEvent.ACTION_UP)
         play(500)
 
         say("Hold + to see the sum of the stack")

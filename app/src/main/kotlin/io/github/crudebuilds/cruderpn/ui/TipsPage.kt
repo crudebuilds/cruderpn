@@ -43,6 +43,7 @@ enum class Tip(
     SWIPE(R.string.tips_stack, R.string.tip_swipe, R.string.tip_swipe_text, Example("1 [6] 9"), Example("1 9")),
     CROSS_OUT(R.string.tips_stack, R.string.tip_pen, R.string.tip_pen_text, Example("1 [6] 9"), Example("1 9")),
     SUM(R.string.keys, R.string.tip_sum, R.string.tip_sum_text, Example("[1] [3] [5]"), Example("[9]")),
+    FRACTION(R.string.keys, R.string.tip_exact, R.string.tip_exact_text, Example("[0.75]"), Example("[3/4]")),
     COPY(R.string.keys, R.string.tip_copy, R.string.tip_copy_text, Example("1 [6]"), Example("1 6 [6]"), onlyRpn = true),
     SPACE(R.string.keys, R.string.tip_space, R.string.tip_space_text, onlyRpn = true),
     HIDDEN_SIGNS(R.string.keys, R.string.tip_signs, R.string.tip_signs_text),

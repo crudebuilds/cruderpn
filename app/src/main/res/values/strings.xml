@@ -57,8 +57,6 @@
     <string name="answer">Ans</string>
     <string name="dup">Dup</string>
     <string name="eval">Eval</string>
-    <!-- Short for decimal. -->
-    <string name="decimal">Dec</string>
     <string name="simplify">Simplify</string>
     <string name="expand">Expand</string>
     <string name="factor">Factor</string>
@@ -120,9 +118,10 @@
     <string name="key_exponent">Exponent of ten</string>
     <string name="key_change_sign">Change sign</string>
     <string name="key_absolute">Absolute value</string>
-    <string name="key_exact">Exact or decimal</string>
+    <string name="key_exact">Exact value</string>
+    <string name="key_switch">Exact or decimal</string>
     <string name="key_evaluate">Evaluate</string>
-    <string name="key_decimal">Decimal at once</string>
+    <string name="key_evaluate_only">Evaluate exactly</string>
     <string name="key_delete">Delete</string>
     <string name="key_swap">Swap</string>
     <string name="key_drop">Drop</string>
@@ -231,6 +230,8 @@
     <string name="tip_pen_text">Draw a line through 6 to remove it.</string>
     <string name="tip_sum">Add everything up</string>
     <string name="tip_sum_text">Hold +, or × for the product.</string>
+    <string name="tip_exact">Back to the fraction</string>
+    <string name="tip_exact_text">Hold Eval. A tap leads to the decimal.</string>
     <string name="tip_copy">Copy the last value</string>
     <string name="tip_copy_text">Press %1$s when nothing is typed.</string>
     <string name="tip_space">Several numbers at once</string>

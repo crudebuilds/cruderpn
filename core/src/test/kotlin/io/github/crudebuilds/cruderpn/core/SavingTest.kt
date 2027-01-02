@@ -27,8 +27,8 @@ class SavingTest {
         assertEquals("542" to 2, loaded.now.entry.run { text to cursor })
         // The way back is still there, and so is the root that a decimal came from.
         assertEquals("1/3 | √2 | 1.5 | x+1 | 7", quick.type("UNDO", loaded).shown())
-        val decimal = load(save(quick.type("2 √ ½.5")))
-        assertEquals("√2", quick.type("½.5", decimal).shown())
+        val decimal = load(save(quick.type("2 √ EVAL")))
+        assertEquals("√2", quick.type("½", decimal).shown())
         assertEquals(false, load(save(quick.type("ANGLE_UNIT"))).degrees)
         assertEquals(true, load(save(quick.type("REGULAR"))).regular)
         // A level that was being edited can still go back.

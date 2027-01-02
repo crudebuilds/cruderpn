@@ -50,7 +50,8 @@ val Key.otherNames: String
         Key.PAREN -> "()"
         Key.SUM -> "total"
         Key.ANGLE_UNIT -> "degrees radians"
-        Key.WORK_OUT -> "fraction evaluate"
+        Key.WORK_OUT -> "decimal"
+        Key.EXACT -> "fraction"
         Key.WHOLE -> "integer"
         Key.MIN -> "minimum"
         Key.MAX -> "maximum"
@@ -145,9 +146,10 @@ private fun lookOf(key: Key): Look = when (key) {
     Key.SQUARE -> maths("x^{2}", R.string.key_square)
     Key.INV -> maths("\\frac{1}{x}", R.string.key_inverse)
     Key.NEG -> sign("+/−", R.string.key_change_sign)
-    Key.WORK_OUT -> maths("\\frac{1}{2}\\,.5", R.string.key_exact)
-    Key.EQUALS -> word(R.string.eval, R.string.key_evaluate, Tone.SIGN)
-    Key.APPROX -> word(R.string.decimal, R.string.key_decimal)
+    Key.WORK_OUT -> word(R.string.eval, R.string.key_evaluate)
+    Key.EXACT -> sign("½", R.string.key_exact)
+    Key.EQUALS -> word(R.string.eval, R.string.key_evaluate_only, Tone.SIGN)
+    Key.APPROX -> maths("\\frac{1}{2}\\,.5", R.string.key_switch)
     Key.ROUND2 -> sign(".00", R.string.key_round)
     Key.ABS -> maths("|x|", R.string.key_absolute)
     Key.WHOLE -> word(R.string.whole, R.string.key_whole)

@@ -30,8 +30,19 @@ class KeyLayoutTest {
         assertEquals(1, Board.FUNCTIONS.map { it.standard.takeLast(5) }.distinct().size)
         val within = (listOf(Board.CLASSIC) + Board.FUNCTIONS).flatMap { it.standard }.toSet()
         val elsewhere = setOf(Key.EQUALS_SIGN, Key.LEFT, Key.RIGHT, Key.UNDO, Key.REDO, Key.DROP)
-        val inAnotherKey = setOf(Key.EQUALS, Key.APPROX)
-        assertEquals(elsewhere + inAnotherKey, PLACEABLE_KEYS.toSet() - within)
+        assertEquals(elsewhere, OFFERED_KEYS.toSet() - within)
+    }
+
+    @Spec("CALC-14")
+    @Test
+    fun `keys of earlier versions aren't offered, but stay where they are`() {
+        val retired = setOf(Key.EQUALS, Key.APPROX)
+        assertEquals(retired, PLACEABLE_KEYS.toSet() - OFFERED_KEYS.toSet())
+        assertEquals(emptySet<Key>(), Board.FILTERED.intersect(retired))
+        for (key in retired) {
+            val layout = KeyLayout().put(Board.CLASSIC, key, 0)
+            assertEquals(layout, Json.decodeFromString<KeyLayout>(Json.encodeToString(layout)))
+        }
     }
 
     /** Someone who arranged a board has a list of keys of this length on their phone. */

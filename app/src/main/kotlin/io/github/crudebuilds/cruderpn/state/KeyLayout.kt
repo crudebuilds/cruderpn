@@ -62,7 +62,7 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
         listOf(
             listOf(Key.PCT, Key.PCT_ADD, Key.PCT_SUB, Key.PCT_CHANGE, Key.PCT_TOTAL),
             listOf(Key.ROUND2, Key.WHOLE, Key.FRACTION, Key.ABS, Key.MOD),
-            listOf(Key.MIN, Key.MAX, Key.SUM, Key.PRODUCT, Key.WORK_OUT),
+            listOf(Key.MIN, Key.MAX, Key.SUM, Key.PRODUCT, Key.EXACT),
             LAST_ROW,
         ).flatten(),
     ),
@@ -74,7 +74,9 @@ enum class Board(val places: List<List<Float>>, val standard: List<Key>) {
         val FUNCTIONS = listOf(SCIENCE, ALGEBRA, NUMBERS)
 
         /** What the filter goes through: the functions in the order of their groups, then what else works on the stack. */
-        val FILTERED: List<Key> = (FUNCTIONS.flatMap { it.standard } + Key.entries.filter { it.usesStack }).distinct() - Key.ENTER
+        val FILTERED: List<Key> = (FUNCTIONS.flatMap { it.standard } + Key.entries.filter { it.usesStack })
+            .distinct()
+            .filterNot { it == Key.ENTER || it.isRetired }
     }
 }
 
@@ -84,6 +86,9 @@ private val LAST_ROW = listOf(Key.ROT, Key.OVER, Key.DUP, Key.EEX, Key.ENTER)
 
 /** Every key that can be put on a board. CANCEL is for the Escape key and the pen. */
 val PLACEABLE_KEYS = Key.entries - Key.CANCEL
+
+/** Those to choose from. */
+val OFFERED_KEYS = PLACEABLE_KEYS.filterNot { it.isRetired }
 
 /**
  * Which board is in front, and which key is in which place on each of them. A board never has the same key twice.

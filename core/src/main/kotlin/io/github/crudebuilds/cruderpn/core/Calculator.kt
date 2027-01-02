@@ -359,7 +359,7 @@ class Calculator(private val algebra: Algebra? = null) {
     private companion object {
         /** In the regular way, these need something before them. */
         val GOING_ON = SIGNS + listOf(Key.SQUARE, Key.INV, Key.PCT, Key.EQUATION, Key.EQUALS_SIGN)
-        val SAME_NUMBER = listOf(Key.WORK_OUT, Key.APPROX, Key.NEG)
+        val SAME_NUMBER = listOf(Key.WORK_OUT, Key.EXACT, Key.APPROX, Key.NEG)
         const val MAX_UNDO = 100
 
         /** More would make a sheet that nobody reads, and be written to the file with every key. */

@@ -67,6 +67,7 @@ class TipsTest : UiTest() {
                 type(Key.UNDO)
                 hold("key ${Key.ADD}")
             }
+            Tip.FRACTION -> hold("key ${Key.WORK_OUT}")
             Tip.COPY -> tap(Key.ENTER)
             Tip.SPACE -> {
                 tap(Key.D1, Key.SPACE, Key.D3, Key.ADD)

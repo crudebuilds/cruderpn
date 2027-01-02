@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.github.crudebuilds.cruderpn.R
 import io.github.crudebuilds.cruderpn.core.Key
 import io.github.crudebuilds.cruderpn.state.Dragged
-import io.github.crudebuilds.cruderpn.state.PLACEABLE_KEYS
+import io.github.crudebuilds.cruderpn.state.OFFERED_KEYS
 
 /** Takes the place of the stack while the keys are being arranged, and offers those that aren't on this board. */
 @Composable
@@ -60,7 +60,7 @@ fun ArrangePanel(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            items(PLACEABLE_KEYS - onBoard.toSet(), { it }) { key ->
+            items(OFFERED_KEYS - onBoard.toSet(), { it }) { key ->
                 KeyButton(key.look, Modifier.height(46.dp).testTag("spare $key"), marked = picked == key) { press, name ->
                     tapOrDrag(Dragged.OfKey(key), name, press) { onPick(key) }
                 }
