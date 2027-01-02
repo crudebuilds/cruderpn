@@ -42,7 +42,7 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         Key.ROOT -> both(a, b, ::root)
         Key.MIN -> if (number(b) < number(a)) plain(b) else plain(a)
         Key.MAX -> if (number(b) > number(a)) plain(b) else plain(a)
-        Key.EQUATION -> equation(fill(a), fill(b))
+        Key.EQUATION -> equation(a, b)
         else -> numbers(k, number(a), number(b))
     }
 
@@ -54,9 +54,11 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         return if (negative) Expr.Neg(power) else power
     }
 
-    private fun equation(a: Expr, b: Expr): Value {
-        if (a is Expr.Eq || b is Expr.Eq) throw CalcError(Problem.ALREADY_EQUATION)
-        return Form(Expr.Eq(a, b))
+    private fun equation(a: Value, b: Value): Value {
+        val left = fill(a)
+        val right = fill(b)
+        if (left is Expr.Eq || right is Expr.Eq) throw CalcError(Problem.ALREADY_EQUATION)
+        return Form(Expr.Eq(left, right), open = listOf(a, b).any { it is Form && it.open })
     }
 
     private fun numbers(k: Key, a: Num, b: Num): Num {
@@ -90,6 +92,7 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         Key.INV -> combine(Key.DIV, Num(Rational.ONE), v)
         Key.SQRT -> sides(fill(v), ::root)
         Key.NEG -> if (v is Num) -v else sides(fill(v), ::negative)
+        Key.WORK_OUT -> if (v is Form) workOut(v) else switchDecimal(v)
         Key.EQUALS -> evaluate(v)
         Key.APPROX -> switchDecimal(v)
         Key.ROUND2 -> number(v).round(2)
@@ -117,6 +120,13 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
     private fun root(e: Expr): Value = exact(e)?.takeIf { it.r.sign >= 0 }?.let(::rootOf) ?: work(Expr.Root(e))
 
     private fun negative(e: Expr): Value = exact(e)?.let { -it } ?: if (e is Expr.Neg) e.a.toValue() else simplified(Expr.Neg(e))
+
+    /** Only what was written by hand is looked at again. What has been worked out would only change its looks, and take its time. */
+    private fun workOut(v: Form): Value {
+        val answer = answer(fill(v))
+        val done = if (v.open) line(answer?.toValue() ?: v) else answer?.toValue() ?: v
+        return if (done.expr == v.e) switchDecimal(done) else done
+    }
 
     private fun evaluate(v: Value): Value {
         if (v is Num) return v
@@ -188,7 +198,7 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
 
     private fun inUnit(e: Expr.Call, degrees: Boolean = this.degrees) = if (degrees) Functions.inDegrees(e) ?: e else e
 
-    /** Works out a line that was typed in the regular way, with every function as its key would do it. */
+    /** Works out what was written, with every function as its key would do it. */
     fun line(v: Value): Value = if (v is Num) v else sides(fill(v)) { work(functions(it)) }
 
     /** From the inside out. */
@@ -210,7 +220,7 @@ internal class Arithmetic(private val memory: Map<Char, Value>, private val alge
         val one = given[0]
         if (k == Key.EQUATION) return Expr.Eq(one, given[1])
         if (k == Key.SOLVE) return one as? Expr.Eq ?: Expr.Eq(one, Expr.int(0))
-        if (k == Key.EQUALS) answer(one)?.let { return it }
+        if (k == Key.EQUALS || k == Key.WORK_OUT) answer(one)?.let { return it }
         if (given.none { it is Expr.Eq }) return written(k, given)
         return Expr.Eq(written(k, given.map { (it as? Expr.Eq)?.a ?: it }), written(k, given.map { (it as? Expr.Eq)?.b ?: it }))
     }

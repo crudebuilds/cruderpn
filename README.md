@@ -8,7 +8,7 @@ A daily RPN calculator for Android with a modern interface, real fractions and r
 <p align="center"><img src="docs/film.gif" width="320" alt="The app in 34 seconds: 1 Enter 3 ÷ gives a third and 8 √ gives 2√2, holding + shows the sum of the stack, a key works on a chosen level, a pen moves one level and crosses out another, sin of 30 is ½, and x² − 9 is factored"></p>
 
 - The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised
-- Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key switches level 1 between exact and decimal
+- Exact by default: 1 ENTER 3 ÷ is a third, 8 √ is 2√2. The **½ .5** key works out a formula, exactly, and switches between exact and decimal
 - Hold + to see the sum of the whole stack, or × for the product. Letting go takes it, moving away doesn't
 - Hold 3 for π, and x for the = of an equation: 2 x = 78, then Solve
 - **C**, **M** and **L** beside the tools: a tap uses the last constant, macro or function again, and the key shows which one. Holding opens the list

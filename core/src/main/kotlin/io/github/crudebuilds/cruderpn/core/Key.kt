@@ -88,6 +88,9 @@ enum class Key(val kind: KeyKind) {
     SQUARE(KeyKind.ONE_VALUE),
     INV(KeyKind.ONE_VALUE),
     NEG(KeyKind.ONE_VALUE),
+
+    /** Does what [EQUALS] does where something is left to work out, and else what [APPROX] does. */
+    WORK_OUT(KeyKind.ONE_VALUE),
     EQUALS(KeyKind.ONE_VALUE),
     APPROX(KeyKind.ONE_VALUE),
     ROUND2(KeyKind.ONE_VALUE),

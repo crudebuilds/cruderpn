@@ -154,7 +154,7 @@ data class Entry(val text: String = "", val cursor: Int = text.length, val origi
         if (t.replace("()", "").isEmpty()) return null
         val e = Expr.parse(t)
         if (e.parts.any { p -> p.any { it is Expr.Eq } }) throw CalcError(Problem.UNREADABLE)
-        return if (e is Expr.Neg && e.a is Expr.Lit) -e.a.n else e.toValue()
+        return if (e is Expr.Neg && e.a is Expr.Lit) -e.a.n else e.toValue(open = true)
     }
 
     companion object {

@@ -26,7 +26,7 @@ internal fun actionFor(key: Key, state: AppState): Action? = when (state.page) {
     // While the filter is open, the letters are for its field.
     Page.CALCULATOR -> when {
         state.filtering -> Action.Filter(false).takeIf { key == Key.CANCEL }
-        state.session.regular && key == Key.EQUALS -> Action.Press(Key.ENTER)
+        state.session.regular && key == Key.WORK_OUT -> Action.Press(Key.ENTER)
         // Those who type 2 + 3 with spaces don't mean the last result. The cursor stays where it is.
         state.session.regular && key == Key.SPACE -> Action.MoveCursor(state.session.now.entry.cursor)
         else -> Action.Press(key)
@@ -53,7 +53,7 @@ private val CHARACTERS = (0..9).associate { '0' + it to Key.digit(it) } + mapOf(
     '/' to Key.DIV,
     '^' to Key.POW,
     '%' to Key.PCT,
-    '=' to Key.EQUALS,
+    '=' to Key.WORK_OUT,
     '(' to Key.PAREN,
     ')' to Key.PAREN,
     'e' to Key.EEX,

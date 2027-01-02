@@ -55,7 +55,7 @@ data class Worksheet(val stack: List<Value>, val steps: List<Calculation> = empt
             // The title is free to look like a step. The date keeps it apart from them.
             val steps = lines.take(at).filter { it.isNotEmpty() }.takeLastWhile(STEP::matches)
             return Worksheet(
-                lines.drop(at + 1).filter { it.isNotEmpty() }.map { Expr.parse(it).asCalculated().toValue() },
+                lines.drop(at + 1).filter { it.isNotEmpty() }.map { Expr.parse(it).asCalculated().toValue(open = true) },
                 steps.map { Calculation.read(STEP.matchEntire(it)!!.groupValues[1]) },
             )
         }

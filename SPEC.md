@@ -50,7 +50,7 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `1 ENTER 2 ÷ 3 ENTER 4 ÷ ×` | `3/8` |
 | `x ENTER` | `x` |
 
-- **CALC-2** Roots stay roots and are simplified. ½.5 switches level 1 between exact and decimal.
+- **CALC-2** Roots stay roots and are simplified. ½.5 works out what is left to work out on level 1, exactly. If nothing is, it switches between exact and decimal.
 
 | Keys | Stack |
 |---|---|
@@ -66,14 +66,19 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `1 ENTER 3 ÷ ½.5 ½.5` | `1/3` |
 | `0.75 ½.5` | `3/4` |
 | `π ½.5` | `3.14159265359` |
+| `() () 1 + 2 () ÷ 4 ENTER ½.5` | `3/4` |
+| `() () 1 + 2 () ÷ 4 ENTER ½.5 ½.5` | `0.75` |
+| `() () 1 + 2 () ÷ 4 ENTER ½.5 ½.5 ½.5` | `3/4` |
+| `x ENTER 7 ENTER 2 ÷ a=b ½.5` | `7/2` |
+| `x ENTER 7 ENTER 2 ÷ a=b ½.5 ½.5` | `3.5` |
 
-- **CALC-3** Expressions can be typed with brackets, and Eval works them out. The tables here call that key `=`.
+- **CALC-3** Expressions can be typed with brackets. They stay as they are until ½.5 works them out.
 
 | Keys | Stack |
 |---|---|
 | `() 1 ÷ 3 + 1 ÷ 4 ENTER` | `1/3+1/4` |
-| `() 1 ÷ 3 + 1 ÷ 4 =` | `7/12` |
-| `2 () 3 + 4 () =` | `14` |
+| `() 1 ÷ 3 + 1 ÷ 4 ½.5` | `7/12` |
+| `2 () 3 + 4 () ½.5` | `14` |
 | `() √ 2 () × 3 ENTER` | `√2×3` |
 | `() √ 8 ENTER` | `√8` |
 | `() 3 + 4 () ENTER 2 ×` | `14` |
@@ -163,6 +168,16 @@ What CrudeRPN does. A change starts here: first the requirement, then its test, 
 | `5 SUM` | `5` |
 | `SUM` | `! EMPTY_STACK` |
 | `1 SPACE 2 SPACE 3 SUM UNDO DROP` | `1 ; 2` |
+
+- **CALC-14** Each half of ½.5 is a key of its own too, which can be placed (KEY-2) and is in macros. Eval, `=` in the tables here, only works out. Dec gives the decimal at once, and then goes back to what was there before.
+
+| Keys | Stack |
+|---|---|
+| `() 1 ÷ 3 + 1 ÷ 4 =` | `7/12` |
+| `() 1 ÷ 3 + 1 ÷ 4 = =` | `7/12` |
+| `() 1 ÷ 4 + 1 ÷ 4 DEC` | `0.5` |
+| `() √ 8 ENTER DEC` | `2.82842712475` |
+| `() √ 8 ENTER DEC DEC` | `√8` |
 
 - **CALC-11** sin, cos, tan and their inverses, ln, eˣ, log and 10ˣ. What is a fraction or a simple root is exact. Anything else is a decimal, which ½.5 turns into the function and back. A function of a letter is only written down.
 

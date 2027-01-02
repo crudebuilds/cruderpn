@@ -57,6 +57,8 @@
     <string name="answer">Ans</string>
     <string name="dup">Dup</string>
     <string name="eval">Eval</string>
+    <!-- Short for decimal. -->
+    <string name="decimal">Dec</string>
     <string name="simplify">Simplify</string>
     <string name="expand">Expand</string>
     <string name="factor">Factor</string>
@@ -120,6 +122,7 @@
     <string name="key_absolute">Absolute value</string>
     <string name="key_exact">Exact or decimal</string>
     <string name="key_evaluate">Evaluate</string>
+    <string name="key_decimal">Decimal at once</string>
     <string name="key_delete">Delete</string>
     <string name="key_swap">Swap</string>
     <string name="key_drop">Drop</string>

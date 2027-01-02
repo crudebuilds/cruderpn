@@ -68,9 +68,9 @@ class FilmTest : UiTest() {
         press(Key.D8, Key.SQRT)
         play(900)
         say("… and one key shows the decimal")
-        press(Key.APPROX)
+        press(Key.WORK_OUT)
         play(900)
-        press(Key.APPROX)
+        press(Key.WORK_OUT)
         play(500)
 
         say("Hold + to see the sum of the stack")

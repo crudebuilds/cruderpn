@@ -5,6 +5,7 @@ import io.github.crudebuilds.cruderpn.core.maths.NeedsAlgebra
 import io.github.crudebuilds.cruderpn.core.maths.Print
 import io.github.crudebuilds.cruderpn.core.maths.Problem
 import io.github.crudebuilds.cruderpn.core.maths.Symja
+import kotlinx.serialization.json.Json
 import java.util.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -237,6 +238,50 @@ class CalculatorTest {
                 Format.show(v)
                 Print().tex(v)
             }
+        }
+    }
+
+    /** What is on the stack at first, and after each of four presses of ½.5. */
+    private fun Calculator.workedOut(start: Session) =
+        generateSequence(start) { press(it, Key.WORK_OUT) }.take(5).joinToString(" > ") { it.error?.problem?.name ?: it.shown() }
+
+    @Spec("CALC-2", "CALC-3")
+    @Test
+    fun `what was written by hand is worked out before it becomes a decimal`() {
+        val full = Calculator(symja)
+        for (seen in listOf(
+            "√8+√2 > 3√2 > 4.24264068712 > 3√2 > 4.24264068712",
+            "x=√8+√2 > 3√2 > 4.24264068712 > 3√2 > 4.24264068712",
+            "√2 > 1.41421356237 > √2 > 1.41421356237 > √2",
+            "x=√2 > √2 > 1.41421356237 > √2 > 1.41421356237",
+            "2x+3x > 5x > 5x > 5x > 5x",
+            "x/2+x/4 > 3x/4 > 0.75x > 0.75x > 0.75x",
+            "2x+3x=78 > 5x=78 > 5x=78 > 5x=78 > 5x=78",
+            "sin(30°)+1 > 3/2 > 1.5 > 3/2 > 1.5",
+            "sin(10°) > 0.173648177667 > sin(10°) > 0.173648177667 > sin(10°)",
+            "log(2) > 0.301029995664 > log(2) > 0.301029995664 > log(2)",
+        )) {
+            assertEquals(seen, full.workedOut(full.paste(Session(), seen.substringBefore(" > "))))
+        }
+        // That goes for an equation of two of them too, also after everything was saved.
+        val equation = full.press(full.paste(full.paste(Session(), "2x+3x"), "78"), Key.EQUATION)
+        val saved = Json.decodeFromString<Session>(Json.encodeToString(equation))
+        assertEquals("2x+3x=78 > 5x=78", full.workedOut(saved).split(" > ").take(2).joinToString(" > "))
+    }
+
+    @Spec("CALC-2", "CALC-11", "CALC-13")
+    @Test
+    fun `what a key has worked out is switched at once`() {
+        // Without Symja, which would take its time, and write some of it in another way.
+        for ((keys, seen) in listOf(
+            "2 √" to "√2 > 1.41421356237 > √2 > 1.41421356237 > √2",
+            "π" to "π > 3.14159265359 > π > 3.14159265359 > π",
+            "10 SIN" to "0.173648177667 > sin(10°) > 0.173648177667 > sin(10°) > 0.173648177667",
+            "2 LOG" to "0.301029995664 > log(2) > 0.301029995664 > log(2) > 0.301029995664",
+            "1 EXP" to "2.71828182846 > e^1 > 2.71828182846 > e^1 > 2.71828182846",
+            "5 ENTER" to "5 > 5 > 5 > 5 > 5",
+        )) {
+            assertEquals(seen, quick.workedOut(quick.type(keys)), keys)
         }
     }
 

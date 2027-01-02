@@ -235,12 +235,12 @@ class CalcModelTest {
         assertEquals(null, model.state.value.lastFunction)
         model.press(Key.D9, Key.ENTER, Key.D9, Key.SQRT, Key.ADD)
         assertEquals(null, model.state.value.lastFunction)
-        for (key in listOf(Key.SQUARE, Key.INV, Key.SQUARE)) model.on(Action.Tap(key))
+        for (key in listOf(Key.SQUARE, Key.ROUND2, Key.SQUARE)) model.on(Action.Tap(key))
         model.on(Action.PressAt(1, Key.ABS))
         model.on(Action.Hold(Key.SUM))
         model.on(Action.LetGo(carryOut = true))
         // The sum is at hand on the plus.
-        val used = listOf(Key.ABS, Key.SQUARE, Key.INV)
+        val used = listOf(Key.ABS, Key.SQUARE, Key.ROUND2)
         assertEquals(used, model.state.value.lastFunctions)
         assertEquals(used, start().state.value.lastFunctions)
         // Eight are enough.
