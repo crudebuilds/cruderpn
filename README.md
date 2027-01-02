@@ -79,6 +79,7 @@ Needs JDK 17 or later and the Android SDK (platform 37.1).
     ./gradlew :app:assemblePreview        # app/build/outputs/apk/preview/app-preview.apk
     ./gradlew :core:test :app:testDebugUnitTest
 
+- [docs/DEVELOPER.md](docs/DEVELOPER.md): where to begin, where things are, and how the pictures are made
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to change something, all checks, and recipes such as adding a key
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the parts, where state lives, and why things are as they are
 - [docs/RELEASING.md](docs/RELEASING.md): how a version gets out
