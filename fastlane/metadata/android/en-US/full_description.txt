@@ -1,41 +1,16 @@
-CrudeRPN is an RPN calculator for every day. The stack is on top and shows maths as it is written: fractions with a bar, roots with a roof, powers raised.
+A modern calculator that works with real maths, not just decimals. Fractions, roots and equations are objects on the stack, and look the way you write them on paper.
 
-Exact by default
-1 ENTER 3 ÷ is a third, and the root of 8 is 2√2. Eval makes a decimal of it, and holding ÷ brings the fraction or the root back. 30 sin is ½.
+1 ENTER 3 ÷ stays ⅓. √8 becomes 2√2. 2x = 78 solves to x = 39.
 
-A stack to work on
-• Tap a level, and the keys work there
-• Type a value and tap a level to put it in between
-• Move levels with a finger or a pen, and cross them out with the pen
-• Double-tap a level to edit it in its place
-• Hold + to see the sum of the whole stack, or × for the product
-• Undo and redo for up to 100 steps
+• A stack you can touch: tap a level to work on it, move it with a finger or a pen, double-tap to edit it
+• A maths library behind it: simplify, factor, solve, derivatives, integrals
+• Exact or decimal: Eval gives the decimal, holding ÷ brings the fraction back
+• Macros, constants, percent keys, and a key layout you can change
+• Every step to a result, to share as a picture or as Markdown with LaTeX
+• Light, dark and Oil field themes
 
-Quick for what you do often
-• Percent keys: percent of, plus and minus percent, percent change, percent of a total, round to two places
-• Several numbers on one line: 1 Space 3 + is 4
-• Macros run many keys with one tap. Share them as text to keep them or to pass them on
-• Constants: π, e and three values of your own
-• The last constant, macro and function are one tap away
-• A filter finds a function by its name
+New to RPN? A setting switches to the regular way, 2 + 3 =.
 
-Functions when you need them
-sin, cos, tan and their inverses in degrees or radians, logarithms and powers, and algebra: simplify, expand, factor, solve, derivative and integral.
-Write an equation as it stands, 2x = 78, and Solve gives x = 39. What the algebra finds is checked with plain numbers.
-
-Made to suit you
-• Two key layouts, with a wide Enter above the digits or with Enter at the bottom. You can drag any key to another place
-• Light, dark or as your phone is set, or the colours of an oil field at dusk
-• All digits, or as many decimal places as you like
-• Phones, tablets, split screen and hardware keyboards
-• Labels for screen readers
-
-See how you got there
-A worksheet lists every step that led to the result, such as 14.7 − 2.2 = 12.5. Share it as a picture, as Markdown with LaTeX, or as text that the app takes back in to go on with.
-
-Private
-No ads, no account, no permissions, no internet access. Your work stays on your phone and is still there when you come back.
-
-CrudeRPN is open source under the GPL, version 3 or later: github.com/crudebuilds/cruderpn
-
-What is RPN? You enter the numbers first and then say what to do with them: 2 ENTER 3 + instead of 2 + 3 =. It needs no brackets, and you see every result on the way.
+No ads, no account, no permissions, no internet access.
+Free and open source (GPL v3): github.com/crudebuilds/cruderpn
+Made by crudebuilds: crudebuilds.de
